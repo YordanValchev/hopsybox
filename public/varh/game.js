@@ -1,10 +1,10 @@
 // До върха: рисуване, управление, екрани
 import * as T from './three.js';
-import { TOWERS, STAGE, COL, R, build, start, step, local, inside, spike, ballAt } from './world.js';
-import { PARTS, TABS, LOCK, WEAR, makeHero, makePet } from './hero.js';
+import { TOWERS, WORLDS, STAGE, COL, R, build, start, step, local, inside, spike, ballAt } from './world.js';
+import { PARTS, TABS, LOCK, REW, WEAR, makeHero, makePet } from './hero.js';
 
 const $ = i => document.getElementById(i), KEY = 'varh-1';
-const D = { a: { who: 0, ey: 0, eyc: 1, mo: 0, chk: 0, skin: 0, hair: 1, hc: 1, str: 2, hat: 0, eyes: 0, low: 3, shirt: 0, pants: 1, pat: 2, shoe: 0, shc: 1, extra: 0, pet: 1, petc: 0, bg: 0 }, best: {}, at: {}, snd: 1, seen: 0 };
+const D = { a: { who: 0, ey: 0, eyc: 1, mo: 0, chk: 0, skin: 0, hair: 1, hc: 1, str: 2, hat: 0, eyes: 0, low: 3, shirt: 0, pants: 1, pat: 2, shoe: 0, shc: 1, extra: 0, pet: 1, petc: 0, bg: 0 }, best: {}, at: {}, st: {}, snd: 1, seen: 0 };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) Object.assign(D, o, { a: { ...D.a, ...o.a } }); } catch (e) { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { } };
 const clock = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0');
@@ -140,8 +140,15 @@ function scene(tw) {
   }
   world.userData.win = dk;
   // Островът и облаците
-  world.add(at(new T.Mesh(new T.CylinderGeometry(240, 240, 1, 48), lam('#3aa5dd')), 0, -5.6, 0), at(new T.Mesh(new T.CylinderGeometry(25, 27, 1, 48), lam('#ffe3a3')), 0, -5, 0), at(new T.Mesh(new T.CylinderGeometry(22, 23, 1, 48), lam('#6fcf5b')), 0, -4.5, 0));
-  for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 9.5 + i * 37 % 11, k = .8 + i % 3 * .3, tr = new T.Group(); tr.add(at(new T.Mesh(new T.CylinderGeometry(.25, .3, 1.2, 8), lam('#9a6236')), 0, .6, 0), at(new T.Mesh(new T.SphereGeometry(1.2, 14, 10), lam(i % 2 ? '#3fae58' : '#58c264')), 0, 2, 0)); tr.scale.setScalar(k); world.add(at(tr, Math.cos(a) * r, -4, Math.sin(a) * r)); }
+  const LK = [['#3aa5dd', '#ffe3a3', '#6fcf5b'], ['#e9b96a', '#f6d79a', '#ffcf7d'], ['#8fc4ea', '#cfe6fa', '#ffffff'], ['#3b2f86', '#8f7be0', '#c79bff']][tw.look];
+  world.add(at(new T.Mesh(new T.CylinderGeometry(240, 240, 1, 48), lam(LK[0])), 0, -5.6, 0), at(new T.Mesh(new T.CylinderGeometry(25, 27, 1, 48), lam(LK[1])), 0, -5, 0), at(new T.Mesh(new T.CylinderGeometry(22, 23, 1, 48), lam(LK[2])), 0, -4.5, 0));
+  const pc = (g, c, x, y, z, k = 1) => { const m = at(new T.Mesh(g, lam(c)), x, y, z); m.scale.setScalar(k); return m; };
+  for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 9.5 + i * 37 % 11, k = .8 + i % 3 * .3, tr = new T.Group(), Cy = (r, h) => new T.CylinderGeometry(r, r * 1.1, h, 10);
+    if (tw.look == 0) tr.add(pc(Cy(.27, 1.2), '#9a6236', 0, .6, 0), pc(new T.SphereGeometry(1.2, 14, 10), i % 2 ? '#3fae58' : '#58c264', 0, 2, 0));
+    if (tw.look == 1) { const g = i % 2 ? '#3f9d5c' : '#57b36a'; if (i % 4 == 3) tr.add(pc(new T.SphereGeometry(1, 10, 7), '#d99a5b', 0, .3, 0, .9)); else { tr.add(pc(new T.CapsuleGeometry(.34, 2, 5, 12), g, 0, 1.2, 0)); for (const s of [-1, 1]) tr.add(pc(new T.CapsuleGeometry(.2, .5, 4, 10).rotateZ(1.57), g, s * .5, 1.2 + s * .25, 0), pc(new T.CapsuleGeometry(.2, .5, 4, 10), g, s * .85, 1.6 + s * .25, 0)); } }
+    if (tw.look == 2) { tr.add(pc(Cy(.25, .8), '#7a5240', 0, .4, 0)); for (let q = 0; q < 3; q++) tr.add(pc(new T.ConeGeometry(1.25 - q * .3, 1.3, 14), '#3f8f86', 0, 1.3 + q * .75, 0), pc(new T.ConeGeometry(.8 - q * .2, .75, 14), '#ffffff', 0, 1.62 + q * .77, 0)); }
+    if (tw.look == 3) tr.add(pc(new T.OctahedronGeometry(1), ['#7af0ff', '#ff9fe0', '#ffe27a'][i % 3], 0, 1.3, 0)), tr.children[0].scale.set(.6, 1.7, .6);
+    tr.scale.setScalar(k); world.add(at(tr, Math.cos(a) * r, -4, Math.sin(a) * r)); }
   const N = Math.ceil(W.top / 5) + 8, cl = new T.InstancedMesh(new T.SphereGeometry(1, 12, 9), lam('#ffffff', { emissive: '#8f9fc4' }), N * 4), o = new T.Object3D();
   for (let i = 0; i < N; i++) { const a = i * 2.39, r = 32 + i * 13 % 30, y = 4 + i / N * (W.top + 10); for (let j = 0; j < 4; j++) { const k = [2.6, 3.6, 2.9, 1.9][j]; o.position.set(Math.cos(a) * r - Math.sin(a) * (j - 1.5) * 2.9, y + (j == 1 ? .7 : 0), Math.sin(a) * r + Math.cos(a) * (j - 1.5) * 2.9); o.scale.set(k, k * .62, k); o.updateMatrix(); cl.setMatrixAt(i * 4 + j, o.matrix); } }
   cl.frustumCulled = false; world.add(cl);
@@ -227,26 +234,32 @@ function play(t, cp) {
   save();
 }
 const stageTip = () => { const i = Math.min(S.cp, tw.plan.length); tip(i < tw.plan.length ? STAGE[tw.plan[i]] : 'Още малко до звездата!'); };
-function card(h, p, a, fa, b, fb) { release(); $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e1').onclick = fa; $('e2').textContent = b; $('e2').onclick = fb; $('end').hidden = false; }
+function card(h, p, a, fa, b, fb) { release(); $('es').hidden = true; $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e1').onclick = fa; $('e2').textContent = b; $('e2').onclick = fb; $('end').hidden = false; }
 const resume = () => { wake(); $('end').hidden = true; last = 0; };
 const pause = () => card('Пауза', `${tw.name}, трасе ${Math.min(S.cp + 1, tw.plan.length)} от ${tw.plan.length}`, 'Продължи', resume, 'Отначало', () => play(tw, 0));
 $('pz').onclick = pause; $('e3').onclick = () => { menu(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing() && !S.won) pause(); });
+const starsOf = id => D.st[id] || (D.best[id] ? 1 : 0);
+// Ниво се отключва, щом минеш предишното. Каквото вече е играно, остава отворено
+const open = i => !i || D.best[TOWERS[i - 1].id] || TOWERS.slice(i).some(t => D.best[t.id] || D.at[t.id]);
+const word = (n, a, b) => n + ' ' + (n == 1 ? a : b);
 function won() {
-  const first = !D.best[tw.id], rec = first || S.time < D.best[tw.id]; if (rec) D.best[tw.id] = S.time; delete D.at[tw.id]; save();
-  const gift = { malka: 'Печелиш златна корона!', goliama: 'Печелиш крила!', zvezdi: 'Печелиш дъга!' }[tw.id], next = TOWERS[TOWERS.indexOf(tw) + 1];
-  const f = S.falls ? `, ${S.falls} ${S.falls == 1 ? 'падане' : 'падания'}` : ', без нито едно падане';
-  card('Стигна върха!', `Време ${clock(S.time)}${f}. ${first ? gift : rec ? 'Нов рекорд!' : 'Рекорд ' + clock(D.best[tw.id]) + '.'}`,
-    first ? 'Сложи си наградата' : next ? 'Следваща кула' : 'Пак!', () => first ? prize() : play(next || tw, 0), 'Изкачи я пак', () => play(tw, 0));
+  const first = !D.best[tw.id], n = S.falls ? S.falls <= 5 ? 2 : 1 : 3, rec = first || S.time < D.best[tw.id]; if (rec) D.best[tw.id] = S.time; D.st[tw.id] = Math.max(starsOf(tw.id), n); delete D.at[tw.id]; save();
+  const i = TOWERS.indexOf(tw), next = TOWERS[i + 1], goal = n == 3 ? 'Без нито едно падане!' : n == 2 ? 'Мини без падане за 3 звезди.' : 'Мини с най-много 5 падания за 2 звезди.';
+  card(next ? 'Ниво ' + (i + 1) + ' е минато!' : 'Стигна звездата!', `Време ${clock(S.time)}${S.falls ? ', ' + word(S.falls, 'падане', 'падания') : ''}. ${goal}${first ? ` Награда: ${REW[tw.id][2]}!` : rec ? ' Нов рекорд!' : ''}`,
+    first ? 'Сложи си наградата' : next ? 'Следващо ниво' : 'Пак!', () => first ? prize() : play(next || tw, 0), first && next ? 'Следващо ниво' : 'Изкачи я пак', () => play(first && next || tw, 0));
+  $('es').innerHTML = starRow(n); $('es').hidden = false;
 }
-function prize() { const k = tw.id == 'malka' ? 'hat' : 'extra'; D.a[k] = { malka: 5, goliama: 3, zvezdi: 4 }[tw.id]; tab = 'Герой'; save(); dress(); menu(); opts(); view('hero'); }
+const starRow = n => `<span class="st" role="img" aria-label="${n} от 3 звезди">` + [0, 1, 2].map(k => `<svg viewBox="-15 -15 30 30"><path fill="${k < n ? '#ffd23f' : '#ffffff'}" stroke="#1c2a55" stroke-width="2.500" stroke-linejoin="round" d="m0-13 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z"/></svg>`).join('') + '</span>';
+function prize() { const [k, i] = REW[tw.id]; D.a[k] = i; tab = Object.keys(TABS).find(t => TABS[t].includes(k)); if (D.a.who == 2 && tab == 'Коса') D.a.who = 0; save(); dress(); menu(); opts(); view('hero'); const b = $(`o-${k}-${i}`); if (b) b.scrollIntoView({ block: 'center' }); }
 function menu() {
-  S = null; $('end').hidden = true; scene(TOWERS[0]); flag(0); view('home');
-  $('tw').innerHTML = TOWERS.map((t, i) => {
-    const o = old(t), h = [26, 40, 54][i], bars = Array.from({ length: [3, 4, 6][i] }, (_, k, a = [3, 4, 6][i]) => `<rect x="${18 - (k % 2 ? 0 : 10)}" y="${60 - (k + 1) * h / a}" width="26" height="5" rx="2.500" fill="${TINT[(k + i) % 8]}" stroke="#1c2a55" stroke-width="1.500"/>`).join('');
-    return `<div class="tw"><svg viewBox="0 0 52 66" aria-hidden="true"><rect x="17" y="${62 - h}" width="18" height="${h}" rx="3" fill="#fff" stroke="#1c2a55" stroke-width="2"/>${bars}<path transform="translate(26 ${55 - h}) scale(.42)" fill="#ffd23f" stroke="#1c2a55" stroke-width="4" stroke-linejoin="round" d="m0-13 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z"/></svg>
-<div><b>${t.name}</b><small>${o ? `Стигна до трасе ${Math.min(o.c + 1, t.plan.length)} от ${t.plan.length}` : t.plan.length + ' трасета'}${D.best[t.id] ? ', рекорд ' + clock(D.best[t.id]) : ''}</small></div>
-<button class="big" id="go-${t.id}">${o ? 'Продължи' : 'Нагоре!'}</button>${o ? `<button class="soft re" id="re-${t.id}">Започни отначало</button>` : ''}</div>`;
+  S = null; $('end').hidden = true; const cur = Math.max(0, TOWERS.findIndex((t, i) => open(i) && !D.best[t.id])); tw = TOWERS[cur]; scene(tw); flag(0); view('home');
+  const sum = TOWERS.reduce((a, t) => a + starsOf(t.id), 0);
+  $('tw').innerHTML = `<p id="sum">Звезди: <b>${sum} от ${TOWERS.length * 3}</b></p>` + TOWERS.map((t, i) => {
+    const o = old(t), ok = open(i), won = D.best[t.id];
+    return `${!i || TOWERS[i - 1].look != t.look ? `<h2>${WORLDS[t.look]}</h2>` : ''}<div class="tw w${t.look}${ok ? '' : ' no'}${i == cur ? ' cur' : ''}"><span class="num">${i + 1}</span>
+<div><b>${t.name}</b><small>${o ? `Стигна до трасе ${Math.min(o.c + 1, t.plan.length)} от ${t.plan.length}` : t.plan.length + ' трасета'}${won ? ', рекорд ' + clock(won) : ''}</small><small>${won ? 'Спечелено' : 'Награда'}: ${REW[t.id][2]}</small>${won ? starRow(starsOf(t.id)) : ''}</div>
+<button class="${ok ? 'big' : 'soft'}" id="go-${t.id}" ${ok ? '' : 'disabled'}>${ok ? o ? 'Продължи' : won ? 'Пак' : 'Нагоре!' : 'Заключено'}</button>${o ? `<button class="soft re" id="re-${t.id}">Започни отначало</button>` : ''}</div>`;
   }).join('');
   TOWERS.forEach(t => { const o = old(t); $('go-' + t.id).onclick = () => play(t, o ? Math.min(o.c, t.plan.length) : 0); if (o) $('re-' + t.id).onclick = () => play(t, 0); });
 }
@@ -254,12 +267,12 @@ const COLS = ['skin', 'eyc', 'hc', 'shirt', 'pants', 'shc', 'petc'];
 const locked = (k, i) => LOCK[k] && LOCK[k][i] && !D.best[LOCK[k][i]] && TOWERS.find(t => t.id == LOCK[k][i]);
 let tab = 'Герой';
 function opts() {
-  const rob = D.a.who == 2, skip = k => rob && k == 'skin' || k == 'eyc' && D.a.ey == 2 || k == 'petc' && !D.a.pet || k == 'shc' && D.a.shoe == 3 || k == 'pants' && D.a.low == 3 && 0;
+  const rob = D.a.who == 2, skip = k => rob && k == 'skin' || k == 'eyc' && D.a.ey == 2 || k == 'petc' && !D.a.pet || k == 'shc' && D.a.shoe > 2 || k == 'pants' && D.a.low == 3 && 0;
   if (rob && (tab == 'Коса' || tab == 'Лице')) tab = 'Герой';
   $('tabs').innerHTML = Object.keys(TABS).filter(n => !(rob && (n == 'Коса' || n == 'Лице'))).map((n, i) => `<button id="t-${i}" data-t="${n}" aria-pressed="${n == tab}">${n}</button>`).join('');
   $('opt').innerHTML = TABS[tab].filter(k => !skip(k)).map(k => { const [n, l] = PARTS[k]; return `<div><h2>${n}</h2><div class="ch">${l.map((v, i) => {
     const lk = locked(k, i), at = `data-k="${k}" data-i="${i}" id="o-${k}-${i}" aria-pressed="${D.a[k] == i}"`;
-    return COLS.includes(k) ? `<button class="sw" style="background:${v}" aria-label="${n} ${i + 1}" ${at}></button>` : `<button class="tx" ${at} ${lk ? 'disabled' : ''}>${v}${lk ? `: награда от „${lk.name}“` : ''}</button>`; }).join('')}</div></div>`; }).join('');
+    return COLS.includes(k) ? `<button class="sw" style="background:${v}" aria-label="${n} ${i + 1}" ${at}></button>` : `<button class="tx" ${at} ${lk ? 'disabled' : ''}>${v}${lk ? `: награда от ниво ${TOWERS.indexOf(lk) + 1}` : ''}</button>`; }).join('')}</div></div>`; }).join('');
 }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; opts(); } };
 $('opt').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const k = b.dataset.k; const i = +b.dataset.i;

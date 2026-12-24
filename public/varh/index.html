@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>До върха</title>
-<meta name="description" content="Направи си герой и се изкачи по витата кула, трасе след трасе, чак до звездата на върха.">
+<meta name="description" content="Направи си герой и се изкачи по 12 вити кули. Всяко ниво дава звезди и награда.">
 <meta name="theme-color" content="#54b8ee">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,8 +12,8 @@
 <style>
 :root{color-scheme:light;--sky:#54b8ee;--ink:#1c2a55;--sun:#ffd23f;--sund:#d99a00;--card:#fff;--soft:#dff2fd}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--sky);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 h1,h2,p{margin:0}
 :focus-visible{outline:4px solid var(--ink);outline-offset:2px}
@@ -51,8 +51,11 @@ body[data-k] #joy,body[data-k] #jmp{display:none}
 .sheet>div{max-width:680px;margin:auto;display:grid;gap:12px}
 body:not([data-v=home]) #home,body:not([data-v=hero]) #hero{display:none}
 #tw{display:grid;gap:10px}
-.tw{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--soft)}
-.tw svg{width:52px;height:66px;display:block}
+.tw{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--soft)}
+.w1{background:#ffefcf}.w2{background:#e4eefc}.w3{background:#eee4ff}.cur{box-shadow:inset 0 0 0 3px var(--ink)}.no{opacity:.62}
+.num{width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-size:21px;font-weight:900}
+#tw h2{font-size:21px;font-weight:800;margin-top:10px}#sum{font-size:18px}
+.tw small{display:block}.st{display:inline-flex;gap:3px;margin-top:4px}.st svg{width:24px;height:24px;display:block}#es .st svg{width:54px;height:54px}
 .tw b{display:block;font-size:19px;line-height:1.15;font-weight:800}.tw small{font-size:15px}
 .tw .big{min-height:50px;padding:0 18px;font-size:17px}
 .tw .re{grid-column:1/-1;min-height:44px;background:#fff}
@@ -72,7 +75,7 @@ body:not([data-v=home]) #home,body:not([data-v=hero]) #hero{display:none}
 .tx[disabled]{opacity:.6;cursor:default}
 #hb{position:sticky;bottom:0;background:var(--card);margin:0 -16px;padding:10px 16px max(14px,env(safe-area-inset-bottom));z-index:2;display:grid;grid-template-columns:auto 1fr;gap:10px}
 @media(min-width:900px){
-body:not([data-v=play]){display:grid;grid-template-columns:1fr 440px;height:100%}
+body:not([data-v=play]){display:grid;grid-template-columns:1fr 440px}
 body:not([data-v=play]) #stage{height:100dvh;position:sticky;top:0}body[data-v=hero] #tabs{top:0}
 .sheet{padding:28px 24px}}
 </style>
@@ -86,7 +89,7 @@ body:not([data-v=play]) #stage{height:100dvh;position:sticky;top:0}body[data-v=h
 <p id="tip" class="p" role="status"></p>
 <div id="joy" class="p"><i></i></div>
 <button id="jmp" class="p" aria-label="Скок"><svg viewBox="0 0 24 24" fill="none" stroke="#1c2a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
-<div id="end" class="p" hidden><div><h2 id="eh"></h2><p id="ep"></p><button id="e1" class="big"></button><button id="e2" class="soft"></button><button id="e3" class="soft">Към кулите</button></div></div>
+<div id="end" class="p" hidden><div><div id="es" hidden></div><h2 id="eh"></h2><p id="ep"></p><button id="e1" class="big"></button><button id="e2" class="soft"></button><button id="e3" class="soft">Към нивата</button></div></div>
 </div>
 <section id="home" class="sheet"><div>
 <button id="dress" class="soft">Облечи героя</button>

@@ -5,12 +5,31 @@ export const PH = 1.6;        // височина на героя
 const G = 32, JUMP = 12.4, SPEED = 7.6, SPRING = 19.5, FALL = 6.5;
 
 // gap: разстояние между платформите, w: размер, n: платформи на трасе, k: скорост на движещите се неща
+export const WORLDS = ['Зеленият остров', 'Пустинята', 'Снежното царство', 'Планетата на звездите'];
 export const TOWERS = [
-  { id: 'malka', name: 'Малката кула', gap: 1.1, w: 3.7, n: 5, k: .75, crumble: 1.5, seed: 5,
+  { id: 'l1', look: 0, name: 'Първи стъпки', gap: 0.9, w: 4, n: 4, k: 0.6, crumble: 1.8, seed: 3,
+    plan: ['steps', 'zig', 'spring', 'ladder'] },
+  { id: 'l2', look: 0, name: 'Скок-подскок', gap: 1, w: 3.9, n: 4, k: 0.7, crumble: 1.7, seed: 8,
+    plan: ['zig', 'spring', 'move', 'pole', 'ladder'] },
+  { id: 'l3', look: 0, name: 'Шипове и греди', gap: 1.1, w: 3.7, n: 5, k: 0.75, crumble: 1.5, seed: 14,
+    plan: ['steps', 'spikes', 'beam', 'lava', 'spring', 'spikes'] },
+  { id: 'malka', look: 0, name: 'Малката кула', gap: 1.1, w: 3.7, n: 5, k: .75, crumble: 1.5, seed: 5,
     plan: ['steps', 'zig', 'ladder', 'spikes', 'move', 'beam', 'spring', 'belt', 'turn', 'lava', 'crumble', 'swing'] },
-  { id: 'goliama', name: 'Голямата кула', gap: 1.7, w: 3, n: 6, k: 1, crumble: 1.05, seed: 12,
+  { id: 'l5', look: 1, name: 'Подвижни пясъци', gap: 1.3, w: 3.4, n: 5, k: 0.85, crumble: 1.3, seed: 21,
+    plan: ['steps', 'crumble', 'move', 'belt', 'crumble', 'spring', 'turn'] },
+  { id: 'l6', look: 1, name: 'Змийската кула', gap: 1.4, w: 3.3, n: 5, k: 0.9, crumble: 1.25, seed: 27,
+    plan: ['zig', 'beam', 'ladder', 'swing', 'pole', 'lift', 'spikes'] },
+  { id: 'l7', look: 1, name: 'Слънчевият храм', gap: 1.55, w: 3.2, n: 5, k: 0.95, crumble: 1.15, seed: 33,
+    plan: ['turn', 'lava', 'swing', 'blink', 'ladder', 'spin', 'belt', 'spikes'] },
+  { id: 'goliama', look: 1, name: 'Голямата кула', gap: 1.7, w: 3, n: 6, k: 1, crumble: 1.05, seed: 12,
     plan: ['steps', 'zig', 'spikes', 'ladder', 'move', 'swing', 'crumble', 'spring', 'turn', 'lava', 'beam', 'spin', 'belt', 'pole', 'ladder', 'lift', 'blink', 'swing'] },
-  { id: 'zvezdi', name: 'Кулата до звездите', gap: 2.2, w: 2.5, n: 7, k: 1.2, crumble: .8, seed: 31,
+  { id: 'l9', look: 2, name: 'Ледени стъпала', gap: 1.8, w: 2.9, n: 6, k: 1.05, crumble: 1, seed: 41,
+    plan: ['steps', 'blink', 'pole', 'crumble', 'lift', 'swing', 'beam', 'turn'] },
+  { id: 'l10', look: 2, name: 'Северният вятър', gap: 1.95, w: 2.8, n: 6, k: 1.1, crumble: 0.95, seed: 46,
+    plan: ['move', 'belt', 'spin', 'lava', 'blink', 'ladder', 'zig', 'swing', 'crumble'] },
+  { id: 'l11', look: 2, name: 'Кристалният връх', gap: 2.05, w: 2.65, n: 6, k: 1.15, crumble: 0.9, seed: 52,
+    plan: ['pole', 'spikes', 'turn', 'lift', 'crumble', 'spin', 'blink', 'beam', 'swing', 'lava'] },
+  { id: 'zvezdi', look: 3, name: 'Кулата до звездите', gap: 2.2, w: 2.5, n: 7, k: 1.2, crumble: .8, seed: 31,
     plan: ['steps', 'lava', 'swing', 'ladder', 'crumble', 'spin', 'turn', 'spikes', 'spring', 'pole', 'blink', 'belt', 'beam', 'lift', 'swing', 'ladder', 'move', 'lava', 'crumble', 'spin', 'turn', 'spikes', 'pole', 'blink'] },
 ];
 export const STAGE = {
