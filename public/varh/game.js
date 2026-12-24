@@ -4,7 +4,7 @@ import { TOWERS, STAGE, COL, R, build, start, step, local, inside, spike, ballAt
 import { PARTS, TABS, LOCK, WEAR, makeHero, makePet } from './hero.js';
 
 const $ = i => document.getElementById(i), KEY = 'varh-1';
-const D = { a: { who: 0, skin: 0, hair: 1, hc: 1, str: 2, hat: 0, eyes: 0, low: 3, shirt: 0, pants: 1, pat: 2, shoe: 0, shc: 1, extra: 0, pet: 1, petc: 0, bg: 0 }, best: {}, at: {}, snd: 1, seen: 0 };
+const D = { a: { who: 0, ey: 0, eyc: 1, mo: 0, chk: 0, skin: 0, hair: 1, hc: 1, str: 2, hat: 0, eyes: 0, low: 3, shirt: 0, pants: 1, pat: 2, shoe: 0, shc: 1, extra: 0, pet: 1, petc: 0, bg: 0 }, best: {}, at: {}, snd: 1, seen: 0 };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) Object.assign(D, o, { a: { ...D.a, ...o.a } }); } catch (e) { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { } };
 const clock = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0');
@@ -77,12 +77,22 @@ function scene(tw) {
   for (const p of W.P) {
     const g = new T.Group(), tint = TINT[p.stage % TINT.length]; let m;
     if (p.kind != 'top') g.rotation.y = p.arc ? 0 : yaw(p.th);
-    const col = { cp: '#ffffff', crumble: '#e8c79a', spring: '#ffffff', top: '#fff3c4' }[p.kind] || tint;
+    // Всяка плочка е със следващия цвят от дъгата, без червено, защото то значи опасно
+    const rain = new T.Color('hsl(' + (28 + p.i * 17 % 300) + ',88%,62%)');
+    const col = { cp: '#ffffff', crumble: '#e8c79a', spring: '#ffffff', top: '#fff3c4' }[p.kind] || rain;
     const ma = lam(col, p.kind == 'blink' ? { transparent: true } : {});
     if (p.arc) m = new T.Mesh(arcGeo(p), ma);
+    else if (p.ball) { m = at(new T.Mesh(new T.SphereGeometry(1, 24, 16), ma), 0, -.78, 0); m.scale.set(p.w / 2 * 1.12, .8, p.w / 2 * 1.12); }
     else if (p.round) m = at(new T.Mesh(new T.CylinderGeometry(p.w / 2, p.w / 2 * (p.kind == 'plain' ? .8 : .94), p.h, p.w > 6 ? 40 : 22), ma), 0, -p.h / 2, 0);
     else m = at(new T.Mesh(new T.RoundedBoxGeometry(p.w, p.h, p.d, 2, .14), ma), 0, -p.h / 2, 0);
     g.add(m);
+    if (p.lad) {   // решетка за катерене
+      const ye = lam('#ffd23f', { emissive: '#5a3d00' }), L = p.lad + .1, x = -p.w / 2 - .16;
+      for (const z of [-.55, .55]) g.add(at(new T.Mesh(new T.BoxGeometry(.16, L, .16), ye), x, -L / 2 + .05, z));
+      for (let k = .3; k < L; k += .6) g.add(at(new T.Mesh(new T.BoxGeometry(.1, .1, 1.1), ye), x, -k, 0));
+      m.scale.y = 1; g.add(at(new T.Mesh(new T.BoxGeometry(.3, L - .5, 1.6), lam('#ffffff')), x + .3, -L / 2 - .2, 0));
+    }
+    if (p.kind == 'turn') m.add(at(new T.Mesh(new T.CylinderGeometry(.5, .5, .04, 24), WHITE), 0, p.h / 2, 0));
     const v = { p, g, m, ma };
     if (p.kind == 'cp') {
       const c = lam('#b9c6dd'), pole = at(new T.Mesh(new T.CylinderGeometry(.06, .06, 2.4, 8), WHITE), -1.95, 1.2, -1.95);
@@ -203,11 +213,12 @@ for (const el of [cv, jb]) for (const t of ['touchstart', 'touchmove', 'contextm
 const release = () => { for (const k in keys) keys[k] = 0; joy = look = null; jd = 0; jb.classList.remove('on'); home(); };
 
 // ---------- Екрани ----------
+const old = t => D.at[t.id] && D.at[t.id].n == t.plan.length ? D.at[t.id] : null;   // запазеното важи само за същата кула
 let tw = TOWERS[0], tipT = 0;
 const view = v => { document.body.dataset.v = v; scrollTo(0, 0); size(); };
 const tip = (t, s = 2.6) => { $('tip').textContent = t; $('tip').style.opacity = 1; tipT = s; };
 function play(t, cp) {
-  wake(); tw = t; scene(t); S = start(W, cp); const o = D.at[t.id];
+  wake(); tw = t; scene(t); S = start(W, cp); const o = old(t);
   if (cp && o) { S.time = o.t; S.falls = o.f; } else delete D.at[t.id];
   for (let i = 0; i <= cp; i++) flag(i);
   inp.cam = 0; pit = 0; trail = []; release(); $('end').hidden = true; view('play'); snap = 1;
@@ -232,20 +243,20 @@ function prize() { const k = tw.id == 'malka' ? 'hat' : 'extra'; D.a[k] = { malk
 function menu() {
   S = null; $('end').hidden = true; scene(TOWERS[0]); flag(0); view('home');
   $('tw').innerHTML = TOWERS.map((t, i) => {
-    const o = D.at[t.id], h = [26, 40, 54][i], bars = Array.from({ length: [3, 4, 6][i] }, (_, k, a = [3, 4, 6][i]) => `<rect x="${18 - (k % 2 ? 0 : 10)}" y="${60 - (k + 1) * h / a}" width="26" height="5" rx="2.500" fill="${TINT[(k + i) % 8]}" stroke="#1c2a55" stroke-width="1.500"/>`).join('');
+    const o = old(t), h = [26, 40, 54][i], bars = Array.from({ length: [3, 4, 6][i] }, (_, k, a = [3, 4, 6][i]) => `<rect x="${18 - (k % 2 ? 0 : 10)}" y="${60 - (k + 1) * h / a}" width="26" height="5" rx="2.500" fill="${TINT[(k + i) % 8]}" stroke="#1c2a55" stroke-width="1.500"/>`).join('');
     return `<div class="tw"><svg viewBox="0 0 52 66" aria-hidden="true"><rect x="17" y="${62 - h}" width="18" height="${h}" rx="3" fill="#fff" stroke="#1c2a55" stroke-width="2"/>${bars}<path transform="translate(26 ${55 - h}) scale(.42)" fill="#ffd23f" stroke="#1c2a55" stroke-width="4" stroke-linejoin="round" d="m0-13 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z"/></svg>
 <div><b>${t.name}</b><small>${o ? `Стигна до трасе ${Math.min(o.c + 1, t.plan.length)} от ${t.plan.length}` : t.plan.length + ' трасета'}${D.best[t.id] ? ', рекорд ' + clock(D.best[t.id]) : ''}</small></div>
 <button class="big" id="go-${t.id}">${o ? 'Продължи' : 'Нагоре!'}</button>${o ? `<button class="soft re" id="re-${t.id}">Започни отначало</button>` : ''}</div>`;
   }).join('');
-  TOWERS.forEach(t => { const o = D.at[t.id]; $('go-' + t.id).onclick = () => play(t, o ? Math.min(o.c, t.plan.length) : 0); if (o) $('re-' + t.id).onclick = () => play(t, 0); });
+  TOWERS.forEach(t => { const o = old(t); $('go-' + t.id).onclick = () => play(t, o ? Math.min(o.c, t.plan.length) : 0); if (o) $('re-' + t.id).onclick = () => play(t, 0); });
 }
-const COLS = ['skin', 'hc', 'shirt', 'pants', 'shc', 'petc'];
+const COLS = ['skin', 'eyc', 'hc', 'shirt', 'pants', 'shc', 'petc'];
 const locked = (k, i) => LOCK[k] && LOCK[k][i] && !D.best[LOCK[k][i]] && TOWERS.find(t => t.id == LOCK[k][i]);
 let tab = 'Герой';
 function opts() {
-  const rob = D.a.who == 2, skip = k => rob && k == 'skin' || k == 'petc' && !D.a.pet || k == 'shc' && D.a.shoe == 3 || k == 'pants' && D.a.low == 3 && 0;
-  if (rob && tab == 'Коса') tab = 'Герой';
-  $('tabs').innerHTML = Object.keys(TABS).filter(n => !(rob && n == 'Коса')).map((n, i) => `<button id="t-${i}" data-t="${n}" aria-pressed="${n == tab}">${n}</button>`).join('');
+  const rob = D.a.who == 2, skip = k => rob && k == 'skin' || k == 'eyc' && D.a.ey == 2 || k == 'petc' && !D.a.pet || k == 'shc' && D.a.shoe == 3 || k == 'pants' && D.a.low == 3 && 0;
+  if (rob && (tab == 'Коса' || tab == 'Лице')) tab = 'Герой';
+  $('tabs').innerHTML = Object.keys(TABS).filter(n => !(rob && (n == 'Коса' || n == 'Лице'))).map((n, i) => `<button id="t-${i}" data-t="${n}" aria-pressed="${n == tab}">${n}</button>`).join('');
   $('opt').innerHTML = TABS[tab].filter(k => !skip(k)).map(k => { const [n, l] = PARTS[k]; return `<div><h2>${n}</h2><div class="ch">${l.map((v, i) => {
     const lk = locked(k, i), at = `data-k="${k}" data-i="${i}" id="o-${k}-${i}" aria-pressed="${D.a[k] == i}"`;
     return COLS.includes(k) ? `<button class="sw" style="background:${v}" aria-label="${n} ${i + 1}" ${at}></button>` : `<button class="tx" ${at} ${lk ? 'disabled' : ''}>${v}${lk ? `: награда от „${lk.name}“` : ''}</button>`; }).join('')}</div></div>`; }).join('');
@@ -267,7 +278,7 @@ const ro = new ResizeObserver(size); ro.observe($('stage'));
 function events() {
   for (const e of S.ev) {
     (SND[e] || (() => { }))();
-    if (e == 'cp') { flag(S.cp); puff(S.x, S.y + 1, S.z, 26, 5); D.at[tw.id] = { c: S.cp, t: S.time, f: S.falls }; save(); stageTip(); }
+    if (e == 'cp') { flag(S.cp); puff(S.x, S.y + 1, S.z, 26, 5); D.at[tw.id] = { c: S.cp, t: S.time, f: S.falls, n: tw.plan.length }; save(); stageTip(); }
     if (e == 'land') puff(S.x, S.y, S.z, 4, 1.6, .4);
     if (e == 'die') { puff(S.x, S.y + .8, S.z, 14, 4, .8); if (D.at[tw.id]) D.at[tw.id].f = S.falls; }
     if (e == 'spawn') { inp.cam = 0; snap = .5; trail = []; }
@@ -289,6 +300,7 @@ function draw(t, dt) {
     const ti = S ? S.t : t;
     for (const [h, o] of v.tr) if (h.k == 'spike') o.position.y = -h.h * (1 - spike(h, ti)) - .02; else o.rotation.x = Math.asin(ballAt(h, ti) / 4.3);
     if (v.ar) v.ar.forEach((c, i) => { const u = p.w / 2 - .5 - ((i / 8 + ti * p.belt / (p.w - 1)) % 1) * (p.w - 1), a = p.th + u / p.r; c.position.set(Math.cos(a) * p.r, 0, Math.sin(a) * p.r); c.rotation.y = yawOf(a); });
+    if (p.turn) v.m.rotation.y = p.ang || 0;
     if (v.bar) v.bar.rotation.y = p.ang || 0;
     if (v.pad) { const k = S && p.hit ? S.t - p.hit : 9; v.pad.position.y = .06 + (k < .4 ? Math.sin(k * 8) * .5 * (1 - k / .4) : 0); }
   }
@@ -297,14 +309,14 @@ function draw(t, dt) {
   let hx, hy, hz;
   if (S) {
     hx = S.x; hy = S.y; hz = S.z; const sp = Math.hypot(S.vx, S.vz), run = S.g ? Math.min(1, sp / 6) : 0;
-    hero.visible = !(S.dead && S.dead < .12); hero.position.set(hx, hy, hz); hero.rotation.set(0, Math.PI / 2 - S.face, 0); if (S.dead) hero.rotation.z = (.55 - S.dead) * 9;
-    hero.userData.move(dt, { run: run < .1 ? 0 : run, air: !S.g && !S.won, vy: S.vy, cheer: S.won, t });
+    hero.visible = !(S.dead && S.dead < .12) && !(S.calm > 0 && Math.sin(t * 40) > .3); hero.position.set(hx, hy, hz); hero.rotation.set(0, Math.PI / 2 - S.face, 0); if (S.dead) hero.rotation.z = (.55 - S.dead) * 9;
+    hero.userData.move(dt, { run: run < .1 ? 0 : run, air: !S.g && !S.won && !S.climb, climb: S.climb, vy: S.vy, cheer: S.won, t });
     if (D.a.extra == 4 && sp > 2 && !S.dead) RAIN.forEach((c, k) => { bits.setColorAt(bi, c); bits.instanceColor.needsUpdate = true; Object.assign(bp[bi], { x: hx, y: hy + .35 + k * .13, z: hz, vx: 0, vy: 0, vz: 0, l: .4, m: .4, r: 0, g: 0 }); bi = (bi + 1) % NP; });
     petMove(dt, t);
   } else {
-    const p = W.P[0]; hop = Math.max(0, hop - dt * 1.9); hx = p.x; hy = p.py + Math.sin(hop * Math.PI) * .9; hz = p.z;
-    hero.visible = true; hero.position.set(hx, hy, hz); hero.rotation.set(0, Math.PI / 2 - p.th + Math.sin(t * .6) * .4 + (1 - Math.cos(hop * Math.PI)) * 3.1416, 0); hero.userData.move(dt, { t, air: hop > .05, vy: 0 });
-    if (D.a.pet) { pet.visible = true; pet.position.set(p.x + Math.cos(p.th) * .5 - Math.sin(p.th) * .85, p.py + Math.sin(hop * Math.PI) * .5, p.z + Math.sin(p.th) * .5 + Math.cos(p.th) * .85); pet.rotation.y = Math.PI / 2 - p.th + .3; pet.userData.move(dt, 0, hop > .05, t); }
+    const hv2 = document.body.dataset.v == 'hero' ? tab : ''; const p = W.P[0]; hop = Math.max(0, hop - dt * 1.9); hx = p.x; hy = p.py + Math.sin(hop * Math.PI) * .9; hz = p.z;
+    hero.visible = true; hero.position.set(hx, hy, hz); hero.rotation.set(0, Math.PI / 2 - p.th + Math.sin(t * .6) * .4 * (hv2 == 'Коса' ? 0 : 1) + (hv2 == 'Коса' ? t * .8 : 0) + (1 - Math.cos(hop * Math.PI)) * 3.1416, 0); hero.userData.move(dt, { t, air: hop > .05, vy: 0 });
+    if (D.a.pet) { const pd = D.a.pet == 5 ? 1.15 : .85; pet.visible = true; pet.position.set(p.x + Math.cos(p.th) * .5 - Math.sin(p.th) * pd, p.py + Math.sin(hop * Math.PI) * .5, p.z + Math.sin(p.th) * .5 + Math.cos(p.th) * pd); pet.rotation.y = Math.PI / 2 - p.th + .3; pet.userData.move(dt, 0, hop > .05, t); }
   }
   // Петното
   let by = -99; for (const p of W.P) if (p.on && p.py <= hy + .3 && p.py > by && hy - p.py < 16) { const [u, v] = local(p, hx, hz); if (inside(p, u, v, .1)) by = p.py; }
@@ -319,8 +331,8 @@ function draw(t, dt) {
     const r = Math.hypot(v3.x, v3.z), m = COL + 1.2; if (r < m && v3.y < W.top + .5) { v3.x *= m / r; v3.z *= m / r; }
     w3.set(hx + Math.cos(wa) * 2.2, ey + 1.7, hz + Math.sin(wa) * 2.2); if (S.won) w3.set(hx * .5, hy + 1.8, hz * .5);
   } else {
-    const p = W.P[0], hv = document.body.dataset.v == 'hero', d = hv ? 4.1 : 6.6, c = Math.cos(p.th), n = Math.sin(p.th);
-    v3.set(p.x + c * d, hv ? 1.7 : 1.3, p.z + n * d); w3.set(p.x - n * .25, hv ? 1.08 : 2.2, p.z + c * .25);
+    const p = W.P[0], hv = document.body.dataset.v == 'hero', z = hv && (tab == 'Лице' || tab == 'Коса'), d = z ? 2.35 : hv ? 4.1 : 6.6, c = Math.cos(p.th), n = Math.sin(p.th);
+    v3.set(p.x + c * d, z ? 1.75 : hv ? 1.7 : 1.3, p.z + n * d); w3.set(p.x - n * (z ? 0 : .25), z ? 1.62 : hv ? 1.08 : 2.2, p.z + c * (z ? 0 : .25));
   }
   const k = snap ? 1 : 1 - Math.exp(-dt * 11); cp3.lerp(v3, k); lk3.lerp(w3, snap ? 1 : 1 - Math.exp(-dt * 13)); snap = 0;
   cam.position.copy(cp3); cam.fov = S ? tall ? 66 : 56 : 50; cam.updateProjectionMatrix(); cam.lookAt(lk3);
@@ -343,7 +355,7 @@ function tick(dt) {
     if (S.won) { if (Math.random() < dt * 5) { const a = Math.random() * 6.283; puff(Math.cos(a) * 4, S.y + 3, Math.sin(a) * 4, 14, 6, 1.6); } if (S.won > 2.6) { won(); S.wonShown = 1; } }
     const h = `Трасе ${Math.min(S.cp + 1, tw.plan.length)}/${tw.plan.length}`, c = clock(S.time); if (h + c != hud) { hud = h + c; $('hs').textContent = h; $('ht').textContent = c; }
     const pr = Math.max(0, Math.min(100, S.y / W.top * 100)); $('prog').firstElementChild.style.height = pr + '%'; const b = $('prog').lastElementChild; b.style.bottom = pr + '%'; b.style.background = WEAR[D.a.shirt];
-  } else if (!S) for (const p of W.P) if (p.spin) p.ang = T0 * p.spin.s;
+  } else if (!S) for (const p of W.P) { if (p.spin) p.ang = T0 * p.spin.s; if (p.turn) p.ang = T0 * p.turn; }
   draw(T0, dt);
 }
 dress(); menu(); if (!D.made) { opts(); view('hero'); }
