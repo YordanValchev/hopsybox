@@ -25,35 +25,36 @@ const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.S
 const box = (w, h, d, r, m, x, y, z) => mesh(new T.RoundedBoxGeometry(w, h, d, 3, r), m, x, y, z);
 
 export function makeHero(a) {
-  const g = new T.Group(), body = new T.Group(); g.add(body);
+  const g = new T.Group(), body = new T.Group(), up = new T.Group(); g.add(body); up.position.y = .16; body.add(up);
   const bot = a.who == 2, skin = bot ? mat('#c3cfe6') : mat(SKIN[a.skin]), hc = mat(HAIR[a.hc]), sh = mat(WEAR[a.shirt]), pa = mat(WEAR[a.pants]), dark = mat('#1c2a55'), white = mat('#ffffff');
-  const limb = (x, y, m, m2, len, r) => { const p = new T.Group(); p.position.set(x, y, 0); p.add(mesh(new T.CapsuleGeometry(r, len, 4, 10), m, 0, -len / 2, 0)); m2(p); body.add(p); return p; };
+  // Кубчести ръце и крака: горната част е дреха, долната кожа
+  const limb = (to, x, y, parts, end) => { const p = new T.Group(); p.position.set(x, y, 0); for (const [m, w, len, d, cy] of parts) p.add(box(w, len, d, .035, m, 0, cy, 0)); if (end) end(p); to.add(p); return p; };
   const shoe = p => {
     const c = mat(WEAR[a.shc], a.shoe == 2 ? { emissive: WEAR[a.shc], emissiveIntensity: .7 } : {});
-    if (a.shoe == 3) return p.add(box(.22, .13, .32, .06, skin, 0, -.44, .05));
-    p.add(box(.25, .15, .37, .07, c, 0, -.43, .05), box(.26, .06, .39, .03, white, 0, -.49, .05));
-    if (a.shoe == 1) p.add(mesh(new T.CylinderGeometry(.15, .14, .24, 14), c, 0, -.28, 0), mesh(new T.TorusGeometry(.15, .03, 8, 16).rotateX(Math.PI / 2), white, 0, -.17, 0));
-  }, hand = p => p.add(ball(.105, skin, 0, -.4, 0));
-  const leg = a.low && a.low < 4 ? skin : pa;
-  const lL = limb(-.15, .5, leg, shoe, .3, .115), lR = limb(.15, .5, leg, shoe, .3, .115);
-  body.add(box(.6, .56, .38, .15, sh, 0, .75, 0), box(.58, .2, .37, .09, pa, 0, .52, 0));
-  if (a.low == 1) for (const l of [lL, lR]) l.add(mesh(new T.CylinderGeometry(.14, .16, .2, 14), pa, 0, -.06, 0));
-  if (a.low == 2 || a.low == 3) body.add(mesh(new T.CylinderGeometry(.27, .47, .32, 22), a.low == 3 ? sh : pa, 0, .46, 0));
-  if (a.low == 3) body.add(mesh(new T.TorusGeometry(.45, .035, 8, 24).rotateX(Math.PI / 2), pa, 0, .31, 0), mesh(new T.CylinderGeometry(.31, .31, .08, 22), pa, 0, .63, 0));
-  if (a.low == 4) { body.add(box(.42, .32, .05, .02, pa, 0, .74, .185)); for (const s of [-1, 1]) body.add(box(.07, .3, .05, .02, pa, s * .16, .9, .18), box(.07, .42, .05, .02, pa, s * .16, .82, -.185), ball(.035, mat('#ffd23f'), s * .16, .85, .215)); }
+    if (a.shoe == 3) return;
+    p.add(box(.3, .15, .4, .035, c, 0, -.55, .045), box(.31, .06, .42, .02, white, 0, -.63, .045));
+    if (a.shoe == 1) p.add(box(.31, .24, .32, .03, c, 0, -.38, 0), box(.33, .06, .34, .02, white, 0, -.26, 0));
+  };
+  const leg = a.low && a.low < 4 ? skin : pa, lp = [[leg, .28, .66, .29, -.33]];
+  if (a.low == 1) lp.push([pa, .3, .3, .31, -.13]);
+  const lL = limb(body, -.147, .66, lp, shoe), lR = limb(body, .147, .66, lp, shoe);
+  up.add(box(.6, .58, .33, .05, sh, 0, .77, 0), box(.605, .12, .335, .03, pa, 0, .54, 0));
+  if (a.low == 2 || a.low == 3) up.add(mesh(new T.CylinderGeometry(.42, .62, .34, 4, 1).rotateY(Math.PI / 4).scale(1, 1, .72), a.low == 3 ? sh : pa, 0, .46, 0));
+  if (a.low == 3) up.add(mesh(new T.CylinderGeometry(.615, .64, .06, 4, 1).rotateY(Math.PI / 4).scale(1, 1, .72), pa, 0, .3, 0), box(.615, .08, .345, .02, pa, 0, .64, 0));
+  if (a.low == 4) { up.add(box(.42, .32, .05, .02, pa, 0, .74, .165)); for (const s of [-1, 1]) up.add(box(.07, .3, .05, .02, pa, s * .16, .9, .165), box(.07, .42, .05, .02, pa, s * .16, .82, -.165), ball(.035, mat('#ffd23f'), s * .16, .85, .195)); }
   // Шарка отпред и отзад
   const pc = a.shirt == 6 ? mat('#ff5d8f') : white;
-  if (a.pat == 1) for (const y of [.7, .82, .94]) body.add(box(.612, .05, .392, .02, pc, 0, y, 0));
-  if (a.pat == 4) for (const z of [-1, 1]) for (let i = 0; i < 6; i++) body.add(ball(.045, pc, (i % 3 - 1) * .18, .72 + (i / 3 | 0) * .18, z * .185, 1, 1, .3));
+  if (a.pat == 1) for (const y of [.7, .82, .94]) up.add(box(.612, .05, .342, .015, pc, 0, y, 0));
+  if (a.pat == 4) for (const z of [-1, 1]) for (let i = 0; i < 6; i++) up.add(ball(.045, pc, (i % 3 - 1) * .18, .72 + (i / 3 | 0) * .18, z * .165, 1, 1, .3));
   if (a.pat == 2 || a.pat == 3) for (const z of [-1, 1]) {
-    const g = new T.Group(); g.position.set(0, .82, z * .19);
+    const g = new T.Group(); g.position.set(0, .82, z * .168);
     if (a.pat == 2) { const c = mesh(new T.ConeGeometry(.125, .17, 4), pc, 0, -.055, 0); c.rotation.z = Math.PI; c.scale.z = .25; g.add(ball(.075, pc, -.058, .05, 0, 1, 1, .4), ball(.075, pc, .058, .05, 0, 1, 1, .4), c); }
     else { for (let i = 0; i < 5; i++) { const q = i * 1.2566, c = mesh(new T.ConeGeometry(.062, .12, 4), pc, -Math.sin(q) * .09, Math.cos(q) * .09, 0); c.rotation.z = q; c.scale.z = .35; g.add(c); } g.add(ball(.08, pc, 0, 0, 0, 1, 1, .3)); }
-    body.add(g);
+    up.add(g);
   }
-  const aL = limb(-.37, .93, sh, hand, .3, .09), aR = limb(.37, .93, sh, hand, .3, .09);
-  const head = new T.Group(); head.position.y = 1.36; body.add(head);
-  head.add(box(.66, .6, .58, .22, skin, 0, 0, 0));
+  const ap = [[skin, .2, .62, .22, -.24], [sh, .225, .38, .245, -.11]], aL = limb(up, -.42, .95, ap), aR = limb(up, .42, .95, ap);
+  const head = new T.Group(); head.position.y = 1.32; head.scale.setScalar(.86); up.add(head);
+  head.add(box(.66, .6, .58, .11, skin, 0, 0, 0));
   if (bot) {
     const li = mat('#7af0ff', { emissive: '#36c9e8' }), an = ball(.08, mat(WEAR[a.shirt], { emissive: WEAR[a.shirt], emissiveIntensity: .5 }), 0, .58, 0);
     head.add(box(.54, .4, .06, .1, dark, 0, 0, .275), mesh(new T.CylinderGeometry(.025, .025, .25, 8), skin, 0, .42, 0), an);
@@ -88,9 +89,9 @@ export function makeHero(a) {
   if (a.hat == 4) { head.add(ball(.385, sh, 0, .2, -.02, 1, .75, .95), box(.5, .05, .34, .02, pa, 0, .24, .42), ball(.045, pa, 0, .49, -.02)); }
   if (a.hat == 5) { const go = mat('#ffc91f', { emissive: '#7a4d00' }), r = mesh(new T.CylinderGeometry(.29, .26, .17, 20, 1, true), go, 0, .41, 0); go.side = T.DoubleSide; head.add(r); for (let i = 0; i < 6; i++) { const q = i / 6 * 6.283; head.add(mesh(new T.ConeGeometry(.075, .17, 4), go, Math.sin(q) * .28, .56, Math.cos(q) * .28), ball(.035, mat(i % 2 ? '#ff5d8f' : '#2f8df0'), Math.sin(q) * .29, .42, Math.cos(q) * .29)); } }
   let cape, wings = [];
-  if (a.extra == 1) { cape = new T.Group(); cape.position.set(0, .98, -.2); const c = mesh(new T.RoundedBoxGeometry(.62, .8, .05, 2, .02), mat(WEAR[(a.shirt + 4) % 8]), 0, -.38, -.03); cape.add(c); body.add(cape); }
-  if (a.extra == 2) body.add(box(.44, .5, .24, .1, mat('#ffb52e'), 0, .8, -.3), box(.3, .2, .1, .04, mat('#ff7a3d'), 0, .7, -.43));
-  if (a.extra == 3) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .08, .92, -.22); const f = mat('#ffffff', { emissive: '#5a6a90' }); for (let i = 0; i < 3; i++) { const b = ball(.17, f, s * (.38 - i * .07), .16 - i * .2, 0, 2 - i * .35, .62, .25); b.rotation.z = s * (.5 - i * .4); p.add(b); } body.add(p); wings.push([p, s]); }
+  if (a.extra == 1) { cape = new T.Group(); cape.position.set(0, .98, -.2); const c = mesh(new T.RoundedBoxGeometry(.62, .8, .05, 2, .02), mat(WEAR[(a.shirt + 4) % 8]), 0, -.38, -.03); cape.add(c); up.add(cape); }
+  if (a.extra == 2) up.add(box(.44, .5, .24, .1, mat('#ffb52e'), 0, .8, -.3), box(.3, .2, .1, .04, mat('#ff7a3d'), 0, .7, -.43));
+  if (a.extra == 3) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .08, .92, -.22); const f = mat('#ffffff', { emissive: '#5a6a90' }); for (let i = 0; i < 3; i++) { const b = ball(.17, f, s * (.38 - i * .07), .16 - i * .2, 0, 2 - i * .35, .62, .25); b.rotation.z = s * (.5 - i * .4); p.add(b); } up.add(p); wings.push([p, s]); }
   let ph = 0;
   g.userData.move = (dt, { run = 0, air = 0, vy = 0, cheer = 0, t = 0 }) => {
     ph += dt * (run ? 13 : 0);
@@ -99,7 +100,7 @@ export function makeHero(a) {
     to(lL, air ? -.7 : sw * .95); to(lR, air ? .5 : -sw * .95);
     const up = cheer ? -2.9 + Math.sin(t * 9) * .25 : 0;
     to(aL, up || (air ? -2.2 : -sw * .9)); to(aR, up || (air ? -2.2 : sw * .9));
-    aL.rotation.z = -.13 - (air || cheer ? .3 : 0); aR.rotation.z = -aL.rotation.z;
+    aL.rotation.z = -.04 - (air || cheer ? .3 : 0); aR.rotation.z = -aL.rotation.z;
     body.rotation.x += ((run && !air ? .13 : 0) - body.rotation.x) * k;
     body.position.y = air ? 0 : run ? Math.abs(Math.sin(ph)) * .07 : cheer ? Math.abs(Math.sin(t * 7)) * .35 : Math.sin(t * 2.4) * .012;
     head.rotation.z = run ? 0 : Math.sin(t * 1.3) * .05;
