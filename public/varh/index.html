@@ -22,7 +22,7 @@ h1,h2,p{margin:0}
 .soft{min-height:50px;padding:0 18px;border-radius:14px;background:var(--soft);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-#stage{position:relative;height:46dvh;min-height:270px;overflow:hidden}
+#stage{position:relative;height:46svh;min-height:270px;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 body[data-v=play]{overflow:hidden}
 body[data-v=play] #stage{position:fixed;inset:0;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -47,7 +47,7 @@ body[data-k] #joy,body[data-k] #jmp{display:none}
 #end h2{font-size:34px;line-height:1.05;font-weight:900}
 
 .sheet{background:var(--card);min-height:54dvh;padding:18px 16px max(28px,env(safe-area-inset-bottom))}
-#hero{padding-bottom:0;min-height:60dvh}#hero>div{min-height:calc(60dvh - 18px);grid-template-rows:auto 1fr auto}#opt{align-content:start}body[data-v=hero] #stage{position:sticky;top:0;z-index:3;height:40dvh}body[data-v=hero] #tabs{top:max(40dvh,270px)}
+#hero{padding-bottom:0;min-height:60dvh}#hero>div{min-height:calc(60dvh - 18px);grid-template-rows:auto 1fr auto}#opt{align-content:start}body[data-v=hero] #stage{position:sticky;top:0;z-index:3;height:40svh}body[data-v=hero] #tabs{top:max(40svh,270px)}
 .sheet>div{max-width:680px;margin:auto;display:grid;gap:12px}
 body:not([data-v=home]) #home,body:not([data-v=hero]) #hero{display:none}
 #tw{display:grid;gap:10px}
@@ -75,9 +75,10 @@ body:not([data-v=home]) #home,body:not([data-v=hero]) #hero{display:none}
 .tx[disabled]{opacity:.6;cursor:default}
 #hb{position:sticky;bottom:0;background:var(--card);margin:0 -16px;padding:10px 16px max(14px,env(safe-area-inset-bottom));z-index:2;display:grid;grid-template-columns:auto 1fr;gap:10px}
 @media(min-width:900px){
-body:not([data-v=play]){display:grid;grid-template-columns:1fr 440px}
-body:not([data-v=play]) #stage{height:100dvh;position:sticky;top:0}body[data-v=hero] #tabs{top:0}
-.sheet{padding:28px 24px}}
+/* Скролва се само списъкът, картината вляво стои на място */
+body:not([data-v=play]){display:grid;grid-template-columns:1fr 440px;grid-template-rows:100%;position:fixed;inset:0;min-height:0}
+body:not([data-v=play]) #stage{height:100%;position:relative}body[data-v=hero] #tabs{top:0}
+.sheet{padding:28px 24px;min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain}#tabs{margin-top:0}#hero{padding-top:0;padding-bottom:0;min-height:0}#hero>div{min-height:100%}}
 </style>
 </head>
 <body data-v="home">

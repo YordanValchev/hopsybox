@@ -241,7 +241,7 @@ const release = () => { for (const k in keys) keys[k] = 0; joy = look = null; jd
 // ---------- Екрани ----------
 const old = t => D.at[t.id] && D.at[t.id].n == t.plan.length ? D.at[t.id] : null;   // запазеното важи само за същата кула
 let tw = TOWERS[0], tipT = 0;
-const view = v => { document.body.dataset.v = v; scrollTo(0, 0); size(); };
+const view = v => { document.body.dataset.v = v; scrollTo(0, 0); for (const i of ['home', 'hero']) $(i).scrollTop = 0; size(); };
 const tip = (t, s = 2.6) => { $('tip').textContent = t; $('tip').style.opacity = 1; tipT = s; };
 function play(t, cp) {
   wake(); tw = t; scene(t); S = start(W, cp); const o = old(t);
@@ -304,7 +304,7 @@ $('snd').checked = !!D.snd; $('snd').onchange = e => { D.snd = e.target.checked 
 // ---------- Кадър ----------
 let lean = .2, last = 0, acc = 0, snap = 1, hop = 0, T0 = 0, shake = 0; const cp3 = new T.Vector3(), lk3 = new T.Vector3(), v3 = new T.Vector3(), w3 = new T.Vector3();
 let cw = 0, ch = 0;
-function size() { const r = $('stage').getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height); if (!w || !h || w == cw && h == ch) return; cw = w; ch = h; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function size() { const r = $('stage').getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height); if (!w || !h || w == cw && h == ch) return; cw = w; ch = h; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (last) gl.render(sc, cam); /* смяната на размера изчиства картината, затова се рисува веднага */ }
 const ro = new ResizeObserver(size); ro.observe($('stage'));
 
 function events() {
