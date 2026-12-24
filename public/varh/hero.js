@@ -27,134 +27,196 @@ const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.posi
 const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 20, 14), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
 const box = (w, h, d, r, m, x, y, z) => mesh(new T.RoundedBoxGeometry(w, h, d, 3, r), m, x, y, z);
 
-export function makeHero(a) {
-  const g = new T.Group(), body = new T.Group(), up = new T.Group(); g.add(body); up.position.y = .16; body.add(up);
-  const bot = a.who == 2, skin = bot ? mat('#c3cfe6') : mat(SKIN[a.skin]), hc = mat(HAIR[a.hc]), sh = mat(WEAR[a.shirt]), pa = mat(WEAR[a.pants]), dark = mat('#1c2a55'), white = mat('#ffffff');
-  // Кубчести ръце и крака: горната част е дреха, долната кожа
-  const limb = (to, x, y, parts, end) => { const p = new T.Group(); p.position.set(x, y, 0); for (const [m, w, len, d, cy] of parts) p.add(box(w, len, d, .035, m, 0, cy, 0)); if (end) end(p); to.add(p); return p; };
-  const shoe = p => {
-    const c = mat(WEAR[a.shc], a.shoe == 2 ? { emissive: WEAR[a.shc], emissiveIntensity: .7 } : {});
-    if (a.shoe == 3) return;
-    p.add(box(.3, .15, .4, .035, c, 0, -.55, .045), box(.31, .06, .42, .02, white, 0, -.63, .045));
-    if (a.shoe == 1) p.add(box(.31, .24, .32, .03, c, 0, -.38, 0), box(.33, .06, .34, .02, white, 0, -.26, 0));
-  };
-  const leg = a.low && a.low < 4 ? skin : pa, lp = [[leg, .28, .66, .29, -.33]];
-  if (a.low == 1) lp.push([pa, .3, .3, .31, -.13]);
-  const lL = limb(body, -.147, .66, lp, shoe), lR = limb(body, .147, .66, lp, shoe);
-  up.add(box(.6, .58, .33, .05, sh, 0, .77, 0), box(.605, .12, .335, .03, pa, 0, .54, 0));
-  if (a.low == 2 || a.low == 3) up.add(mesh(new T.CylinderGeometry(.42, .62, .34, 4, 1).rotateY(Math.PI / 4).scale(1, 1, .72), a.low == 3 ? sh : pa, 0, .46, 0));
-  if (a.low == 3) up.add(mesh(new T.CylinderGeometry(.615, .64, .06, 4, 1).rotateY(Math.PI / 4).scale(1, 1, .72), pa, 0, .3, 0), box(.615, .08, .345, .02, pa, 0, .64, 0));
-  if (a.low == 4) { up.add(box(.42, .32, .05, .02, pa, 0, .74, .165)); for (const s of [-1, 1]) up.add(box(.07, .3, .05, .02, pa, s * .16, .9, .165), box(.07, .42, .05, .02, pa, s * .16, .82, -.165), ball(.035, mat('#ffd23f'), s * .16, .85, .195)); }
-  // Шарка отпред и отзад
-  const pc = a.shirt == 6 ? mat('#ff5d8f') : white;
-  if (a.pat == 1) for (const y of [.7, .82, .94]) up.add(box(.612, .05, .342, .015, pc, 0, y, 0));
-  if (a.pat == 4) for (const z of [-1, 1]) for (let i = 0; i < 6; i++) up.add(ball(.045, pc, (i % 3 - 1) * .18, .72 + (i / 3 | 0) * .18, z * .165, 1, 1, .3));
-  if (a.pat == 2 || a.pat == 3) for (const z of a.low == 4 ? [-1] : [-1, 1]) {
-    const g = new T.Group(); g.position.set(0, .82, z * .168);
-    if (a.pat == 2) { const c = mesh(new T.ConeGeometry(.125, .17, 4), pc, 0, -.055, 0); c.rotation.z = Math.PI; c.scale.z = .25; g.add(ball(.075, pc, -.058, .05, 0, 1, 1, .4), ball(.075, pc, .058, .05, 0, 1, 1, .4), c); }
-    else { for (let i = 0; i < 5; i++) { const q = i * 1.2566, c = mesh(new T.ConeGeometry(.062, .12, 4), pc, -Math.sin(q) * .09, Math.cos(q) * .09, 0); c.rotation.z = q; c.scale.z = .35; g.add(c); } g.add(ball(.08, pc, 0, 0, 0, 1, 1, .3)); }
-    up.add(g);
-  }
-  const ap = [[skin, .2, .62, .22, -.24], [sh, .225, .38, .245, -.11]], aL = limb(up, -.42, .95, ap), aR = limb(up, .42, .95, ap);
-  const head = new T.Group(); head.position.y = 1.32; head.scale.setScalar(.86); up.add(head);
-  head.add(box(.66, .6, .58, .11, skin, 0, 0, 0));
-  if (bot) {
-    const li = mat('#7af0ff', { emissive: '#36c9e8' }), an = ball(.08, mat(WEAR[a.shirt], { emissive: WEAR[a.shirt], emissiveIntensity: .5 }), 0, .58, 0);
-    head.add(box(.54, .4, .06, .1, dark, 0, 0, .275), mesh(new T.CylinderGeometry(.025, .025, .25, 8), skin, 0, .42, 0), an);
-    for (const s of [-1, 1]) head.add(ball(.065, li, s * .13, .04, .31, 1, 1.3, .3), mesh(new T.CylinderGeometry(.1, .1, .08, 14).rotateZ(Math.PI / 2), mat(WEAR[a.shirt]), s * .36, 0, 0));
-    head.add(box(.2, .035, .02, .01, li, 0, -.11, .31));
-  } else {
-    const ic = mat(EYE[a.eyc]), brow = mat(HAIR[a.hc]), Z = .285, girl = a.who == 0;
-    const arc = (x, y, R, w, m, flip, len = Math.PI) => { const o = mesh(new T.TorusGeometry(R, w, 6, 14, len), m, x, y, Z + .008); o.rotation.z = (flip ? Math.PI : 0) + (Math.PI - len) / 2; return o; };
+// Нарисувано лице върху заоблената глава
+const HB = .2, HX = .31, HY = .28, HZ = .27;   // заобляне и половин размери на главата
+const faceZ = (x, y) => { const a = Math.max(0, Math.abs(x) - HX + HB), b = Math.max(0, Math.abs(y) - HY + HB); return HZ - HB + Math.sqrt(Math.max(.0006, HB * HB - a * a - b * b)); };
+function paint(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
+const mix = (c, d, k) => '#' + new T.Color(c).lerp(new T.Color(d), k).getHexString();
+function face(a) {
+  const S = 1900, W = .54, H = .48, girl = a.who == 0, ink = '#2a1b30', brow = mix(HAIR[a.hc], '#2a1b20', .35), skin = SKIN[a.skin];
+  const tex = paint(1026, 912, g => {
+    g.scale(S, S); g.translate(W / 2, H / 2); g.lineCap = g.lineJoin = 'round';
+    const el = (x, y, rx, ry, f, r = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, 7); g.fillStyle = f; g.fill(); };
+    const ln = (w, c, ...p) => { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) g.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); g.lineWidth = w; g.strokeStyle = c; g.stroke(); };
+    if (a.chk == 0 || a.chk == 2 || girl) for (const s of [-1, 1]) { const r = g.createRadialGradient(s * .185, .095, 0, s * .185, .095, .052); r.addColorStop(0, a.chk == 0 ? 'rgba(255,95,125,.62)' : 'rgba(255,95,125,.25)'); r.addColorStop(1, 'rgba(255,95,125,0)'); g.fillStyle = r; g.fillRect(s * .185 - .06, .03, .12, .13); }
+    if (a.chk == 1) for (const s of [-1, 1]) for (const [x, y] of [[.15, .075], [.175, .09], [.2, .072], [.165, .108], [.192, .11]]) el(s * x, y, .0052, .0052, mix(skin, '#8a3d1a', .55));
+    if (a.chk == 2) for (const s of [-1, 1]) { g.beginPath(); for (let i = 0; i < 10; i++) { const q = i * .6283 - 1.5708, r = i % 2 ? .012 : .027; g[i ? 'lineTo' : 'moveTo'](s * .19 + Math.cos(q) * r, .1 + Math.sin(q) * r); } g.closePath(); g.fillStyle = '#ffb52e'; g.fill(); }
     for (const s of [-1, 1]) {
-      const x = s * .15, shut = a.ey == 2 || a.ey == 3 && s == 1;
-      if (shut) head.add(arc(x, -.01, .065, .018, dark));
+      g.save(); g.translate(s * .122, .012); g.scale(s, 1);   // навън е надясно
+      const big = a.ey == 1 ? 1.16 : 1, rx = .054 * big, ry = (girl ? .071 : .064) * big;
+      if (a.ey == 2 || a.ey == 3 && s == 1) { ln(.014, ink, -rx, .015, 0, -.05, rx, .015); if (girl) { ln(.009, ink, rx * .85, .002, rx + .012, -.002, rx + .024, -.016); } }
       else {
-        const big = a.ey == 1 ? 1.28 : 1;
-        head.add(ball(.085 * big, white, x, .015, Z - .005, 1, 1.2, .3), ball(.06 * big, ic, x, .008, Z + .016, 1, 1.25, .28), ball(.034 * big, dark, x, .005, Z + .031, 1, 1.25, .25), ball(.02 * big, white, x + .024, .045, Z + .038, 1, 1, .4));
-        if (a.ey == 1) head.add(ball(.013, white, x - .025, -.03, Z + .04, 1, 1, .4));
-        if (a.ey == 4) head.add(box(.2, .1, .05, .02, skin, x, .085, Z + .025), box(.19, .018, .02, .006, dark, x, .035, Z + .05));
+        g.save(); el(0, 0, rx, ry, '#fff'); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.clip();
+        const c = EYE[a.eyc], ix = rx * .8, iy = ry * .86, G = g.createLinearGradient(0, -iy, 0, iy); G.addColorStop(0, mix(c, '#0c0a20', .72)); G.addColorStop(.5, c); G.addColorStop(1, mix(c, '#ffffff', .55));
+        el(-.004, .006, ix, iy, mix(c, '#0c0a20', .75)); el(-.004, .006, ix * .9, iy * .92, G); el(-.004, .004, ix * .45, iy * .5, '#120d22');
+        el(-.004, iy * .62, ix * .55, iy * .2, 'rgba(255,255,255,.35)');
+        g.fillStyle = 'rgba(30,20,60,.22)'; g.beginPath(); g.ellipse(0, -ry * 1.05, rx * 1.2, ry * .55, 0, 0, 7); g.fill();
+        if (a.ey == 4) { g.fillStyle = mix(skin, '#c86a5a', .12); g.fillRect(-.1, -.1, .2, .1 - ry * .12); }
+        if (a.ey == 5) { g.fillStyle = skin; g.beginPath(); g.moveTo(-.1, -.1); g.lineTo(.1, -.1); g.lineTo(.1, -ry * .98); g.lineTo(-.1, -ry * .28); g.fill(); }
+        g.restore();
+        const hx = -s * .018; el(hx, -ry * .36, rx * .27, ry * .23, '#fff'); el(-hx * 1.1, ry * .34, rx * .13, ry * .11, '#fff');
+        if (a.ey == 4) ln(.013, ink, -rx * 1.02, -ry * .1, 0, -ry * .2, rx * 1.12, -ry * .08);
+        else if (a.ey == 5) ln(.014, ink, -rx * .95, -ry * .3, 0, -ry * .78, rx * 1.08, -ry * .72);
+        else { g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 3.3, 6.2); g.lineWidth = girl ? .015 : .012; g.strokeStyle = ink; g.stroke(); }
+        if (girl) { const y = a.ey == 4 ? ry * .35 : 0; ln(.0095, ink, rx * .93, -ry * .42 + y, rx + .014, -ry * .5 + y, rx + .026, -ry * .82 + y); ln(.0085, ink, rx * .99, -ry * .18 + y, rx + .016, -ry * .2 + y, rx + .03, -ry * .42 + y); }
+        g.beginPath(); g.ellipse(0, 0, rx, ry, 0, .7, 2.4); g.lineWidth = .004; g.strokeStyle = 'rgba(42,27,48,.45)'; g.stroke();
       }
-      const by = a.ey == 1 ? .155 : .135, bw = box(.13, .028, .025, .01, brow, x, by, Z + .012); bw.rotation.z = a.ey == 5 ? s * .38 : -s * .12; head.add(bw);
-      if (girl) for (const k of [0, 1]) { const l = box(.06, .018, .018, .006, dark, s * (.235 + k * .008 + (a.ey == 1 ? .02 : 0)), .085 - k * .045, Z + .01); l.rotation.z = s * (.7 - k * .4); head.add(l); }
-      const cx = s * .245, cy = -.12;
-      if (a.chk == 0) head.add(ball(.05, mat('#ff8fa3'), cx, cy, Z - .01, 1, .65, .35));
-      if (a.chk == 1) for (const [u, v] of [[-.03, .01], [.02, .025], [.005, -.02]]) head.add(ball(.012, mat('#a8623a'), cx * .9 + u, cy + v, Z + .004, 1, 1, .4));
-      if (a.chk == 2) { const m = mat('#ffb52e'); for (let i = 0; i < 5; i++) { const q = i * 1.2566, c = mesh(new T.ConeGeometry(.018, .05, 4), m, cx * .95 - Math.sin(q) * .022, cy + Math.cos(q) * .022, Z + .006); c.rotation.z = q; c.scale.z = .3; head.add(c); } }
+      const by = -ry - .034; if (a.ey == 5) ln(girl ? .011 : .015, brow, -.045, by + .024, .0, by + .004, .05, by - .008); else ln(girl ? .01 : .014, brow, -.042, by + .008, .005, by - .012, .05, by + .008);
+      g.restore();
     }
-    const my = -.13, red = mat('#b3263e'), pk = mat('#ff7f95');
-    if (a.mo == 0) head.add(arc(0, my + .035, .08, .017, dark, 1));
-    if (a.mo == 1 || a.mo == 2) { const m = mesh(new T.CylinderGeometry(.1, .1, .02, 22, 1, false, Math.PI, Math.PI).rotateX(-Math.PI / 2).rotateZ(Math.PI / 2), red, 0, my + .03, Z + .008); m.rotation.z = 0; const g = new T.Group(); g.add(ball(.1, red, 0, my, Z, 1, .68, .16)); if (a.mo == 1) g.add(box(.15, .034, .02, .008, white, 0, my + .037, Z + .014)); else g.add(ball(.05, pk, .015, my - .055, Z + .014, 1, 1.25, .35)); head.add(g); }
-    if (a.mo == 3) head.add(arc(-.042, my + .02, .042, .015, dark, 1), arc(.042, my + .02, .042, .015, dark, 1), ball(.024, pk, 0, my + .045, Z + .01, 1.2, .8, .5));
-    if (a.mo == 4) head.add(ball(.045, red, 0, my, Z, 1, 1.25, .3));
-    if (a.mo == 5) { const o = arc(.03, my + .05, .1, .017, dark, 1, 1.7); o.rotation.z += .35; head.add(o); }
+    ln(.006, mix(skin, '#a03c2a', .42), -.007, .082, 0, .089, .007, .082);   // носле
+    const my = .135, lip = '#8e2440';
+    const open = (w, h) => { g.beginPath(); g.moveTo(-w, my - .012); g.quadraticCurveTo(0, my + .002, w, my - .012); g.bezierCurveTo(w * .9, my + h, -w * .9, my + h, -w, my - .012); g.closePath(); g.fillStyle = lip; g.fill(); g.save(); g.clip(); el(0, my + h * .8, w * .62, h * .42, '#ff7f95'); g.fillStyle = '#fff'; g.fillRect(-w, my - .02, w * 2, .023); g.restore(); g.lineWidth = .005; g.strokeStyle = ink; g.stroke(); };
+    if (a.mo == 0) { ln(.0095, ink, -.045, my - .008, 0, my + .034, .045, my - .008); if (girl) ln(.007, 'rgba(255,110,135,.8)', -.014, my + .03, 0, my + .034, .014, my + .03); }
+    if (a.mo == 1) open(.058, .06);
+    if (a.mo == 2) { open(.05, .045); el(.012, my + .034, .021, .027, '#ff7f95'); ln(.004, '#d9536e', .012, my + .018, .012, my + .03, .012, my + .042); }
+    if (a.mo == 3) { ln(.009, ink, -.046, my - .004, -.024, my + .03, 0, my, .024, my + .03, .046, my - .004); }
+    if (a.mo == 4) { el(0, my + .008, .02, .027, ink); el(0, my + .01, .0155, .0215, lip); }
+    if (a.mo == 5) ln(.0095, ink, -.032, my + .012, .02, my + .024, .05, my - .016);
+  });
+  const N = 16, v = [], uv = [], ix = [];
+  for (let i = 0; i <= N; i++) for (let k = 0; k <= N; k++) { const x = (k / N - .5) * W, y = (.5 - i / N) * H; v.push(x, y, faceZ(x, y) + .004); uv.push(k / N, 1 - i / N); if (i < N && k < N) { const q = i * (N + 1) + k; ix.push(q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(ix);
+  return new T.Mesh(g, new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+}
+// Кичур: плавно извита, стеснена към върха форма през три точки
+function strand(m, A, B, C, r, flat = .55, tip = 1) {
+  const N = 12, M = 10, v = [], ix = [], P = t => A.map((q, i) => (1 - t) * (1 - t) * q + 2 * t * (1 - t) * B[i] + t * t * C[i]);
+  const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], no = a => { const l = Math.hypot(...a) || 1; return a.map(q => q / l); };
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, p = P(t), p2 = P(Math.min(1, t + .02)), p1 = P(Math.max(0, t - .02)), d = no(p2.map((q, k) => q - p1[k]));
+    let o = [p[0], p[1] * .35, p[2] + .02]; const dot = o[0] * d[0] + o[1] * d[1] + o[2] * d[2]; o = no(o.map((q, k) => q - dot * d[k])); const b = cr(d, o);
+    const w = r * Math.min(1, .5 + t * 1.6) * Math.pow(Math.max(0, 1 - Math.pow(t, 3)), .75 * tip) * (i ? 1 : .3);
+    for (let k = 0; k < M; k++) { const q = k / M * 6.2832, c = Math.cos(q) * w, s = Math.sin(q) * w * flat; v.push(p[0] + b[0] * c + o[0] * s, p[1] + b[1] * c + o[1] * s, p[2] + b[2] * c + o[2] * s); }
+    if (i < N) for (let k = 0; k < M; k++) { const q = i * M + k, n = i * M + (k + 1) % M; ix.push(q, n, q + M, n, n + M, q + M); }
   }
-  const wob = [];
-  if (a.who == 0) for (const s of [-1, 1]) for (const k of [0, 1]) { const l = box(.075, .02, .02, .008, dark, s * (.2 + k * .012), .095 - k * .045, .295); l.rotation.z = s * (.65 - k * .35); head.add(l); }
-  // Коса от отделни кичури; st са цветните
-  const st = a.str ? mat(STR[a.str]) : hc, H = a.hair, cover = a.hat == 3 || a.hat == 4;
-  // Кичур: заоблена, стеснена форма. r дебелина, l дължина, rx наклон напред, rz встрани
-  const lock = (to, m, x, y, z, r, l, rx = 0, rz = 0) => { const o = ball(r, m, x, y, z, 1, l / r / 2, .72); o.rotation.set(rx, 0, rz); to.add(o); return o; };
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); g.setIndex(ix); g.computeVertexNormals(); return new T.Mesh(g, m);
+}
+// Къдрица: спирала, която виси надолу
+function curl(m, x, y, z, len, turns, R, r, ph, out) {
+  const N = Math.ceil(turns * 11), M = 7, v = [], ix = [], l = Math.hypot(x, z) || 1;
+  const P = t => { const q = ph + t * turns * 6.2832, k = R * (.75 + .45 * Math.sin(Math.min(1, t * 1.15) * Math.PI)); return new T.Vector3(x + x / l * out * Math.sin(t * 2.2) + Math.cos(q) * k, y - t * len, z + z / l * out * Math.sin(t * 2.2) + Math.sin(q) * k); };
+  for (let i = 0; i <= N; i++) { const t = i / N, p = P(t), d = P(t + .01).sub(P(t - .01)).normalize(), b = new T.Vector3(0, 1, 0).cross(d).normalize(), o = d.clone().cross(b), w = r * (i ? Math.pow(1 - Math.pow(t, 6), .6) : .5);
+    for (let k = 0; k < M; k++) { const q = k / M * 6.2832; v.push(...p.clone().addScaledVector(b, Math.cos(q) * w).addScaledVector(o, Math.sin(q) * w).toArray()); }
+    if (i < N) for (let k = 0; k < M; k++) { const q = i * M + k, n = i * M + (k + 1) % M; ix.push(q, n, q + M, n, n + M, q + M); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); g.setIndex(ix); g.computeVertexNormals(); return new T.Mesh(g, m);
+}
+const soft = (w, h, d, r, m, x, y, z, f) => { const g = new T.RoundedBoxGeometry(w, h, d, 6, r), p = g.attributes.position; if (f) { for (let i = 0; i < p.count; i++) { const k = f(p.getY(i) / h + .5); p.setX(i, p.getX(i) * k); } g.computeVertexNormals(); } return mesh(g, m, x, y, z); };
+
+export function makeHero(a) {
+  const g = new T.Group(), body = new T.Group(); g.add(body);
+  const bot = a.who == 2, girl = a.who == 0, sc = bot ? '#c3cfe6' : SKIN[a.skin];
+  const skin = mat(sc, { emissive: sc, emissiveIntensity: .1 }), dark = mat('#1c2a55'), white = mat('#ffffff');
+  const shine = (c, k = 45) => new T.MeshPhongMaterial({ color: c, shininess: k, specular: '#4a4a55', side: T.DoubleSide }), cloth = c => mat(c, { emissive: c, emissiveIntensity: .07 });
+  const hc = shine(HAIR[a.hc]), S1 = WEAR[a.shirt], S2 = WEAR[a.pants], sh = cloth(S1), pa = cloth(S2), shD = cloth(mix(S1, '#1c1440', .22)), paD = cloth(mix(S2, '#1c1440', .25)), gold = shine('#ffc91f', 80);
+  const add = (...o) => body.add(...o);
+  // Крака и обувки
+  const shoe = p => {
+    if (a.shoe == 3) return p.add(soft(.17, .1, .27, .045, skin, 0, -.57, .035));
+    const c = mat(WEAR[a.shc], a.shoe == 2 ? { emissive: WEAR[a.shc], emissiveIntensity: .75 } : { emissive: WEAR[a.shc], emissiveIntensity: .07 });
+    p.add(soft(.205, .15, .32, .07, c, 0, -.545, .045), soft(.22, .055, .34, .025, white, 0, -.6, .045), soft(.17, .07, .1, .034, white, 0, -.565, .165));
+    if (a.shoe == 1) p.add(soft(.21, .26, .235, .06, c, 0, -.4, 0), soft(.235, .07, .26, .033, white, 0, -.28, 0));
+    else for (const y of [-.5, -.475]) p.add(box(.1, .014, .02, .006, white, 0, y, .13 - (y + .5) * 1.4));
+  };
+  const legM = a.low == 0 || a.low == 4 ? pa : skin;
+  const legs = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .118, .63, 0); p.add(soft(.2, .6, .225, .07, legM, 0, -.27, 0, t => .86 + t * .16)); if (a.low == 1) p.add(soft(.232, .29, .255, .05, pa, 0, -.1, 0, t => 1.05 - t * .05), soft(.24, .035, .262, .015, paD, 0, -.235, 0)); if (legM == pa) p.add(soft(.196, .04, .225, .018, paD, 0, -.5, 0)); shoe(p); add(p); return p; });
+  const [lL, lR] = legs;
+  // Тяло с талия
+  const waist = t => girl ? 1 - .2 * Math.sin(Math.min(1, t * 1.25) * Math.PI) * .75 - (t < .5 ? 0 : 0) : .94 + t * .08, TW = .47;
+  add(soft(TW, .52, .28, .085, sh, 0, .84, 0, waist));
+  if (a.low != 3) add(soft(TW * .97, .13, .285, .05, pa, 0, .615, 0), soft(TW * .93, .035, .288, .015, paD, 0, .672, 0));
+  add(mesh(new T.CylinderGeometry(.075, .085, .1, 16), skin, 0, 1.1, 0));
+  const col = mesh(new T.TorusGeometry(.1, .024, 10, 24).rotateX(Math.PI / 2), shD, 0, 1.085, 0); add(col);
+  // Пола на вълни
+  if (a.low == 2 || a.low == 3) {
+    const wave = (r0, r1, h, y, m) => { const q = new T.CylinderGeometry(r0, r1, h, 60, 4, true), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), t = .5 - p.getY(i) / h, k = 1 + .075 * t * Math.cos(Math.atan2(z, x) * 11); p.setX(i, x * k); p.setZ(i, z * k * .82); } q.computeVertexNormals(); m = m.clone(); m.side = T.DoubleSide; return mesh(q, m, 0, y, 0); };
+    const M = a.low == 3 ? sh : pa, M2 = a.low == 3 ? pa : paD; add(wave(.2, .39, .33, .565, M), wave(.375, .4, .05, .39, M2));
+    if (a.low == 3) { add(wave(.2, .33, .17, .645, shD), soft(TW * .91, .055, .292, .026, pa, 0, .73, 0)); for (const s of [-1, 1]) add(ball(.055, pa, s * .055, .735, -.155, 1.1, .75, .5)); }
+  }
+  if (a.low == 4) { add(soft(.3, .25, .05, .024, pa, 0, .82, .135), soft(.15, .1, .03, .014, paD, 0, .8, .16)); for (const s of [-1, 1]) { add(box(.055, .22, .035, .014, pa, s * .13, .97, .137), box(.055, .4, .035, .014, pa, s * .12, .88, -.142), ball(.026, gold, s * .13, .92, .16, 1, 1, .5)); } }
+  // Рисунка на блузата
+  if (a.pat) {
+    const lt = a.shirt == 6 ? '#ff5d8f' : '#ffffff', tx = paint(256, 256, q => {
+      q.translate(128, 128); q.fillStyle = lt; q.strokeStyle = 'rgba(28,20,64,.18)'; q.lineWidth = 6; q.lineJoin = 'round';
+      if (a.pat == 1) for (const y of [-78, -14, 50]) { q.fillRect(-128, y, 256, 26); }
+      if (a.pat == 2) { q.beginPath(); q.moveTo(0, 62); q.bezierCurveTo(-120, -20, -62, -92, 0, -36); q.bezierCurveTo(62, -92, 120, -20, 0, 62); q.stroke(); q.fill(); }
+      if (a.pat == 3) { q.beginPath(); for (let i = 0; i < 10; i++) { const e = i * .6283 - 1.5708, r = i % 2 ? 34 : 78; q[i ? 'lineTo' : 'moveTo'](Math.cos(e) * r, Math.sin(e) * r); } q.closePath(); q.stroke(); q.fill(); }
+      if (a.pat == 4) for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) { q.beginPath(); q.arc((i - 2) * 50 + (k % 2 ? 12 : -12), (k - 2) * 48, 11, 0, 7); q.fill(); }
+    }), pm = new T.MeshLambertMaterial({ map: tx, transparent: true, depthWrite: false });
+    for (const z of a.low == 4 ? [-1] : [1, -1]) { const w = a.pat == 1 || a.pat == 4 ? .31 : .25, o = mesh(new T.PlaneGeometry(w, w), pm, 0, .895, z * .1435); if (z < 0) o.rotation.y = Math.PI; add(o); }
+  }
+  // Ръце
+  const [aL, aR] = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * (girl ? .292 : .312), 1.02, 0);
+    p.add(soft(.135, .46, .15, .062, skin, 0, -.2, 0), ball(.078, skin, 0, -.44, .005, .95, 1.05, 1)); p.add(ball(.034, skin, -s * .055, -.42, .05, 1, 1.5, 1));
+    if (girl && a.low == 3) p.add(ball(.115, sh, 0, -.03, 0, 1, .92, 1.05), mesh(new T.TorusGeometry(.076, .017, 8, 20).rotateX(Math.PI / 2), pa, 0, -.12, 0)); else p.add(soft(.165, .25, .18, .07, sh, 0, -.08, 0), soft(.168, .032, .183, .014, shD, 0, -.19, 0));
+    add(p); return p; });
+  const head = new T.Group(); head.position.y = 1.4; add(head);
+  if (bot) {
+    const li = mat('#7af0ff', { emissive: '#36c9e8' }); head.add(soft(.62, .54, .52, .14, shine('#c3cfe6', 70), 0, 0, 0), soft(.5, .36, .06, .028, shine('#17224a', 90), 0, 0, .25), mesh(new T.CylinderGeometry(.018, .018, .2, 8), skin, 0, .35, 0), ball(.055, mat(S1, { emissive: S1, emissiveIntensity: .6 }), 0, .47, 0));
+    for (const s of [-1, 1]) head.add(ball(.055, li, s * .115, .035, .282, 1, 1.35, .25), mesh(new T.CylinderGeometry(.085, .1, .07, 20).rotateZ(Math.PI / 2 * -s), sh, s * .335, 0, 0), ball(.03, mat('#ff8fb0', { emissive: '#ff5f8f' }), s * .17, -.07, .28, 1.3, .7, .2));
+    const m = mesh(new T.TorusGeometry(.055, .012, 8, 20, Math.PI), li, 0, -.075, .285); m.rotation.z = Math.PI; head.add(m);
+  } else {
+    head.add(soft(HX * 2, HY * 2, HZ * 2, HB, skin, 0, 0, 0), face(a)); for (const s of [-1, 1]) head.add(ball(.06, skin, s * .315, -.03, .02, .55, 1, .85));
+  }
+  const wob = [], H = a.hair, st = a.str ? shine(STR[a.str]) : hc, cover = a.hat == 3 || a.hat == 4, dn = a.hat == 4 ? .1 : 0;
   if (!bot) {
-    head.add(box(.74, .25, .68, .11, hc, 0, .275, -.02), box(.74, .52, .3, .12, hc, 0, .1, -.2));
-    if (H != 4) {
-      // Бретон: у момчето наметнат настрани, у момичето разделен
-      const F = a.who == 1 ? [-.27, -.14, -.01, .12, .25].map((x, i) => [x, .2 - i * .008, .105, .27, .75]) : [[-.29, .12, .09, .36, .16], [-.19, .19, .1, .27, .5], [-.06, .225, .095, .22, .75], [.1, .215, .1, .24, -.75], [.21, .18, .1, .29, -.45], [.3, .11, .085, .36, -.14]];
-      F.forEach(([x, y, q, l, z], i) => lock(head, i == 1 || i == 3 ? st : hc, x, y, .3, q, l, -.08, z));
-      for (const x of [-.24, -.08, .08, .24]) lock(head, Math.abs(x) > .2 ? st : hc, x, .375, -.02, .1, .56, Math.PI / 2, 0);
+    const fz = (x, y) => faceZ(Math.max(-.29, Math.min(.29, x)), Math.max(-.26, Math.min(.26, y))) + .02, L = (to, m, A, B, C, r, f, t) => to.add(strand(m, A, B, C, r, f, t));
+    {
+      head.add(soft(.69, .58, .5, .21, hc, 0, .07, -.09), soft(.5, .2, .48, .098, hc, 0, .255, 0));
+      // Бретон
+      if (H == 4 && !girl) { for (const [x, y] of [[-.27, .12], [-.17, .18], [-.06, .2], [.05, .2], [.16, .18], [.27, .12]]) head.add(curl(x > 0 && x < .1 ? st : hc, x, y + .1, fz(x, y) - .01, .15, 1.5, .04, .034, x * 20, .02)); }
+      else if (girl) { const px = .07; [[-.325, -.13, .075, 0], [-.265, .015, .078, 1], [-.175, .085, .075, 0], [-.085, .11, .07, 0], [0, .125, .062, 1], [.325, -.13, .075, 0], [.27, .01, .075, 1], [.185, .09, .072, 0], [.115, .125, .06, 0]].forEach(([x, y, r, k]) => L(head, k ? st : hc, [px + x * .1, .33 - dn, .1], [px + (x - px) * .62, .37 - dn, .33], [x, y, fz(x, y) + (Math.abs(x) > .3 ? .02 : .03)], r)); }
+      else [[-.27, .04, .07, 0], [-.17, .1, .075, 1], [-.06, .115, .078, 0], [.06, .125, .078, 1], [.18, .115, .075, 0], [.29, .05, .075, 0]].forEach(([x, y, r, k]) => L(head, k ? st : hc, [x - .13 * (dn ? .3 : 1), .3 - dn, .12], [x - .07, .42 - dn * 1.4, .3], [x + .03, y, fz(x, y) + .035], r));
+      if (!cover) for (const x of [-.2, -.07, .07, .2]) L(head, hc, [x * .75, .3, .17], [x * .95, .425, -.06], [x * 1.15, .2, -.335], .08, .32, .5);
     }
-    if (H == 0) for (const s of [-1, 1]) { lock(head, hc, s * .355, .04, .08, .075, .3); lock(head, hc, s * .355, .02, -.1, .085, .4); }
-    if (H == 0 && !cover) for (const [x, z, q] of [[-.12, .06, .5], [.05, 0, -.3], [.18, .08, -.7]]) lock(head, hc, x, .42, z, .08, .24, .5, q);
-    if (H == 1) {
-      const p = new T.Group(); p.position.set(0, .1, -.3); head.add(p); wob.push([p, .5, 1]);
-      p.add(box(.7, .82, .16, .08, hc, 0, -.34, .02));
-      [-.32, -.19, -.065, .065, .19, .32].forEach((x, i) => { lock(p, i == 1 || i == 4 ? st : hc, x, -.36, -.045, .115, .98, .04, x * .12); lock(p, i % 2 ? hc : i == 2 ? st : hc, x * 1.06, -.76, -.03, .1, .32, .2, x * .7); });
-      for (const s of [-1, 1]) { lock(head, hc, s * .36, -.12, .08, .09, .68, 0, s * .05); lock(head, st, s * .37, -.2, .17, .06, .6, -.05, s * .1); lock(head, hc, s * .385, -.44, .12, .07, .24, -.2, s * .5); }
+    if (H == 0) { for (const s of [-1, 1]) { L(head, hc, [s * .31, .16, .1], [s * .385, .02, .13], [s * .315, -.15, .12], .06); L(head, hc, [s * .3, .1, -.1], [s * .41, -.05, -.12], [s * .34, -.24, -.08], .08); } for (const x of [-.22, -.11, 0, .11, .22]) L(head, x == .11 ? st : hc, [x, .05, -.3], [x * 1.1, -.12, -.42], [x * .9, -.31, -.24], .085); if (!cover) for (const [x, z, q] of [[-.05, .1, -.12], [.07, .02, .14], [0, -.12, .05]]) L(head, hc, [x, .33, z], [x + q * .3, .5, z], [x + q, .47, z - .05], .06); }
+    if (H == 1) { const p = new T.Group(); p.position.set(0, .12, -.27); head.add(p); wob.push([p, .5, 1]); p.add(soft(.6, .78, .15, .07, hc, 0, -.36, .01));
+      [-.32, -.24, -.16, -.08, 0, .08, .16, .24, .32].forEach((x, i) => L(p, i == 1 || i == 4 || i == 7 ? st : hc, [x * .95, .08, 0], [x * 1.18, -.4, -.14 + Math.abs(x) * .15], [x * 1.12 + (i % 2 ? .04 : -.04), -.92 + Math.abs(x) * .25, i % 2 ? .02 : -.06], .092, .6, .6));
+      for (const s of [-1, 1]) { L(head, hc, [s * .3, .16, .08], [s * .42, -.2, .18], [s * .3, -.62, .17], .075); L(head, st, [s * .31, .1, .02], [s * .45, -.25, .1], [s * .36, -.7, .1], .07); } }
+    const bow = (to, x, y, z, k = 1, m = sh) => { const b = new T.Group(); b.position.set(x, y, z); b.scale.setScalar(k); for (const s of [-1, 1]) { const w = ball(.075, m, s * .075, .015, 0, 1.25, .85, .45); w.rotation.z = s * .4; b.add(w); L(b, m, [s * .01, 0, 0], [s * .05, -.07, .02], [s * .07, -.16, .01], .032); } b.add(ball(.034, shD, 0, 0, .015)); to.add(b); };
+    if (H == 2) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .33, .17, -.06); head.add(p); wob.push([p, 1]); for (const [q, x, y, z, r] of [[hc, .3, -.62, .02, .12], [hc, .4, -.5, -.03, .105], [st, .36, -.57, .09, .075], [hc, .22, -.52, -.08, .1], [hc, .24, -.5, .1, .085]]) L(p, q, [0, 0, 0], [s * (x + .1), .1, z], [s * x, y, z], r, .75, .8); bow(p, s * .03, .01, .09, .85, a.shirt == a.hc ? white : sh); }
+    if (H == 3) { const p = new T.Group(); p.position.set(0, cover ? .02 : .42, cover ? -.4 : -.12); head.add(p); p.add(ball(.165, hc, 0, .04, 0, 1, .92, 1)); for (let i = 0; i < 6; i++) { const q = i * 1.047; L(p, i % 3 ? hc : st, [Math.cos(q) * .13, -.05, Math.sin(q) * .13], [Math.cos(q + .9) * .22, .12, Math.sin(q + .9) * .22], [Math.cos(q + 2) * .03, .2, Math.sin(q + 2) * .03], .06); } bow(p, 0, -.06, .16, .8); for (const s of [-1, 1]) L(head, s < 0 ? st : hc, [s * .3, .15, .14], [s * .39, -.1, .22], [s * .3, -.36, .2], .038); }
+    if (H == 4) {
+      const n = girl ? 17 : 13, y0 = girl ? .16 : .2;
+      for (let row = 0; row < 2; row++) for (let i = 0; i < n; i++) {   // отстрани и отзад, без лицето
+        const e = 1.02 + (i + row * .5) / n * (6.283 - 2.04), q = Math.sin(i * 7.3 + row * 3.1), R = row ? .3 : .335;
+        head.add(curl((i + row * 2) % 5 == 1 ? st : hc, Math.sin(e) * R, y0 + (row ? .06 : 0), Math.cos(e) * R * .84 - .05, girl ? (row ? .86 : .7) + q * .06 : (row ? .42 : .34) + q * .03, girl ? 4 : 2, .046, .036, i * 2.1, girl ? .09 : .06));
+      }
+      if (!cover) for (let i = 0; i < 16; i++) { const e = i * 2.4, k = Math.sqrt(i / 16) * .27; head.add(curl(i % 5 == 2 ? st : hc, Math.sin(e) * k, .44 - k * .35, Math.cos(e) * k * .8 - .05, .12, 1.4, .05, .038, i, .03)); }
     }
-    if (H == 2) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .39, .2, -.08); p.rotation.z = s * .3; head.add(p); wob.push([p, 1]);
-      p.add(mesh(new T.TorusGeometry(.075, .035, 8, 16).rotateY(Math.PI / 2), sh, 0, 0, 0)); lock(p, hc, s * .1, -.13, 0, .13, .34, 0, s * .5); lock(p, hc, s * .15, -.32, -.03, .115, .42, 0, -s * .05); lock(p, st, s * .19, -.28, .05, .07, .44, 0, 0); lock(p, hc, s * .13, -.52, 0, .07, .24, 0, -s * .45); }
-    if (H == 3) { const y = cover ? .12 : .5, z = cover ? -.42 : -.12, p = new T.Group(); p.position.set(0, y, z); head.add(p);
-      p.add(ball(.19, hc, 0, .05, 0, 1.05, .9, 1), mesh(new T.TorusGeometry(.13, .06, 10, 20).rotateX(1.5), st, 0, .06, 0), ball(.09, hc, 0, .17, 0, 1, .7, 1), mesh(new T.TorusGeometry(.15, .032, 8, 20).rotateX(1.57), sh, 0, -.07, 0));
-      for (const s of [-1, 1]) lock(head, s < 0 ? st : hc, s * .355, -.07, .16, .05, .44, 0, s * .14); }
-    if (H == 4) { let n = 0; for (const [y, rad, k, q] of [[.44, .13, 5, .135], [.33, .3, 10, .135], [.17, .38, 12, .13], [0, .39, 12, .125], [-.15, .37, 11, .12], ...(a.who == 0 ? [[-.31, .36, 10, .125], [-.46, .31, 8, .12]] : [])]) for (let i = 0; i < k; i++) { const e = (i + (n % 2) * .5) / k * 6.283, z = Math.cos(e); n++; if (z > .5 && y < .25 || cover && y > .4) continue; head.add(ball(q * (.9 + n % 3 * .08), n % 4 == 0 ? st : hc, Math.sin(e) * rad, y, z * rad * .88 - .03)); } }
-    if (H == 5 && !cover) for (const [x, z, l, rx, rz] of [[0, .2, .44, .55, 0], [-.18, .16, .38, .45, .35], [.18, .16, .38, .45, -.35], [-.27, -.02, .36, 0, .75], [.27, -.02, .36, 0, -.75], [0, -.02, .5, .1, 0], [-.14, -.14, .42, -.4, .25], [.14, -.14, .42, -.4, -.25], [0, -.28, .4, -.9, 0]]) { const c = mesh(new T.ConeGeometry(.125, l, 10), Math.abs(x) == .18 || z == -.28 ? st : hc, x - Math.sin(rz) * l * .3, .36 + l * .26, z + Math.sin(rx) * l * .3); c.rotation.set(rx, 0, rz); head.add(c); }
-    if (H == 5) for (const s of [-1, 1]) lock(head, hc, s * .355, .03, 0, .08, .34);
-    if (H == 6) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .36, -.04, .02); p.rotation.z = s * .1; head.add(p); wob.push([p, .7]);
-      for (let i = 0; i < 5; i++) for (const e of [-1, 1]) { const o = ball(.082 - i * .006, (i + (e > 0)) % 3 == 0 ? st : hc, e * .038, -i * .115, 0, .85, 1.1, .85); o.rotation.z = e * .55; p.add(o); }
-      p.add(mesh(new T.TorusGeometry(.045, .025, 8, 14).rotateX(1.57), sh, 0, -.56, 0)); lock(p, hc, 0, -.65, 0, .05, .17); }
-    if (H == 7) { const p = new T.Group(); p.position.set(0, cover ? .15 : .4, -.3); head.add(p); wob.push([p, .8, 1]);
-      p.add(mesh(new T.TorusGeometry(.095, .042, 8, 18).rotateX(.9), sh, 0, .02, 0)); lock(p, hc, 0, .1, -.13, .14, .36, -1.15); lock(p, hc, 0, -.13, -.25, .15, .56, -.1); lock(p, st, -.1, -.17, -.25, .075, .56, -.1, .08); lock(p, st, .1, -.17, -.25, .075, .56, -.1, -.08); lock(p, hc, 0, -.46, -.23, .1, .36, .25);
-      for (const s of [-1, 1]) lock(head, hc, s * .355, -.08, .15, .05, .4, 0, s * .12); }
-    if (H == 8) { head.add(box(.76, .5, .4, .14, hc, 0, -.08, -.15)); for (const s of [-1, 1]) { lock(head, hc, s * .36, -.08, .05, .1, .56); lock(head, st, s * .375, -.1, .15, .07, .5, -.1, -s * .08); lock(head, hc, s * .34, -.29, .13, .08, .2, -.5, -s * .5); } for (const x of [-.25, 0, .25]) lock(head, x ? hc : st, x, -.12, -.34, .11, .5, .12); }
+    if (H == 5) { if (!cover) for (const [x, z, tx, ty, tz, k] of [[0, .14, .05, .66, .3, 0], [-.15, .12, -.2, .62, .24, 1], [.15, .12, .27, .6, .22, 1], [-.24, .02, -.45, .5, .06, 0], [.24, .02, .48, .48, .04, 0], [0, -.02, .02, .74, .02, 1], [-.13, -.1, -.2, .66, -.14, 0], [.13, -.1, .22, .66, -.14, 0], [-.24, -.16, -.46, .38, -.24, 1], [.24, -.16, .47, .36, -.24, 0], [0, -.22, 0, .56, -.42, 0], [-.12, -.27, -.2, .3, -.54, 0], [.12, -.27, .2, .3, -.54, 1]]) L(head, k ? st : hc, [x * .85, .26, z], [x * 1.15, .42, z * 1.1], [tx, ty, tz], .12, .8, .9); for (const s of [-1, 1]) L(head, hc, [s * .31, .14, .08], [s * .385, .02, .12], [s * .32, -.13, .13], .058); for (const x of [-.2, -.07, .07, .2]) L(head, hc, [x, .05, -.3], [x * 1.1, -.12, -.44], [x * 1.1, -.3, -.3], .085); }
+    if (H == 6) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .31, -.1, .07); p.rotation.z = s * .1; head.add(p); wob.push([p, .6]); for (let i = 0; i < 7; i++) for (const e of [-1, 1]) { const o = ball(.066 - i * .0035, (i + (e > 0)) % 3 == 0 ? st : hc, e * .028, -i * .078 - (e > 0 ? .035 : 0), 0, .8, 1.15, .9); o.rotation.z = e * .7; p.add(o); } L(p, hc, [0, -.53, 0], [0, -.62, .02], [0, -.72, 0], .05, .8); bow(p, 0, -.54, .05, .6); }
+    if (H == 7) { const p = new T.Group(); p.position.set(0, cover ? .08 : .34, -.28); head.add(p); wob.push([p, .7, 1]); for (const [q, x, y, z, r] of [[hc, 0, -.85, -.16, .14], [hc, -.12, -.76, -.14, .11], [hc, .12, -.76, -.14, .11], [st, -.07, -.82, -.23, .065], [st, .08, -.8, -.23, .065], [hc, 0, -.7, -.05, .11]]) L(p, q, [x * .3, 0, 0], [x * 1.5, .22, -.42], [x, y, z], r, .75, .75); p.add(mesh(new T.TorusGeometry(.075, .034, 10, 22).rotateX(.9), sh, 0, .03, -.03)); for (const s of [-1, 1]) L(head, hc, [s * .3, .14, .15], [s * .385, -.1, .22], [s * .31, -.34, .2], .036); }
+    if (H == 8) { head.add(soft(.68, .5, .42, .16, hc, 0, -.08, -.13)); [-.3, -.2, -.1, 0, .1, .2, .3].forEach((x, i) => L(head, i == 1 || i == 5 ? st : hc, [x, .12, -.3], [x * 1.35, -.2, -.48 + Math.abs(x) * .3], [x * .85, -.42, -.22], .1, .6, .5)); for (const s of [-1, 1]) { L(head, hc, [s * .31, .14, -.06], [s * .47, -.18, -.02], [s * .29, -.4, .06], .1, .6, .5); L(head, st, [s * .3, .15, .08], [s * .45, -.12, .16], [s * .25, -.37, .22], .078, .6, .6); } }
   }
-  if (a.eyes == 1) { head.add(box(.25, .15, .04, .05, dark, -.15, .03, .345), box(.25, .15, .04, .05, dark, .15, .03, .345), box(.64, .035, .04, .015, dark, 0, .08, .335)); for (const s of [-1, 1]) { const g = box(.09, .025, .01, .004, white, s * .15 - .04, .065, .368); g.rotation.z = .5; head.add(g); } }
-  if (a.eyes == 2) { const f = mat('#ff7a3d'); head.add(mesh(new T.TorusGeometry(.12, .02, 8, 22), f, -.15, .02, .33), mesh(new T.TorusGeometry(.12, .02, 8, 22), f, .15, .02, .33), box(.08, .025, .03, .01, f, 0, .04, .335)); }
-  if (a.eyes == 3) { const f = mat('#ff5fa8'); for (const s of [-1, 1]) { const g = new T.Group(); for (let i = 0; i < 5; i++) { const q = i * 1.2566, c = mesh(new T.ConeGeometry(.062, .11, 4), f, -Math.sin(q) * .09, Math.cos(q) * .09, 0); c.rotation.z = q; c.scale.z = .4; g.add(c); } g.add(ball(.085, f, 0, 0, 0, 1, 1, .4)); g.position.set(s * .15, .02, .35); head.add(g); } head.add(box(.1, .03, .03, .01, f, 0, .03, .345)); }
+  if (a.eyes == 1) { const d = shine('#181a2c', 120); head.add(soft(.215, .135, .035, .016, d, -.125, .0, .295), soft(.215, .135, .035, .016, d, .125, 0, .295), box(.56, .028, .035, .012, d, 0, .05, .285)); for (const s of [-1, 1]) { const q = box(.08, .02, .008, .003, white, s * .125 - .035, .03, .316); q.rotation.z = .55; head.add(q, box(.02, .025, .28, .008, d, s * .325, .045, .15)); } }
+  if (a.eyes == 2) { const f = gold; for (const s of [-1, 1]) head.add(mesh(new T.TorusGeometry(.098, .011, 10, 32), f, s * .125, -.012, .3), box(.014, .016, .26, .006, f, s * .325, 0, .16)); head.add(box(.06, .014, .014, .006, f, 0, 0, .305)); }
+  if (a.eyes == 3) { const f = shine('#ff5fa8', 90); for (const s of [-1, 1]) { const g = new T.Group(); for (let i = 0; i < 5; i++) { const q = i * 1.2566, c = mesh(new T.ConeGeometry(.055, .1, 4), f, -Math.sin(q) * .078, Math.cos(q) * .078, 0); c.rotation.z = q; c.scale.z = .3; g.add(c); } g.add(ball(.072, f, 0, 0, 0, 1, 1, .3)); g.position.set(s * .125, -.005, .305); head.add(g); } head.add(box(.07, .02, .02, .008, f, 0, 0, .3)); }
   const pink = mat('#ffb3c9');
-  if (a.hat == 1) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .15, .32, 0); p.rotation.z = -s * .14; p.add(ball(.1, white, 0, .27, 0, 1, 3, .6), ball(.06, pink, 0, .27, .045, 1, 3.6, .5)); head.add(p); wob.push([p, s * .4]); }
-  if (a.hat == 2) for (const s of [-1, 1]) { const c = mesh(new T.ConeGeometry(.15, .28, 4), hc, s * .2, .44, 0); c.rotation.z = -s * .2; const i = mesh(new T.ConeGeometry(.085, .18, 4), pink, s * .2, .43, .065); i.rotation.z = -s * .2; head.add(c, i); }
-  if (a.hat == 3) { const r = mat('#e5333f'), c = mesh(new T.ConeGeometry(.38, .58, 20), r, 0, .66, -.04); c.rotation.x = -.18; const t = mesh(new T.TorusGeometry(.37, .09, 10, 24), white, 0, .39, 0); t.rotation.x = Math.PI / 2 - .1; head.add(c, t, ball(.11, white, 0, .96, -.11)); }
-  if (a.hat == 4) { head.add(ball(.43, sh, 0, .2, -.02, 1, .74, .95), box(.54, .05, .36, .02, pa, 0, .27, .46), ball(.045, pa, 0, .52, -.02)); }
-  if (a.hat == 5) { const go = mat('#ffc91f', { emissive: '#7a4d00' }), r = mesh(new T.CylinderGeometry(.29, .26, .17, 20, 1, true), go, 0, .41, 0); go.side = T.DoubleSide; head.add(r); for (let i = 0; i < 6; i++) { const q = i / 6 * 6.283; head.add(mesh(new T.ConeGeometry(.075, .17, 4), go, Math.sin(q) * .28, .56, Math.cos(q) * .28), ball(.035, mat(i % 2 ? '#ff5d8f' : '#2f8df0'), Math.sin(q) * .29, .42, Math.cos(q) * .29)); } }
+  if (a.hat == 1) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .14, .33, -.02); p.rotation.z = -s * .16; p.add(ball(.09, white, 0, .24, 0, 1, 3, .6), ball(.055, pink, 0, .24, .04, 1, 3.7, .5)); head.add(p); wob.push([p, s * .4]); }
+  if (a.hat == 2) for (const s of [-1, 1]) { const m = bot ? skin : hc, c = mesh(new T.ConeGeometry(.13, .24, 24), m, s * .2, .42, -.02), i = mesh(new T.ConeGeometry(.08, .16, 24), pink, s * .2, .405, .025); c.scale.z = i.scale.z = .55; c.rotation.z = i.rotation.z = -s * .26; head.add(c, i); }
+  if (a.hat == 3) { const r = cloth('#e5333f'), t = mesh(new T.TorusGeometry(.325, .075, 12, 32), white, 0, .27, -.02); t.rotation.x = Math.PI / 2 - .12; t.scale.y = .9; head.add(t, ball(.33, r, 0, .28, -.03, 1, .75, .92), strand(r, [0, .36, -.03], [.05, .85, -.06], [.36, .66, -.02], .27, .95, .7), ball(.08, white, .37, .64, -.02)); }
+  if (a.hat == 4) { head.add((o => { o.scale.set(.98, .82, .96); return o; })(mesh(new T.SphereGeometry(.4, 32, 16, 0, 6.2832, 0, 1.62), sh, 0, .15, -.015)), ball(.03, pa, 0, .475, -.015)); const v = mesh(new T.CylinderGeometry(.29, .29, .03, 36), pa, 0, .205, .37); v.scale.z = .85; v.rotation.x = .12; head.add(v); }
+  if (a.hat == 5) { const go = new T.MeshPhongMaterial({ color: '#ffc91f', emissive: '#6a4300', shininess: 90, specular: '#fff2b0', side: T.DoubleSide }); head.add(mesh(new T.CylinderGeometry(.25, .225, .12, 32, 1, true), go, 0, .4, -.02), mesh(new T.TorusGeometry(.228, .02, 8, 32).rotateX(Math.PI / 2), go, 0, .345, -.02)); for (let i = 0; i < 8; i++) { const q = i / 8 * 6.283; const c = mesh(new T.ConeGeometry(.075, .16, 4), go, Math.sin(q) * .24, .52, Math.cos(q) * .24 - .02); c.rotation.y = q; c.scale.z = .4; head.add(c, ball(.022, gold, Math.sin(q) * .24, .61, Math.cos(q) * .24 - .02), ball(.026, shine(['#ff3d7f', '#2f8df0'][i % 2], 120), Math.sin(q) * .243, .405, Math.cos(q) * .243 - .02)); } }
   let cape, wings = [];
-  if (a.extra == 1) { cape = new T.Group(); cape.position.set(0, .98, -.2); const c = mesh(new T.RoundedBoxGeometry(.62, .8, .05, 2, .02), mat(WEAR[(a.shirt + 4) % 8]), 0, -.38, -.03); cape.add(c); up.add(cape); }
-  if (a.extra == 2) up.add(box(.44, .5, .24, .1, mat('#ffb52e'), 0, .8, -.3), box(.3, .2, .1, .04, mat('#ff7a3d'), 0, .7, -.43));
-  if (a.extra == 3) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .08, .92, -.22); const f = mat('#ffffff', { emissive: '#5a6a90' }); for (let i = 0; i < 3; i++) { const b = ball(.17, f, s * (.38 - i * .07), .16 - i * .2, 0, 2 - i * .35, .62, .25); b.rotation.z = s * (.5 - i * .4); p.add(b); } up.add(p); wings.push([p, s]); }
+  if (a.extra == 1) { cape = new T.Group(); cape.position.set(0, 1.06, -.15); const C = cloth(WEAR[(a.shirt + 4) % 8]); C.side = T.DoubleSide; const q = new T.PlaneGeometry(.6, .82, 16, 10), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const t = .5 - p.getY(i) / .82, x = p.getX(i); p.setX(i, x * (.62 + t * .55)); p.setZ(i, Math.cos(x * 26) * .022 * (t + .2) - .02); } q.computeVertexNormals(); cape.add(mesh(q, C, 0, -.4, -.02)); add(cape, ball(.035, gold, -.13, 1.05, .13), ball(.035, gold, .13, 1.05, .13)); }
+  if (a.extra == 2) { const o = cloth('#ffb52e'), o2 = cloth('#ff7a3d'); add(soft(.36, .42, .2, .08, o, 0, .86, -.24), soft(.26, .17, .09, .04, o2, 0, .77, -.35), soft(.37, .13, .21, .055, o2, 0, 1.02, -.24)); for (const s of [-1, 1]) add(box(.05, .36, .025, .01, o2, s * .15, .92, .142)); }
+  if (a.extra == 3) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .06, .95, -.16); const f = new T.MeshPhongMaterial({ color: '#ffffff', emissive: '#59679a', shininess: 30, side: T.DoubleSide }); [[.75, .42, .11], [.78, .2, .1], [.7, 0, .095], [.56, -.18, .085], [.38, -.3, .075]].forEach(([x, y, r]) => p.add(strand(f, [0, 0, 0], [s * x * .45, y + .26, -.05], [s * x, y, -.08], r * .3, 3.4))); add(p); wings.push([p, s]); }
   let ph = 0;
   g.userData.move = (dt, { run = 0, air = 0, vy = 0, cheer = 0, t = 0, climb = 0 }) => {
     ph += dt * (run ? 13 : 0);
     const k = Math.min(1, dt * 16), to = (o, v) => o.rotation.x += (v - o.rotation.x) * k;
+    if (climb) { const c = Math.sin(t * 13) * (Math.abs(climb) > .5 ? 1 : 0); lL.rotation.x = -.5 + c * .4; lR.rotation.x = -.5 - c * .4; aL.rotation.x = -2.4 - c * .45; aR.rotation.x = -2.4 + c * .45; body.position.y = 0; body.rotation.x = 0; return; }
     const sw = air ? 0 : Math.sin(ph) * run;
     to(lL, air ? -.7 : sw * .95); to(lR, air ? .5 : -sw * .95);
-    if (climb) { const c = Math.sin(t * 13) * (Math.abs(climb) > .5 ? 1 : 0); lL.rotation.x = -.5 + c * .4; lR.rotation.x = -.5 - c * .4; aL.rotation.x = -2.4 - c * .45; aR.rotation.x = -2.4 + c * .45; body.position.y = 0; body.rotation.x = 0; return; }
     const up = cheer ? -2.9 + Math.sin(t * 9) * .25 : 0;
     to(aL, up || (air ? -2.2 : -sw * .9)); to(aR, up || (air ? -2.2 : sw * .9));
-    aL.rotation.z = -.04 - (air || cheer ? .3 : 0); aR.rotation.z = -aL.rotation.z;
+    aL.rotation.z = -.1 - (air || cheer ? .25 : 0) - (run ? 0 : Math.sin(t * 2.4) * .02); aR.rotation.z = -aL.rotation.z;
     body.rotation.x += ((run && !air ? .13 : 0) - body.rotation.x) * k;
-    body.position.y = air ? 0 : run ? Math.abs(Math.sin(ph)) * .07 : cheer ? Math.abs(Math.sin(t * 7)) * .35 : Math.sin(t * 2.4) * .012;
-    head.rotation.z = run ? 0 : Math.sin(t * 1.3) * .05;
+    body.position.y = air ? 0 : run ? Math.abs(Math.sin(ph)) * .07 : cheer ? Math.abs(Math.sin(t * 7)) * .35 : Math.sin(t * 2.4) * .01;
+    head.rotation.z = run ? 0 : Math.sin(t * 1.3) * .045;
     for (const [o, s, back] of wob) { const q = Math.sin(ph) * .2 * run - Math.max(-.6, Math.min(.6, vy * .05)) * s; o.rotation.x = back ? Math.max(0, q) + run * .12 : q; }
-    if (cape) to(cape, .12 + run * .7 + (air ? Math.max(0, -vy) * .06 : 0));
+    if (cape) to(cape, .1 + run * .7 + (air ? Math.max(0, -vy) * .06 : 0));
     for (const [o, s] of wings) o.rotation.y = s * (.25 + Math.sin(t * (air ? 22 : 4)) * (air ? .6 : .15));
   };
   return g;
@@ -224,8 +286,8 @@ function makeDragon(c) {
     const bone = (A, B, w) => { const dx = (B[0] - A[0]) * s, dy = B[1] - A[1], l = Math.hypot(dx, dy), o = mesh(new T.CapsuleGeometry(w, l, 4, 8), m, (A[0] + B[0]) / 2 * s, (A[1] + B[1]) / 2, 0); o.rotation.z = Math.atan2(dy, dx) - Math.PI / 2; p.add(o); };
     bone(W[0], W[1], .032); bone(W[1], W[2], .023); bone(W[1], W[4], .015); bone(W[1], W[6], .015); p.add(ball(.028, horn, .32 * s, .345, 0, .8, 1.7, .8)); b.add(p); return [p, s];
   });
-  const fire = new T.Group(); fire.position.set(0, -.09, .32); h.add(fire);
-  const fl = [['#ff5a1f', .11, .46], ['#ffb300', .075, .34], ['#fff3a0', .04, .2]].map(([c, q, l]) => { const o = mesh(new T.ConeGeometry(q, l, 12).rotateX(-Math.PI / 2).translate(0, 0, l / 2), new T.MeshBasicMaterial({ color: c })); fire.add(o); return o; });
+  const fire = new T.Group(); fire.rotation.x = .3; fire.position.set(0, -.09, .32); h.add(fire);
+  const fl = [['#ff5a1f', .1, .75], ['#ffb300', .068, .55], ['#fff3a0', .036, .34]].map(([c, q, l]) => { const o = mesh(new T.ConeGeometry(q, l, 12).rotateX(-Math.PI / 2).translate(0, 0, l / 2), new T.MeshBasicMaterial({ color: c })); fire.add(o); return o; });
   g.userData.move = (dt, run, air, t) => {
     const f = Math.sin(t * (run || air ? 15 : 8));
     b.position.y = .3 - f * .05 + Math.sin(t * 2) * .03; b.rotation.x += ((run ? .22 : 0) - b.rotation.x) * Math.min(1, dt * 8);

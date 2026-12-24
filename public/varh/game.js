@@ -158,7 +158,7 @@ const RAIN = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#3ddc84', '#3fa9f5', '#9b5de5'].
 function puff(x, y, z, n, v, l = 1, c) { while (n--) { const p = bp[bi], a = Math.random() * 6.283, q = Math.random(); Object.assign(p, { x, y, z, vx: Math.cos(a) * v * q, vy: v * (.4 + Math.random()), vz: Math.sin(a) * v * q, l, m: l, r: Math.random() * 6, g: 1 }); if (c) { bits.setColorAt(bi, c); bits.instanceColor.needsUpdate = true; } bi = (bi + 1) % NP; } }
 function drawBits(dt) { for (let i = 0; i < NP; i++) { const p = bp[i]; if (p.l > 0) { p.l -= dt; p.vy -= 9 * dt * p.g; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += dt * 6 * p.g; } bo.position.set(p.x || 0, p.y || 0, p.z || 0); bo.rotation.set(p.r || 0, p.r || 0, 0); bo.scale.setScalar(p.l > 0 ? Math.min(1, p.l / p.m * 1.6) * (p.k || 1) : 0); bo.updateMatrix(); bits.setMatrixAt(i, bo.matrix); } bits.instanceMatrix.needsUpdate = true; }
 
-let hero; const dress = () => { if (hero) sc.remove(hero); hero = makeHero(D.a); sc.add(hero); if (pet) sc.remove(pet); pet = makePet(D.a.pet, D.a.petc); sc.add(pet); };
+let hero; const dress = () => { for (const o of [hero, pet]) if (o) o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material) { if (q.material.map) q.material.map.dispose(); q.material.dispose(); } }); if (hero) sc.remove(hero); hero = makeHero(D.a); sc.add(hero); if (pet) sc.remove(pet); pet = makePet(D.a.pet, D.a.petc); sc.add(pet); };
 // Животното върви по следите на героя. Стъпките помнят платформата си, защото тя може да се движи
 let pet, trail = [], pr = 0; const pp = new T.Vector3(), pt = new T.Vector3();
 const spot = (o, v) => o.p ? v.set(o.p.x + o.x, o.p.py + o.y, o.p.z + o.z) : v.set(o.x, o.y, o.z);
@@ -316,7 +316,7 @@ function draw(t, dt) {
   } else {
     const hv2 = document.body.dataset.v == 'hero' ? tab : ''; const p = W.P[0]; hop = Math.max(0, hop - dt * 1.9); hx = p.x; hy = p.py + Math.sin(hop * Math.PI) * .9; hz = p.z;
     hero.visible = true; hero.position.set(hx, hy, hz); hero.rotation.set(0, Math.PI / 2 - p.th + Math.sin(t * .6) * .4 * (hv2 == 'Коса' ? 0 : 1) + (hv2 == 'Коса' ? t * .8 : 0) + (1 - Math.cos(hop * Math.PI)) * 3.1416, 0); hero.userData.move(dt, { t, air: hop > .05, vy: 0 });
-    if (D.a.pet) { const pd = D.a.pet == 5 ? 1.15 : .85; pet.visible = true; pet.position.set(p.x + Math.cos(p.th) * .5 - Math.sin(p.th) * pd, p.py + Math.sin(hop * Math.PI) * .5, p.z + Math.sin(p.th) * .5 + Math.cos(p.th) * pd); pet.rotation.y = Math.PI / 2 - p.th + .3; pet.userData.move(dt, 0, hop > .05, t); }
+    if (D.a.pet) { const po = D.a.pet == 5 ? -.45 : .5, pd = D.a.pet == 5 ? 1.3 : .85; pet.visible = hv2 != 'Лице' && hv2 != 'Коса'; pet.position.set(p.x + Math.cos(p.th) * po - Math.sin(p.th) * pd, p.py + Math.sin(hop * Math.PI) * .5, p.z + Math.sin(p.th) * po + Math.cos(p.th) * pd); pet.rotation.y = Math.PI / 2 - p.th + (D.a.pet == 5 ? .12 : .3); pet.userData.move(dt, 0, hop > .05, t); }
   }
   // Петното
   let by = -99; for (const p of W.P) if (p.on && p.py <= hy + .3 && p.py > by && hy - p.py < 16) { const [u, v] = local(p, hx, hz); if (inside(p, u, v, .1)) by = p.py; }
