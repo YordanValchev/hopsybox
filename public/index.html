@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hopsy Box</title>
-<meta name="description" content="Кутия с игри на български: Бърз заек и Судоку. Без реклами и без регистрация.">
+<meta name="description" content="Кутия с игри на български: Rabbit Rush, Судоку и До върха. Без реклами и без регистрация.">
 <meta name="theme-color" content="#2f9e86">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -26,12 +26,13 @@ h1{margin:0;font-size:clamp(44px,12vw,92px);line-height:.95;font-weight:900;lett
 p{margin:0}
 main{grid-area:2/2;background:var(--in);padding:12px;display:grid;gap:12px;box-shadow:inset 0 10px 0 #d98e00}
 main{padding-top:22px}
-@media(min-width:700px){main{grid-template-columns:1fr 1fr}}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}.up{grid-column:1/-1}}
 .game{position:relative;overflow:hidden;border-radius:6px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;color:inherit;text-decoration:none}
 .game:focus-visible{outline:5px solid var(--ink);outline-offset:-5px}
 .game svg{position:absolute;inset:0;width:100%;height:calc(100% - clamp(28px,7vw,40px) - 30px)}
 .game b{position:relative;padding:14px 18px 16px;font-size:clamp(28px,7vw,40px);line-height:1;font-weight:800}
 .run{background:#2a2760;color:#fff}.run b{background:#2a2760}
+.up{background:#54b8ee}.up b{background:#fff}
 .sud{background:#e0d0ff}.sud b{background:#fff}
 .hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop .7s .5s 2}
 .game:active .hop,.game:hover .hop{animation:hop2 .6s infinite}
@@ -56,10 +57,19 @@ main{padding-top:22px}
 <g fill="#ffb3c4"><ellipse cx="185" cy="120" rx="4" ry="22" transform="rotate(-10 185 120)"/><ellipse cx="215" cy="120" rx="4" ry="22" transform="rotate(10 215 120)"/><path d="M196 166h8l-4 5z"/></g>
 <circle cx="190" cy="158" r="3.500" fill="#2b2150"/><circle cx="210" cy="158" r="3.500" fill="#2b2150"/>
 <path fill="#ff5a45" d="M176 181q24 13 48 0l2 10q-10 6-14 6l8 24-14 3-5-25q-15 0-27-8z"/></g></svg>
-<b>Бърз заек</b></a>
+<b>Rabbit Rush</b></a>
 <a class="game sud" href="/sudoku/">
 <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true" id="sq"></svg>
 <b>Судоку</b></a>
+<a class="game up" href="/varh/">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g fill="#fff"><circle cx="60" cy="95" r="20"/><circle cx="88" cy="84" r="27"/><circle cx="116" cy="97" r="18"/><circle cx="310" cy="140" r="17"/><circle cx="334" cy="130" r="24"/><circle cx="360" cy="142" r="16"/></g>
+<path fill="#fff" d="M162 70h76v230h-76z"/><path fill="#c9f0b8" d="M162 230h76v70h-76z"/><path fill="#ffeaa3" d="M162 150h76v80h-76z"/><path fill="#d9c6ff" d="M162 76h76v74h-76z"/>
+<g fill="#2b3b78"><rect x="176" y="98" width="11" height="22" rx="5.500"/><rect x="212" y="98" width="11" height="22" rx="5.500"/><rect x="194" y="176" width="11" height="22" rx="5.500"/></g>
+<g stroke-linecap="round" stroke-width="15"><path stroke="#3fae58" d="M100 262h52M180 246h44"/><path stroke="#ffb161" d="M250 226h46"/><path stroke="#ff9fcf" d="M180 206h0M232 196h28"/><path stroke="#4fdcc0" d="M124 170h52"/><path stroke="#9b7bff" d="M214 138h54"/><path stroke="#ff9fcf" d="M128 112h40"/></g>
+<path fill="#ffd23f" stroke="#1c2a55" stroke-width="4" stroke-linejoin="round" d="m200 22 8 17 19 2-14 13 4 19-17-9-17 9 4-19-14-13 19-2z"/>
+<g class="hop"><path stroke="#1c2a55" stroke-width="7" stroke-linecap="round" d="M116 240v10M130 240v10"/><path fill="#ff5d8f" d="M112 212h22l9 30h-40z"/><rect x="104" y="180" width="38" height="36" rx="13" fill="#6b3a1e"/><rect x="108" y="190" width="30" height="24" rx="10" fill="#ffe0c4"/><path stroke="#9b4dff" stroke-width="4" d="M114 183v9M132 183v9"/><circle cx="117" cy="201" r="2.600" fill="#1c2a55"/><circle cx="129" cy="201" r="2.600" fill="#1c2a55"/></g></svg>
+<b>До върха</b></a>
 </main>
 <footer class="flap b"><p>Избери игра и скачай вътре!</p></footer>
 </div>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>До върха</title>
+<meta name="description" content="Направи си герой и се изкачи по витата кула, трасе след трасе, чак до звездата на върха.">
+<meta name="theme-color" content="#54b8ee">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/rubik.css">
+<style>
+:root{color-scheme:light;--sky:#54b8ee;--ink:#1c2a55;--sun:#ffd23f;--sund:#d99a00;--card:#fff;--soft:#dff2fd}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0}
+:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+.big{min-height:56px;padding:0 24px;border-radius:14px;background:var(--sun);font-weight:800;font-size:19px;box-shadow:0 5px 0 var(--sund)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sund)}
+.soft{min-height:50px;padding:0 18px;border-radius:14px;background:var(--soft);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#stage{position:relative;height:46dvh;min-height:270px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body[data-v=play]{overflow:hidden}
+body[data-v=play] #stage{position:fixed;inset:0;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#ttl{position:absolute;left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;font-size:clamp(48px,14vw,76px);line-height:1;font-weight:900;letter-spacing:-.03em;color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;pointer-events:none}
+body[data-v=play] #ttl,body:not([data-v=play]) .p{display:none!important}
+
+#hud{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none;font-weight:700;font-size:18px}
+#hud span{background:#fff;border-radius:12px;padding:8px 13px;line-height:1.2;font-variant-numeric:tabular-nums}
+#hud button{pointer-events:auto;margin-left:auto;width:48px;height:48px;border-radius:14px;background:#fff;display:grid;place-items:center}
+#prog{position:absolute;left:20px;top:calc(max(12px,env(safe-area-inset-top)) + 62px);width:12px;height:30dvh;border-radius:6px;background:#ffffff80;pointer-events:none}
+#prog i{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--sun)}
+#prog b{position:absolute;left:-6px;width:24px;height:24px;margin-bottom:-12px;border-radius:50%;border:4px solid #fff}
+#tip{position:absolute;left:44px;right:44px;top:19%;text-align:center;font-size:26px;font-weight:800;line-height:1.15;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;white-space:pre-line;transition:opacity .3s}
+#joy{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;background:#ffffff40;border:3px solid #ffffffa0;pointer-events:none}
+#joy i{position:absolute;left:31px;top:31px;width:56px;height:56px;border-radius:50%;background:#fff}
+#jmp{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:var(--sun);box-shadow:0 7px 0 var(--sund);display:grid;place-items:center;touch-action:none}
+#jmp.on{transform:translateY(5px);box-shadow:0 2px 0 var(--sund)}
+#jmp svg{width:52px;height:52px}
+body[data-k] #joy,body[data-k] #jmp{display:none}
+#end{position:absolute;inset:0;background:#1c2a5573;display:grid;place-items:center;padding:16px}
+#end>div{background:var(--card);border-radius:20px;padding:26px 22px;width:min(360px,100%);display:grid;gap:12px;text-align:center}
+#end h2{font-size:34px;line-height:1.05;font-weight:900}
+
+.sheet{background:var(--card);min-height:54dvh;padding:18px 16px max(28px,env(safe-area-inset-bottom))}
+#hero{padding-bottom:0;min-height:60dvh}#hero>div{min-height:calc(60dvh - 18px);grid-template-rows:auto 1fr auto}#opt{align-content:start}body[data-v=hero] #stage{position:sticky;top:0;z-index:3;height:40dvh}body[data-v=hero] #tabs{top:max(40dvh,270px)}
+.sheet>div{max-width:680px;margin:auto;display:grid;gap:12px}
+body:not([data-v=home]) #home,body:not([data-v=hero]) #hero{display:none}
+#tw{display:grid;gap:10px}
+.tw{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--soft)}
+.tw svg{width:52px;height:66px;display:block}
+.tw b{display:block;font-size:19px;line-height:1.15;font-weight:800}.tw small{font-size:15px}
+.tw .big{min-height:50px;padding:0 18px;font-size:17px}
+.tw .re{grid-column:1/-1;min-height:44px;background:#fff}
+#foot{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+#foot a,#foot label{min-height:44px;display:flex;align-items:center;gap:10px;color:inherit;font-weight:500;text-underline-offset:4px;cursor:pointer}
+#snd{width:22px;height:22px;margin:0;accent-color:#1d7fc0}
+#tabs{display:flex;gap:4px;margin:-18px -16px 0;padding:0 8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:2;background:var(--card);border-bottom:3px solid var(--soft)}
+#tabs button{flex:1 0 auto;min-height:54px;padding:0 9px;font-weight:700;border-bottom:5px solid transparent;margin-bottom:-3px}
+#tabs [aria-pressed=true]{border-color:var(--sun)}
+#opt{display:grid;gap:14px}
+#opt h2{font-size:17px;font-weight:700;margin-bottom:7px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #1c2a5530}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.tx{min-height:46px;padding:0 15px;border-radius:12px;background:var(--soft);font-weight:600}
+.tx[aria-pressed=true]{background:var(--ink);color:#fff}
+.tx[disabled]{opacity:.6;cursor:default}
+#hb{position:sticky;bottom:0;background:var(--card);margin:0 -16px;padding:10px 16px max(14px,env(safe-area-inset-bottom));z-index:2;display:grid;grid-template-columns:auto 1fr;gap:10px}
+@media(min-width:900px){
+body:not([data-v=play]){display:grid;grid-template-columns:1fr 440px;height:100%}
+body:not([data-v=play]) #stage{height:100dvh;position:sticky;top:0}body[data-v=hero] #tabs{top:0}
+.sheet{padding:28px 24px}}
+</style>
+</head>
+<body data-v="home">
+<div id="stage">
+<canvas id="cv" aria-label="Герой се катери по вита кула"></canvas>
+<h1 id="ttl">До върха</h1>
+<div id="hud" class="p"><span id="hs"></span><span id="ht"></span><button id="pz" aria-label="Пауза"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
+<div id="prog" class="p"><i></i><b></b></div>
+<p id="tip" class="p" role="status"></p>
+<div id="joy" class="p"><i></i></div>
+<button id="jmp" class="p" aria-label="Скок"><svg viewBox="0 0 24 24" fill="none" stroke="#1c2a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+<div id="end" class="p" hidden><div><h2 id="eh"></h2><p id="ep"></p><button id="e1" class="big"></button><button id="e2" class="soft"></button><button id="e3" class="soft">Към кулите</button></div></div>
+</div>
+<section id="home" class="sheet"><div>
+<button id="dress" class="soft">Облечи героя</button>
+<div id="tw"></div>
+<div id="foot"><label for="snd"><input type="checkbox" id="snd" checked>Звук</label><a id="all" href="/">Всички игри</a></div>
+</div></section>
+<section id="hero" class="sheet"><div>
+<div id="tabs"></div>
+<div id="opt"></div>
+<div id="hb"><button id="rnd" class="soft">Изненадай ме</button><button id="ok" class="big">Готово</button></div>
+</div></section>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
