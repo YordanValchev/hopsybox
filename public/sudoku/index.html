@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Судоку на български</title>
+<meta name="description" content="Судоку на български с обучение, подсказки и четири нива.">
+<meta name="theme-color" content="#efe5ff">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/rubik.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe5ff,#2a2138);--ink:light-dark(#46305a,#f3eafa);--paper:light-dark(#fff,#392e4b);--line:light-dark(#eadff2,#524468);--edge:light-dark(#b795d6,#9479b5);--mine:light-dark(#1f66c9,#9fcbff);--acc:light-dark(#7a50c0,#d3b5ff);--on:light-dark(#fff,#2a2138);--sel:light-dark(#ffc4da,#8b4468);--peer:light-dark(#fff3f8,#443654);--same:light-dark(#cfe8ff,#3a5479);--bad:light-dark(#c4001a,#ffc0c0);--badbg:light-dark(#ffc9c6,#9a1c28);--c1:light-dark(#ffd3e3,#74405c);--c2:light-dark(#ffe0c7,#72503f);--c3:light-dark(#cdf3df,#35614f);--c4:light-dark(#cfe8ff,#3a5479);--c5:light-dark(#e0d0ff,#58438a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--mine);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main,#learn{max-width:940px;min-height:100%;margin:auto;padding:12px 16px 20px;display:grid;gap:10px;align-content:center;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:32px;line-height:1.05;font-weight:700;margin:0}
+#teach,.txt{min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--mine)}
+.all{display:flex;align-items:center}
+#time{font-weight:500;font-size:18px;font-variant-numeric:tabular-nums;margin-left:auto}#time+#teach{margin-left:0}#time[hidden]+#teach{margin-left:auto}
+#levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--edge);border-radius:10px;overflow:hidden}
+#levels button{min-height:44px;font-size:15px;font-weight:500}
+#levels button+button{border-left:2px solid var(--edge)}
+#levels [aria-pressed=true]{background:var(--acc);color:var(--on)}
+#levels button:focus-visible{outline-offset:-5px}
+@media(min-width:680px){
+main,#learn{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:28px;grid-template-rows:auto auto auto 1fr;align-content:center;min-height:0;padding-block:28px}
+#wrap{grid-column:1;grid-row:1/5}
+main>header,#levels,#msg,#side{grid-column:2}
+h1{font-size:34px}#levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+#levels button:nth-child(3){border-left:0}#levels button:nth-child(n+3){border-top:2px solid var(--edge)}
+}
+</style>
+<main hidden>
+<header><h1>Судоку</h1><span id="time" hidden></span><button id="teach">Обучение</button></header>
+<div id="levels" role="group" aria-label="Ниво"></div>
+
+<style>
+#wrap{position:relative;align-self:start;width:100%;max-width:min(100%,calc(100dvh - 374px));min-width:min(100%,300px);justify-self:center}
+@media(min-width:680px){#wrap{max-width:calc(100dvh - 56px)}}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;background:var(--paper);border:2px solid var(--edge);border-radius:10px;overflow:hidden;container-type:inline-size}
+.board button{position:relative;aspect-ratio:1;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:6.6cqw;line-height:1;display:grid;place-items:center;color:var(--mine)}
+.board .r{border-right:2px solid var(--edge)}.board .b{border-bottom:2px solid var(--edge)}
+.board .er{border-right:0}.board .eb{border-bottom:0}
+.board .given{color:var(--ink);font-weight:500}
+.board .peer{background:var(--peer)}
+.board .d0{background:var(--c3)}.board .d1{background:var(--c2)}.board .d2{background:var(--c5)}
+.board .glow{animation:pop .6s both}
+.board .same{background:var(--same)}
+.board .bad{background:var(--badbg);color:var(--bad)}
+.board .sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--mine)}
+.board .sel.bad{background:var(--badbg);box-shadow:inset 0 0 0 2px var(--bad)}
+.board .bad{font-weight:700}
+.board button:focus-visible{outline:0}
+.board .notes{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));width:100%;height:100%;padding:6%;font-size:2.9cqw;place-items:center;color:var(--ink)}
+.board .notes .hit{font-weight:700;color:var(--mine)}
+.won button{animation:pop .5s both;animation-delay:calc(var(--d)*45ms)}
+@keyframes pop{40%{background:var(--sel);transform:scale(1.12)}}
+#cover{position:absolute;inset:0;border:2px solid var(--edge);border-radius:10px;background:var(--paper);display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;text-align:center}
+#cover h2{margin:0;font-size:32px;line-height:1.05}#cover p{margin:0;max-width:28ch}
+.main{min-height:48px;padding:0 22px;border-radius:10px;background:var(--acc);color:var(--on);font-weight:500}
+</style>
+<div id="wrap"><div id="board" class="board" role="group" aria-label="Дъска 9 на 9"></div>
+<div id="cover" hidden><h2 id="ch"></h2><p id="cp"></p><button id="cb" class="main"></button></div></div>
+
+<style>
+#msg{margin:0;min-height:44px;font-size:15px;line-height:1.4;display:flex;align-items:center}
+#side{display:grid;gap:10px;align-content:start}
+#tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tools button{min-height:56px;border-radius:10px;font-size:13px;font-weight:500;display:grid;place-content:center;justify-items:center;gap:3px}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools [aria-pressed=true]{background:var(--acc);color:var(--on)}
+#tools button:disabled{opacity:.4;cursor:default}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.pad button{min-height:58px;background:var(--paper);border-radius:8px;font-size:25px;font-weight:500;line-height:1;display:grid;place-content:center;gap:4px;justify-items:center;box-shadow:0 3px 0 var(--edge)}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.pad button:nth-child(5n+1){background:var(--c1)}.pad button:nth-child(5n+2){background:var(--c2)}.pad button:nth-child(5n+3){background:var(--c3)}.pad button:nth-child(5n+4){background:var(--c4)}.pad button:nth-child(5n){background:var(--c5)}
+.pad small{font-size:13px;font-weight:400}
+.pad button:disabled{opacity:.35;cursor:default}
+#opt{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+#opt label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+#opt input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
+#opt{flex-wrap:wrap;gap:0 14px!important}#more{flex:1 0 100%;display:flex;justify-content:space-between}
+#new{min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+@media(min-width:680px){.pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pad button{min-height:62px}}
+dialog{border:1px solid var(--edge);border-radius:16px;background:var(--paper);color:var(--ink);padding:22px;width:min(340px,calc(100vw - 32px))}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 6px;font-size:22px;line-height:1.2}dialog p{margin:0 0 18px}
+dialog div{display:flex;flex-wrap:wrap;gap:10px}
+#bhint,#bno,dialog #no{min-height:48px;padding:0 14px;font-weight:500}
+</style>
+<p id="msg" role="status"></p>
+<div id="side">
+<div id="tools">
+<button id="undo"><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/></svg>Назад</button>
+<button id="erase"><svg viewBox="0 0 24 24"><path d="m8 20-5-5L14 4l7 7-9 9zM8 20h13M8.500 9.500l7 7"/></svg>Изтрий</button>
+<button id="note" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg>Бележки</button>
+<button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8zM10 21h4"/></svg>Подсказка</button>
+</div>
+<div id="pad" class="pad"></div>
+<div id="opt"><label for="chk"><input type="checkbox" id="chk" checked>Грешки</label><label for="tim"><input type="checkbox" id="tim">Време</label><label for="vox"><input type="checkbox" id="vox" checked>Глас</label><span id="more"><button id="hear" class="txt">Чуй гласа</button><a href="/" class="txt all">Всички игри</a><button id="new">Нова игра</button></span></div>
+</div>
+</main>
+
+<style>
+#hi{min-height:100%;max-width:460px;margin:auto;padding:24px 20px;display:grid;align-content:center;gap:12px}
+#hi h1{font-size:44px}#hi p{margin:0 0 8px;font-size:17px}
+#hi svg{width:min(100%,260px);justify-self:center;margin-bottom:12px}
+#hi button{min-height:56px;border-radius:12px;font-size:17px;font-weight:500}
+#go{background:var(--paper);border:2px solid var(--edge)!important}
+@media(max-width:679px){#learn{align-content:start}}
+#lt{margin:0;font-size:25px;line-height:1.15}
+#lx,#lf{margin:0}#lx{min-height:66px}
+#lf{min-height:44px;font-weight:500;color:var(--mine)}#lf.no{color:var(--bad)}
+#lwrap{width:100%;max-width:min(100%,calc(100dvh - 400px));min-width:min(100%,270px);justify-self:center;align-self:start}
+#bar{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}#bar i{height:6px;border-radius:3px;background:var(--line)}#bar .on{background:var(--acc)}
+#lnav{display:flex;justify-content:space-between;gap:10px}
+#lnav .main{flex:1;max-width:240px}#prev:disabled{opacity:.35}
+.board .zone{background:var(--same)}.board .ask{background:var(--sel);box-shadow:inset 0 0 0 2px var(--mine)}
+.board .zone.ask{background:var(--sel)}
+#lpad small{display:none}#lpad button.on{box-shadow:inset 0 0 0 3px var(--mine)}
+@media(min-width:680px){#lwrap{grid-column:1;grid-row:1/7;max-width:calc(100dvh - 56px)}#learn>:not(#lwrap){grid-column:2}#learn{grid-template-rows:repeat(5,auto) 1fr}}
+</style>
+<section id="hi" hidden>
+<svg viewBox="0 0 96 96" aria-hidden="true" id="pic"></svg>
+<h1>Судоку</h1><p>Първи път ли играеш? Ще те науча на правилата с няколко кратки упражнения.</p>
+<button id="yesl" class="main">Научи ме</button><button id="go">Направо към играта</button><button id="hear2" class="txt">Чуй гласа на играта</button><a href="/" class="txt all" style="justify-content:center">Всички игри</a>
+</section>
+<section id="learn" hidden>
+<header><div id="bar" style="flex:1" role="img"></div><button id="skip" class="txt">Пропусни</button></header>
+<h2 id="lt"></h2><p id="lx"></p>
+<div id="lwrap"><div id="lboard" class="board" role="group" aria-label="Учебна дъска"></div></div>
+<div><p id="lf" role="status"></p><div id="lpad" class="pad"></div></div>
+<div id="lnav"><button id="prev" class="txt">Назад</button><button id="next" class="main"></button></div>
+</section>
+<dialog id="brk" aria-labelledby="bh"><h2 id="bh"></h2><p>Дъската ще те чака точно както е.</p><div><button id="bstop" class="main">Почивка</button><button id="bhint">Дай подсказка</button><button id="bno">Играя още</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Да започна нова игра?</h2><p>Сегашното судоку ще се загуби.</p><div><button id="yes" class="main">Нова игра</button><button id="no">Продължи тази</button></div></dialog>
+
+<script>
+{
+// ---------- Engine ----------
+const U=[...Array(81)].map((_,i)=>{const r=i/9|0,c=i%9,b=(r/3|0)*3+(c/3|0);return{r,c,b}});
+const PEERS=U.map((a,i)=>U.flatMap((b,j)=>j!==i&&(a.r===b.r||a.c===b.c||a.b===b.b)?[j]:[]));
+const UNITS=['r','c','b'].flatMap(k=>[...Array(9)].map((_,n)=>U.flatMap((u,i)=>u[k]===n?[i]:[])));
+const bits=m=>{let n=0;while(m){m&=m-1;n++}return n};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Counts solutions up to `limit`; leaves the last one found in `out`
+function solve(g,limit,out){
+  const R=Array(9).fill(0),C=Array(9).fill(0),B=Array(9).fill(0);g=g.slice();
+  g.forEach((v,i)=>{if(v){const m=1<<v,u=U[i];R[u.r]|=m;C[u.c]|=m;B[u.b]|=m}});
+  let n=0;
+  const go=()=>{
+    let best=-1,bm=0,bc=10;
+    for(let i=0;i<81;i++)if(!g[i]){const u=U[i],m=~(R[u.r]|C[u.c]|B[u.b])&1022,k=bits(m);if(k<bc){best=i;bm=m;bc=k;if(k<2)break}}
+    if(best<0){n++;if(out)g.forEach((v,i)=>out[i]=v);return n>=limit}
+    const u=U[best];
+    for(const v of shuffle([1,2,3,4,5,6,7,8,9]))if(bm>>v&1){
+      const m=1<<v;g[best]=v;R[u.r]|=m;C[u.c]|=m;B[u.b]|=m;
+      if(go())return true;
+      g[best]=0;R[u.r]^=m;C[u.c]^=m;B[u.b]^=m}
+    return false};
+  go();return n}
+const cand=(g,i)=>{let m=1022;for(const p of PEERS[i])if(g[p])m&=~(1<<g[p]);return m};
+// The next cell that simple logic settles, with the reason
+function single(g){
+  const c=g.map((v,i)=>v?0:cand(g,i));
+  for(let i=0;i<81;i++)if(c[i]&&bits(c[i])===1)return{i,v:Math.log2(c[i]),why:'only'};
+  for(let k=26;k>=0;k--)for(let v=1;v<10;v++){const at=UNITS[k].filter(i=>c[i]>>v&1);if(at.length===1)return{i:at[0],v,why:k<9?'row':k<18?'col':'box'}}
+  return null}
+const easy=g=>{g=g.slice();let s;while(s=single(g))g[s.i]=s.v;return g.every(Boolean)};
+const LEVELS=[{n:'Лесно',clues:42,s:1},{n:'Средно',clues:33,s:1},{n:'Трудно',clues:29,s:0},{n:'Експерт',clues:25,s:0}];
+function make(l){
+  const L=LEVELS[l];let best=null;
+  for(let t=0;t<14;t++){
+    const sol=Array(81).fill(0);solve(sol,1,sol);
+    const g=sol.slice();let left=81;
+    for(const i of shuffle([...Array(81).keys()])){
+      if(left<=L.clues)break;
+      const v=g[i];g[i]=0;
+      if(L.s?easy(g):solve(g,2)===1)left--;else g[i]=v}
+    const hard=!easy(g),score=(L.s||hard?0:100)+left;
+    if(!best||score<best.score)best={score,g,sol};
+    if(best.score<=L.clues)break}
+  return{given:best.g,sol:best.sol}}
+
+// ---------- State ----------
+const $=i=>document.getElementById(i),KEY='sudoku-bg-1';
+const fmt=s=>{const h=s/3600|0,m=(s/60|0)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+let lastFull=null,showT=false,S,board=[];
+const fresh=l=>({l,...make(l),n:Array(81).fill(0),h:[],sel:-1,t:0,note:false,done:false,hints:0,chk:S?S.chk:true});
+const start=l=>{S=fresh(l);S.v=S.given.slice();S.sel=S.v.indexOf(0);lastFull=null;renew();$('board').classList.remove('won');say('Избери клетка, после число.');draw();save()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,seen,showT,vox}))}catch{}};
+const say=t=>$('msg').textContent=t;
+const wrong=i=>S.v[i]&&!S.given[i]&&(S.chk?S.v[i]!==S.sol[i]:PEERS[i].some(p=>S.v[p]===S.v[i]));
+let view='hi',seen=false,step=0;
+const live=()=>view==='game'&&!S.done&&!S.paused;
+
+// ---------- Drawing ----------
+$('levels').innerHTML=LEVELS.map((L,i)=>`<button data-l="${i}">${L.n}</button>`).join('');
+$('board').innerHTML=$('lboard').innerHTML=U.map((u,i)=>`<button data-i="${i}" class="${u.c%3===2&&u.c<8?'r ':''}${u.r%3===2&&u.r<8?'b ':''}${u.c===8?'er ':''}${u.r===8?'eb':''}" style="--d:${u.r+u.c}"></button>`).join('');
+$('pad').innerHTML=$('lpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(v=>`<button data-v="${v}">${v}<small></small></button>`).join('');
+board=[...$('board').children];
+function draw(){
+  const s=S.sel,sv=s>=0?S.v[s]:0,peers=new Set(s>=0?PEERS[s]:[]);
+  const full=[...Array(9)].map((_,b)=>UNITS[18+b].every(i=>S.v[i]&&!wrong(i)));
+  board.forEach((e,i)=>{const b=U[i].b,kind=(b%3+(b/3|0))%3,lit=full[b];
+    e.classList.toggle('glow',lit&&!!lastFull&&!lastFull[b]);
+    for(let k=0;k<3;k++)e.classList.toggle('d'+k,lit&&k===kind);
+    const v=S.v[i],c=e.classList,w=!!wrong(i);
+    c.toggle('given',!!S.given[i]);c.toggle('sel',i===s);c.toggle('peer',peers.has(i));
+    c.toggle('same',!!sv&&v===sv&&i!==s);c.toggle('bad',w);
+    e.tabIndex=i===(s<0?0:s)?0:-1;
+    e.innerHTML=v||(S.n[i]?'<span class="notes">'+[1,2,3,4,5,6,7,8,9].map(k=>S.n[i]>>k&1?`<span${k===sv?' class="hit"':''}>${k}</span>`:'<span></span>').join('')+'</span>':'');
+    e.setAttribute('aria-label',`Ред ${U[i].r+1}, колона ${U[i].c+1}: ${v||'празна'}${S.given[i]?', дадена':''}${w?', грешка':''}`)});
+  lastFull=full;
+  for(const b of $('pad').children){const v=+b.dataset.v,k=9-S.v.filter(x=>x===v).length;b.lastChild.textContent=Math.max(0,k);b.disabled=!live()||k<=0;b.setAttribute('aria-label',`${v}, остават ${Math.max(0,k)}`)}
+  for(const b of $('levels').children)b.setAttribute('aria-pressed',+b.dataset.l===S.l);
+  $('note').setAttribute('aria-pressed',S.note);$('note').disabled=$('hint').disabled=!live();
+  $('undo').disabled=!live()||!S.h.length;
+  $('erase').disabled=!live()||s<0||!!S.given[s]||!(S.v[s]||S.n[s]);
+  $('chk').checked=S.chk;$('tim').checked=showT;$('time').hidden=!showT;$('time').textContent=fmt(S.t);
+  $('cover').hidden=!S.showWin&&!S.paused;
+  if(S.paused){$('ch').textContent='Почивка';$('cp').textContent='Почини си. Играта те чака.';$('cb').textContent='Продължи'}
+  if(S.showWin){$('ch').textContent='Готово!';$('cp').textContent=S.winText+(showT?` Време: ${fmt(S.t)}.`:'');$('cb').textContent='Нова игра'}}
+
+// ---------- Voice ----------
+const CLIPS=['hello','p1','p2','p3','p4','ask1','ask2','rest','back','win'],buf={};
+let ac=null,now=null,vox=true,wait=null,lastP=0;
+CLIPS.forEach(k=>buf[k]=fetch(k+'.mp3').then(x=>x.ok?x.arrayBuffer():null).catch(()=>null));
+// Phones allow sound only after a touch, so the first one opens it
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+addEventListener('pointerdown',wake,true);addEventListener('pointerup',wake,true);addEventListener('keydown',wake,true);
+async function speak(k,force){
+  if(!vox&&!force||!ac)return false;
+  wait=k;
+  try{
+    let b=await buf[k];
+    if(b instanceof ArrayBuffer){buf[k]=ac.decodeAudioData(b);b=await buf[k]}
+    if(!b||wait!==k)return false;
+    hush();now=ac.createBufferSource();now.buffer=b;now.connect(ac.destination);now.start();return true
+  }catch{return false}}
+const hush=()=>{try{now&&now.stop()}catch{}now=null};
+const sample=async()=>{wake();if(!await speak('hello',true))say('Звукът не тръгна. Опитай пак.')};
+
+// ---------- Coach ----------
+// Struggle: 3 wrong numbers within 90 s, or 2 minutes without a correct one.
+let slips=[],good=0,asked=-999,tick=0,wasBad=new Set(),askN=0;
+const calm=()=>{slips=[];good=tick;asked=tick};
+const renew=()=>{slips=[];wasBad=new Set();good=tick;asked=tick-150;lastP=-99};
+function offer(){
+  if($('brk').open||$('dlg').open||!live())return;
+  calm();const k=askN++%2?'ask2':'ask1';
+  $('bh').textContent=k==='ask1'?'Виждам, че е трудно. Искаш ли малка почивка?':'Искаш ли да спрем за малко?';
+  $('brk').showModal();speak(k)}
+// Hard: earlier mistake here, long thinking, or no simple reason for this cell
+function rate(before,i,v){
+  if(!S.chk){if(!wrong(i))good=tick;return}
+  if(v!==S.sol[i]){wasBad.add(i);slips=slips.filter(t=>tick-t<90);slips.push(tick);
+    if(slips.length>=3&&tick-asked>=150)offer();return}
+  const c=cand(before,i),simple=bits(c)===1||UNITS[18+U[i].b].every(j=>j===i||before[j]||!(cand(before,j)>>v&1));
+  const hard=!simple||wasBad.has(i)||tick-good>=40;
+  wasBad.delete(i);good=tick;
+  if(hard&&!S.done&&tick-lastP>=15){lastP=tick;const n=1+(Math.random()*4|0);
+    say(['Браво! Това беше трудно число.','Чудесно! Точно така.','Страхотно! Продължавай така.','Браво! Много добър ход.'][n-1]);speak('p'+n)}}
+
+// ---------- Moves ----------
+const mark=()=>{S.h.push([S.v.join(''),S.n.slice(),S.sel]);if(S.h.length>200)S.h.shift()};
+const place=(i,v)=>{S.v[i]=v;S.n[i]=0;for(const p of PEERS[i])S.n[p]&=~(1<<v)};
+function put(v){
+  const i=S.sel;if(!live())return;
+  if(i<0)return say('Първо избери клетка.');
+  if(S.given[i])return say('Това число е дадено и не се променя.');
+  if(S.note){if(S.v[i])return say('Изтрий числото, за да пишеш бележки тук.');mark();S.n[i]^=1<<v;say('')}
+  else if(S.v[i]===v){mark();S.v[i]=0;say('')}
+  else{const was=S.v.slice();was[i]=0;mark();place(i,v);say(wrong(i)?(PEERS[i].some(p=>S.v[p]===v)?`Вече има ${v} в същия ред, колона или квадрат.`:`${v} не е за тази клетка.`):'');finish();if(!S.done)rate(was,i,v);return}
+  finish()}
+function finish(){
+  if(S.v.every((v,i)=>v===S.sol[i])){
+    S.done=true;S.h=[];
+    S.winText=`Ниво „${LEVELS[S.l].n}“, `+(S.hints?`с подсказки: ${S.hints}.`:'решено без подсказки.');
+    say(S.winText);speak('win');$('board').classList.add('won');
+    const g=S;setTimeout(()=>{if(S===g){g.showWin=true;draw();save()}},1500)}
+  else if(S.v.every(Boolean))say('Дъската е пълна, но има грешка някъде.');
+  draw();save()}
+function erase(){const i=S.sel;if(!live()||i<0||S.given[i]||!(S.v[i]||S.n[i]))return;mark();S.v[i]=0;S.n[i]=0;say('');draw();save()}
+function undo(){if(!live()||!S.h.length)return;const[v,n,s]=S.h.pop();S.v=[...v].map(Number);S.n=n;S.sel=s;say('');draw();save()}
+function hint(){
+  if(!live())return;
+  const bad=S.v.findIndex((v,i)=>v&&v!==S.sol[i]);
+  if(bad>=0){S.sel=bad;S.hints++;say(`Числото ${S.v[bad]} в избраната клетка е грешно.`);draw();return save()}
+  let h=single(S.v);
+  if(!h){const i=S.sel>=0&&!S.v[S.sel]?S.sel:S.v.indexOf(0);h={i,v:S.sol[i],why:''}}
+  good=tick;mark();S.sel=h.i;S.hints++;place(h.i,h.v);
+  say({only:`Тук може да стои само ${h.v}: другите числа вече ги има наоколо.`,row:`${h.v} има само едно възможно място в този ред.`,col:`${h.v} има само едно възможно място в тази колона.`,box:`${h.v} има само едно възможно място в този квадрат.`,'':`Тук е ${h.v}. За тази стъпка трябва по-сложна логика.`}[h.why]);
+  finish()}
+let want=0;
+const ask=l=>{want=l;if(S.done||!S.h.length)start(l);else $('dlg').showModal()};
+
+// ---------- Input ----------
+$('board').onclick=e=>{const b=e.target.closest('button');if(b){S.sel=+b.dataset.i;draw()}};
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b)put(+b.dataset.v)};
+$('levels').onclick=e=>{const b=e.target.closest('button');if(b)ask(+b.dataset.l)};
+$('undo').onclick=undo;$('erase').onclick=erase;$('hint').onclick=hint;
+const toggle=()=>{if(live()){S.note=!S.note;say(S.note?'Бележки: числата се записват дребно.':'');draw();save()}};
+$('note').onclick=toggle;
+$('chk').onchange=e=>{S.chk=e.target.checked;draw();save()};
+$('vox').onchange=e=>{vox=e.target.checked;if(!vox){wait=null;hush()}save()};
+$('hear').onclick=$('hear2').onclick=sample;
+$('bstop').onclick=()=>{$('brk').close();S.paused=true;speak('rest');draw();save()};
+$('bhint').onclick=()=>{$('brk').close();hint()};$('bno').onclick=()=>$('brk').close();
+$('tim').onchange=e=>{showT=e.target.checked;draw();save()};
+// Time is always counted while the game is on screen; the checkbox only shows it
+setInterval(()=>{if(S&&live()&&!document.hidden){S.t++;tick++;if(tick-good>=120&&tick-asked>=180)offer();$('time').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+$('new').onclick=()=>ask(S.l);
+$('cb').onclick=()=>{if(S.paused){S.paused=false;calm();speak('back');draw();save()}else start(S.l)};
+$('yes').onclick=()=>{$('dlg').close();start(want)};$('no').onclick=()=>$('dlg').close();
+addEventListener('keydown',e=>{
+  if($('dlg').open||$('brk').open||e.metaKey||e.altKey)return;
+  if(view==='learn'&&/^[1-9]$/.test(e.key))return answer(+e.key);
+  if(view!=='game')return;
+  const k=e.key;
+  if(e.ctrlKey){if(e.code==='KeyZ'){e.preventDefault();undo()}return}
+  if(/^[1-9]$/.test(k))return put(+k);
+  if(k==='Backspace'||k==='Delete'||k==='0'){e.preventDefault();return erase()}
+  if(e.code==='KeyN')return toggle();
+  const d={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[k];
+  if(d&&live()){e.preventDefault();const u=U[Math.max(0,S.sel)];S.sel=(u.r+d[0]+9)%9*9+(u.c+d[1]+9)%9;draw();board[S.sel].focus()}});
+addEventListener('pagehide',()=>S&&save());
+
+// ---------- Lesson ----------
+// One fixed solved grid; every exercise shows only the cells it needs.
+const LS=(()=>{const R=[1,0,2,5,3,4,7,8,6],C=[2,0,1,4,3,5,6,8,7],D=[5,2,8,1,9,4,7,3,6];return U.map(u=>{const r=R[u.r];return D[(r*3+(r/3|0)+C[u.c])%9]})})();
+const near=(t,skip)=>{const o=new Set();for(let v=1,k=0;v<10;v++)if(v!==LS[t]&&v!==skip){const w=['r','c','b'][k++%3];o.add(PEERS[t].find(p=>LS[p]===v&&U[p][w]===U[t][w]))}return o};
+const fill=(set,ok)=>{U.forEach((u,i)=>{if((i*7+u.r*2)%5<2&&ok(i))set.add(i)});return set};
+const unit=k=>new Set(UNITS[k]);
+const lone=(t,k)=>{const z=unit(k),g=fill(new Set(z),i=>!z.has(i)&&!PEERS[t].includes(i));g.delete(t);return{t,g,z}};
+const T5=40,T6=31,T7=49,X=LS[T6];
+const other=LS[T7]%9+1;
+const six=(()=>{const u=U[T6],g=fill(new Set(),i=>U[i].b!==u.b&&LS[i]!==X),z=new Set();
+  U.forEach((a,i)=>{if(LS[i]===X&&a.b!==u.b&&((a.b/3|0)===(u.b/3|0)||a.b%3===u.b%3)){g.add(i);U.forEach((q,j)=>{if((a.b/3|0)===(u.b/3|0)?q.r===a.r:q.c===a.c)z.add(j)})}});
+  return{g,z}})();
+const STEPS=[
+ {h:'Целта',x:'Дъската има 81 клетки. Някои числа са дадени. Ти попълваш останалите с числата от 1 до 9.',g:fill(new Set(),()=>true),z:new Set(),f:'Не се смята нищо, само се мисли.'},
+ {h:'Правило 1: редът',x:'Във всеки ред числата от 1 до 9 се срещат точно по веднъж. Кое число липсва в синия ред?',...lone(38,4)},
+ {h:'Правило 2: колоната',x:'Същото важи за всяка колона. Кое число липсва в синята колона?',...lone(24,15)},
+ {h:'Правило 3: квадратът',x:'И за всеки квадрат 3 на 3 с по-дебела рамка. Кое число липсва в синия квадрат?',...lone(60,26)},
+ {h:'Трите правила заедно',x:'Зачеркни наум числата, които вече ги има в реда, колоната и квадрата на розовата клетка. Кое остава?',t:T5,g:fill(near(T5),i=>i!==T5&&!PEERS[T5].includes(i)),z:new Set(PEERS[T5])},
+ {h:'Търси място за число',x:`Къде в централния квадрат може да стои ${X}? Сините редове и колони вече имат ${X}. Докосни свободната клетка.`,tap:T6,...six},
+ {h:'Бележки',x:'Понякога остават две възможности. Тогава ги записваш дребно и решаваш по-късно. Кои две числа са възможни в розовата клетка?',t:T7,two:[LS[T7],other],g:fill(near(T7,other),i=>i!==T7&&!PEERS[T7].includes(i)),z:new Set(PEERS[T7])},
+ {h:'Готово, можеш да играеш',x:'Започвай от редовете, колоните и квадратите с най-много числа. Не налучквай: винаги има логичен ход.',g:new Set(U.keys()),z:new Set(),f:'Ако се затрудниш, натисни „Подсказка“. Тя обяснява и защо.'}];
+let ok=false,got=[];
+const tell=(t,no)=>{$('lf').textContent=t;$('lf').className=no?'no':''};
+function lesson(){
+  const p=STEPS[step],goal=p.t??-1;
+  $('lt').textContent=p.h;$('lx').textContent=p.x;
+  $('bar').innerHTML=STEPS.map((_,i)=>`<i${i<=step?' class="on"':''}></i>`).join('');
+  $('bar').setAttribute('aria-label',`Стъпка ${step+1} от ${STEPS.length}`);
+  [...$('lboard').children].forEach((e,i)=>{
+    const c=e.classList,done=ok&&!p.two&&(i===p.t||i===p.tap),v=p.g.has(i)||done?LS[i]:0;
+    c.toggle('given',!done);c.toggle('zone',p.z.has(i));c.toggle('ask',i===goal||done);
+    e.innerHTML=v||(i===goal&&got.length?'<span class="notes">'+[1,2,3,4,5,6,7,8,9].map(k=>`<span>${got.includes(k)?k:''}</span>`).join('')+'</span>':'');
+    e.tabIndex=p.tap!=null?0:-1;
+    e.setAttribute('aria-label',`Ред ${U[i].r+1}, колона ${U[i].c+1}: ${v||'празна'}`)});
+  $('lpad').hidden=p.t==null;
+  for(const b of $('lpad').children){b.disabled=ok;b.classList.toggle('on',got.includes(+b.dataset.v))}
+  $('prev').disabled=!step;$('next').textContent=step===STEPS.length-1?'Започни игра':'Напред'}
+function go(n){step=n;ok=false;got=[];tell(STEPS[n].f||'');lesson();save()}
+function answer(v){
+  const p=STEPS[step];if(p.t==null||ok)return;
+  const at=PEERS[p.t].find(i=>p.g.has(i)&&LS[i]===v);
+  if(at!=null){const a=U[at],t=U[p.t];return tell(`Не, ${v} вече го има ${a.r===t.r?'в реда':a.c===t.c?'в колоната':'в квадрата'}.`,1)}
+  if(p.two){if(!got.includes(v))got.push(v);ok=got.length===2;tell(ok?`Точно така: ${got.slice().sort().join(' или ')}. В играта натисни „Бележки“, за да пишеш така.`:`Да, ${v} е възможно. Кое е другото?`)}
+  else{ok=true;tell(`Точно така, ${v}!`)}
+  lesson()}
+$('lpad').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.v)};
+$('lboard').onclick=e=>{const b=e.target.closest('button'),p=STEPS[step];if(!b||p.tap==null||ok)return;
+  const i=+b.dataset.i;
+  if(i===p.tap){ok=true;tell(`Точно така! Това е единственото място за ${X}.`);lesson()}
+  else tell(U[i].b!==U[p.tap].b?'Търсим в централния квадрат.':`Не тук: ${X} вече го има ${PEERS[i].some(q=>p.g.has(q)&&LS[q]===X&&U[q].r===U[i].r)?'в този ред':'в тази колона'}.`,1)};
+function show(v){view=v;$('hi').hidden=v!=='hi';$('learn').hidden=v!=='learn';document.querySelector('main').hidden=v!=='game';if(v==='learn')go(step);if(v==='game'){seen=true;draw()}save();scrollTo(0,0)}
+$('pic').innerHTML=[...Array(9)].map((_,i)=>`<rect x="${i%3*32+2}" y="${(i/3|0)*32+2}" width="28" height="28" rx="6" fill="var(--${i===4?'sel':i%2?'same':'paper'})"/>`+(i===4?'':`<text x="${i%3*32+16}" y="${(i/3|0)*32+22}" text-anchor="middle" font-size="17" font-weight="500" fill="var(--ink)">${[4,9,2,3,0,7,8,1,6][i]}</text>`)).join('');
+$('yesl').onclick=$('teach').onclick=()=>{step=0;show('learn')};
+$('go').onclick=$('skip').onclick=()=>show('game');
+$('prev').onclick=()=>go(step-1);
+$('next').onclick=()=>step<STEPS.length-1?go(step+1):show('game');
+
+// ---------- Boot ----------
+const boot=d=>{
+  if(!d||!d.S)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(d){seen=!!d.seen;showT=!!d.showT;vox=d.vox!==false;$('vox').checked=vox;step=d.step||0}
+  if(d&&d.S&&d.S.v&&d.S.v.length===81){S=d.S;S.t=S.t||0;renew();if(S.done){S.showWin=true;S.winText='Судокуто е решено.'}say(S.done?S.winText:'Продължаваш оттам, докъдето стигна.');draw()}
+  else start(0);
+  show(d&&d.view||(seen?'game':'hi'))};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,seen,showT,vox,view,step}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

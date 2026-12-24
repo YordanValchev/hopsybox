@@ -1,0 +1,5 @@
+{
+  "name": "hopsybox",
+  "compatibility_date": "2026-12-24",
+  "assets": { "directory": "./public", "not_found_handling": "404-page" }
+}

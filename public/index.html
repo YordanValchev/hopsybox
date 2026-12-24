@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hopsy Box</title>
+<meta name="description" content="Кутия с игри на български: Бърз заек и Судоку. Без реклами и без регистрация.">
+<meta name="theme-color" content="#2f9e86">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/rubik.css">
+<style>
+:root{--floor:#2f9e86;--in:#ffc62e;--flap:#ffd766;--side:#f5ac14;--ink:#2b2150;--s:clamp(18px,5vw,64px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--floor);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+/* The box, seen from above: four open flaps around the inside */
+.box{width:100%;max-width:1040px;display:grid;grid-template:auto 1fr auto/var(--s) minmax(0,1fr) var(--s);min-height:min(820px,calc(100dvh - 28px))}
+.flap{background:var(--flap);display:grid;place-items:center;text-align:center}
+.t{grid-area:1/2;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);padding:26px 24px 22px}
+.b{grid-area:3/2;clip-path:polygon(0 0,100% 0,95% 100%,5% 100%);padding:16px 34px 20px;font-weight:500}
+.l,.r{background:var(--side)}
+.l{grid-area:2/1;clip-path:polygon(0 4%,100% 0,100% 100%,0 96%)}
+.r{grid-area:2/3;clip-path:polygon(0 0,100% 4%,100% 96%,0 100%)}
+h1{margin:0;font-size:clamp(44px,12vw,92px);line-height:.95;font-weight:900;letter-spacing:-.035em}
+p{margin:0}
+main{grid-area:2/2;background:var(--in);padding:12px;display:grid;gap:12px;box-shadow:inset 0 10px 0 #d98e00}
+main{padding-top:22px}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}}
+.game{position:relative;overflow:hidden;border-radius:6px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;color:inherit;text-decoration:none}
+.game:focus-visible{outline:5px solid var(--ink);outline-offset:-5px}
+.game svg{position:absolute;inset:0;width:100%;height:calc(100% - clamp(28px,7vw,40px) - 30px)}
+.game b{position:relative;padding:14px 18px 16px;font-size:clamp(28px,7vw,40px);line-height:1;font-weight:800}
+.run{background:#2a2760;color:#fff}.run b{background:#2a2760}
+.sud{background:#e0d0ff}.sud b{background:#fff}
+.hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop .7s .5s 2}
+.game:active .hop,.game:hover .hop{animation:hop2 .6s infinite}
+@keyframes hop{40%{transform:translateY(-34px) scale(.96,1.05)}}
+@keyframes hop2{40%{transform:translateY(-34px) scale(.96,1.05)}}
+@media(prefers-reduced-motion:reduce){.hop,.game:hover .hop,.game:active .hop{animation:none}}
+</style>
+</head>
+<body>
+<div class="box">
+<header class="flap t"><h1>Hopsy Box</h1></header>
+<div class="flap l"></div><div class="flap r"></div>
+<main>
+<a class="game run" href="/zaek/">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#2a2760"/><stop offset=".75" stop-color="#f27f77"/></linearGradient></defs>
+<path fill="url(#g)" d="M0 0h400v300H0z"/><circle cx="305" cy="120" r="34" fill="#ffd9a0"/>
+<path fill="#7d4a80" d="M0 165q70-45 140-10t130-5 130 0v150H0z"/><path fill="#302f59" d="M0 185h400v115H0z"/>
+<path fill="#ff7a66" d="M168 185h64l118 115H50z"/><path fill="#484c70" d="M171 185h58l108 115H63z"/><path stroke="#6a6f98" stroke-width="3" d="m190 185-36 115M210 185l36 115"/>
+<ellipse cx="200" cy="243" rx="36" ry="7" fill="#0005"/>
+<g class="hop"><g fill="#fff"><ellipse cx="185" cy="118" rx="10" ry="32" transform="rotate(-10 185 118)"/><ellipse cx="215" cy="118" rx="10" ry="32" transform="rotate(10 215 118)"/><ellipse cx="200" cy="212" rx="30" ry="31"/><circle cx="200" cy="162" r="27"/><ellipse cx="183" cy="240" rx="14" ry="7"/><ellipse cx="217" cy="240" rx="14" ry="7"/></g>
+<g fill="#ffb3c4"><ellipse cx="185" cy="120" rx="4" ry="22" transform="rotate(-10 185 120)"/><ellipse cx="215" cy="120" rx="4" ry="22" transform="rotate(10 215 120)"/><path d="M196 166h8l-4 5z"/></g>
+<circle cx="190" cy="158" r="3.500" fill="#2b2150"/><circle cx="210" cy="158" r="3.500" fill="#2b2150"/>
+<path fill="#ff5a45" d="M176 181q24 13 48 0l2 10q-10 6-14 6l8 24-14 3-5-25q-15 0-27-8z"/></g></svg>
+<b>Бърз заек</b></a>
+<a class="game sud" href="/sudoku/">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true" id="sq"></svg>
+<b>Судоку</b></a>
+</main>
+<footer class="flap b"><p>Избери игра и скачай вътре!</p></footer>
+</div>
+<script>
+const C=['#ffd3e3','#ffe0c7','#cdf3df','#cfe8ff','#fff'];
+document.getElementById('sq').innerHTML=[4,9,2,3,0,7,8,1,6].map((n,i)=>{const x=122+i%3*54,y=34+(i/3|0)*54;return`<rect x="${x}" y="${y}" width="48" height="48" rx="7" fill="${n?C[i%5]:'#7a50c0'}"/>`+`<text x="${x+24}" y="${y+34}" text-anchor="middle" font-size="29" font-weight="700" fill="${n?'#46305a':'#fff'}">${n||'?'}</text>`}).join('');
+</script>
+</body>
+</html>
