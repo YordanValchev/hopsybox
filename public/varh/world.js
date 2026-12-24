@@ -83,12 +83,11 @@ export function build(T) {
   };
   cp(0, 0);
   T.plan.forEach((k, i) => { make[k](); if (i < T.plan.length - 1) cp(); });
-  // Последните стъпала към средата и върхът
+  // Мостът към средата и върхът
   const last = T.plan.length - 1;
   cp(1);
   const a = th;
-  for (const r of [9.9]) { y += 1.1; P.push({ i: P.length, th: a, r, y, w: 3, d: 2.4, h: .6, kind: 'plain', stage: last, haz: [], fin: 1 }); }
-  y += 1.1;
+  P.push({ i: P.length, th: a, r: 9.5, y: y - .02, w: 2.8, d: 5, h: .4, kind: 'bridge', stage: last, haz: [], fin: 1 });
   P.push({ i: P.length, th: a, r: 0, y, w: 15, d: 15, h: 1, round: 1, kind: 'top', stage: last, haz: [], fin: 1 });
   for (const p of P) Object.assign(p, { x: 0, py: p.y, z: 0, dx: 0, dy: 0, dz: 0, on: 1, tt: 0, sh: 0 });
   for (const p of P) { place(p, 0); place(p, 0); }
@@ -124,8 +123,9 @@ export function spawn(s) {
 }
 // Посоката "напред": по спиралата, а накрая към средата
 export function heading(s) {
-  const fin = s.g && s.g.fin || s.g && s.g.cp == s.W.cps.length - 1;
-  if (fin) return Math.atan2(-Math.sin(s.W.finTh), -Math.cos(s.W.finTh));
+  // Помни се и във въздуха, иначе камерата се върти при всеки скок към върха
+  if (s.g) s.fin = !!(s.g.fin || s.g.cp == s.W.cps.length - 1);
+  if (s.fin) return Math.atan2(-Math.sin(s.W.finTh), -Math.cos(s.W.finTh));
   const a = Math.atan2(s.z, s.x); return Math.atan2(Math.cos(a), -Math.sin(a));
 }
 const turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -165,7 +165,7 @@ export function step(s, inp, dt) {
   if (s.g) { s.x += s.g.dx; s.y = s.g.py; s.z += s.g.dz; }
   if (s.g && s.g.turn) { const q = -s.g.turn * dt, dx = s.x - s.g.x, dz = s.z - s.g.z, c = Math.cos(q), n = Math.sin(q); s.x = s.g.x + dx * c - dz * n; s.z = s.g.z + dx * n + dz * c; }
   if (s.g && s.g.belt && !s.hold) { const q = Math.atan2(s.z, s.x), k = s.g.belt * dt; s.x += Math.sin(q) * k; s.z -= Math.cos(q) * k; }
-  s.yaw = turn(s.yaw, heading(s), 2.6 * dt);
+  s.yaw = turn(s.yaw, heading(s), (s.fin ? 1.5 : 2.6) * dt);
   const a = s.yaw + (inp.cam || 0), fx = Math.cos(a), fz = Math.sin(a);
   let wx = 0, wz = 0;
   if (!s.won) { wx = (fx * inp.my - fz * inp.mx) * SPEED; wz = (fz * inp.my + fx * inp.mx) * SPEED; }
@@ -188,6 +188,9 @@ export function step(s, inp, dt) {
   s.buf = inp.tap ? .14 : s.buf - dt;
   if ((s.buf > 0 || inp.jump) && s.coyote > 0 && !s.won) { s.vy = JUMP; s.g = null; s.coyote = 0; s.buf = 0; s.ev.push('jump'); }
   s.x += s.vx * dt; s.z += s.vz * dt;
+  // Парапетът на моста не пуска да паднеш
+  const br = P[P.length - 2];
+  if (Math.abs(s.y - br.py) < 1.8) { const [u, v] = local(br, s.x, s.z), m = br.w / 2 - .35; if (v > -br.d / 2 && v < br.d / 2 - .2 && Math.abs(u) > m && Math.abs(u) < m + .5) { const q = Math.sign(u) * m, n = Math.sin(br.th), k = Math.cos(br.th); s.x = br.x - n * q + k * v; s.z = br.z + k * q + n * v; } }
   const prev = s.y;
   if (!s.g && !s.climb) { s.vy = Math.max(s.vy - G * dt, -28); s.y += s.vy * dt; }
   // Кулата в средата е твърда
@@ -216,6 +219,7 @@ export function step(s, inp, dt) {
   if (g && g != s.g) land(s, g);
   else if (!g && s.g) { s.g = null; s.vy = 0; }
   if (s.g && s.g.kind != 'spring') { const [u, v] = local(s.g, s.x, s.z); s.safe = { p: s.g, u, v }; }
+  if (s.g && s.g.kind == 'top' && !s.won && Math.hypot(s.x, s.z) < 2.3) { s.won = .001; s.ev.push('win'); }
   if (s.y < s.lastY - FALL && !s.won) die(s, 1);
 }
 function land(s, p) {
@@ -224,6 +228,5 @@ function land(s, p) {
   s.ev.push(s.vy < -8 ? 'land' : 'soft'); s.vy = 0; s.g = p;
   if (p.kind == 'crumble' && !p.tt && !s.hold) p.tt = .001;
   if (p.cp > s.cp) { s.cp = p.cp; s.ev.push('cp'); }
-  if (p.kind == 'top' && !s.won) { s.won = .001; s.ev.push('win'); }
 }
 function die(s, fell) { s.dead = .55; s.falls++; s.g = null; if (!fell) s.vy = 8; s.vx = s.vz = 0; s.ev.push('die'); }

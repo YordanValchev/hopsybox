@@ -79,7 +79,7 @@ function scene(tw) {
     if (p.kind != 'top') g.rotation.y = p.arc ? 0 : yaw(p.th);
     // Всяка плочка е със следващия цвят от дъгата, без червено, защото то значи опасно
     const rain = new T.Color('hsl(' + (28 + p.i * 17 % 300) + ',88%,62%)');
-    const col = { cp: '#ffffff', crumble: '#e8c79a', spring: '#ffffff', top: '#fff3c4' }[p.kind] || rain;
+    const col = { cp: '#ffffff', crumble: '#e8c79a', spring: '#ffffff', top: '#fff3c4', bridge: '#c98b4e' }[p.kind] || rain;
     const ma = lam(col, p.kind == 'blink' ? { transparent: true } : {});
     if (p.arc) m = new T.Mesh(arcGeo(p), ma);
     else if (p.ball) { m = at(new T.Mesh(new T.SphereGeometry(1, 24, 16), ma), 0, -.78, 0); m.scale.set(p.w / 2 * 1.12, .8, p.w / 2 * 1.12); }
@@ -100,6 +100,11 @@ function scene(tw) {
       g.add(pole, fl, at(new T.Mesh(new T.CylinderGeometry(1.35, 1.35, .04, 28), c), 0, .02, 0)); flags[p.cp] = { c, fl, tint };
     }
     if (p.kind == 'spring') { v.pad = at(new T.Mesh(new T.CylinderGeometry(1.05, 1.05, .22, 24), lam('#ff5fa8')), 0, .06, 0); g.add(v.pad); }
+    if (p.kind == 'bridge') {   // дъски, парапет и цветни лампички
+      const wd = lam('#e8b277'), n = 9; for (let i = 0; i < n; i++) g.add(at(new T.Mesh(new T.RoundedBoxGeometry(p.w - .1, .07, p.d / n - .09, 1, .03), wd), 0, -.015, (i - (n - 1) / 2) * p.d / n));
+      for (const s of [-1, 1]) { g.add(at(new T.Mesh(new T.CylinderGeometry(.06, .06, p.d - .3, 10).rotateX(Math.PI / 2), WHITE), s * p.w / 2, .95, 0));
+        for (let i = 0; i < 5; i++) { const z = (i / 4 - .5) * (p.d - .4), c = TINT[(i * 2 + (s > 0)) % 8]; g.add(at(new T.Mesh(new T.CylinderGeometry(.07, .08, 1.05, 10), WHITE), s * p.w / 2, .45, z), at(new T.Mesh(new T.SphereGeometry(.15, 14, 10), lam(c, { emissive: c, emissiveIntensity: .45 })), s * p.w / 2, 1.1, z)); } }
+    }
     if (p.kind == 'crumble') for (const x of [-.25, .25]) g.add(at(new T.Mesh(new T.BoxGeometry(.09, .02, p.d * .8), lam('#a87b45')), x * p.w, .005, 0));
     if (p.kind == 'move') g.add(at(new T.Mesh(new T.RoundedBoxGeometry(p.w * .5, .05, p.d * .5, 1, .02), WHITE), 0, .01, 0));
     if (p.spin) {
@@ -233,7 +238,7 @@ function play(t, cp) {
   if (!D.seen) { tip(touch ? 'Плъзни вляво, за да тичаш.\nНатисни стрелката, за да скочиш!' : 'Тичай със стрелките.\nСкачай с интервал!', 6); D.seen = 1; } else stageTip();
   save();
 }
-const stageTip = () => { const i = Math.min(S.cp, tw.plan.length); tip(i < tw.plan.length ? STAGE[tw.plan[i]] : 'Още малко до звездата!'); };
+const stageTip = () => { const i = Math.min(S.cp, tw.plan.length); tip(i < tw.plan.length ? STAGE[tw.plan[i]] : 'Мини по моста до звездата!'); };
 function card(h, p, a, fa, b, fb) { release(); $('es').hidden = true; $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e1').onclick = fa; $('e2').textContent = b; $('e2').onclick = fb; $('end').hidden = false; }
 const resume = () => { wake(); $('end').hidden = true; last = 0; };
 const pause = () => card('Пауза', `${tw.name}, трасе ${Math.min(S.cp + 1, tw.plan.length)} от ${tw.plan.length}`, 'Продължи', resume, 'Отначало', () => play(tw, 0));
@@ -337,8 +342,8 @@ function draw(t, dt) {
   // Камерата
   const tall = cam.aspect < 1;
   if (S) {
-    const fin = S.g ? S.g.fin || S.g.cp == W.cps.length - 1 : lean < .01; lean += ((fin ? 0 : tall ? .24 : .12) - lean) * Math.min(1, dt * 4);
-    const a = S.yaw + inp.cam + lean, d = (tall ? 8.6 : 7.8) * (S.won ? 1.15 : 1), e = .42 + pit, wa = S.won ? a + S.won * .5 : a;
+    const fin = S.fin; lean += ((fin ? 0 : tall ? .24 : .12) - lean) * Math.min(1, dt * 4);
+    const a = S.yaw + inp.cam + lean, d = (tall ? 8.6 : 7.8) * (S.won ? 1.15 : 1), e = .42 + pit, wa = a;
     const ey = S.g || S.dead ? hy : Math.max(hy, S.lastY - 1.5);
     v3.set(hx - Math.cos(wa) * d * Math.cos(e), ey + 1.5 + d * Math.sin(e), hz - Math.sin(wa) * d * Math.cos(e));
     const r = Math.hypot(v3.x, v3.z), m = COL + 1.2; if (r < m && v3.y < W.top + .5) { v3.x *= m / r; v3.z *= m / r; }
