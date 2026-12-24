@@ -1,6 +1,7 @@
 // Героят: части за обличане и движение
 import * as T from './three.js';
 import { addHair } from './hair.js';
+import { angelWing, butterflyWing } from './wings.js';
 
 export const SKIN = ['#ffe0c4', '#f3bf95', '#cf8f5f', '#8d5636', '#8fd694', '#a8c8ff'];
 export const HAIR = ['#3a2418', '#8a4b22', '#f2c14e', '#e8743b', '#ff86b6', '#6b5bd6'];
@@ -187,8 +188,8 @@ export function makeHero(a) {
   let cape, wings = [], fire;
   if (a.extra == 1) { cape = new T.Group(); cape.position.set(0, 1.06, -.15); const C = cloth(WEAR[(a.shirt + 4) % 8]); C.side = T.DoubleSide; const q = new T.PlaneGeometry(.6, .82, 16, 10), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const t = .5 - p.getY(i) / .82, x = p.getX(i); p.setX(i, x * (.62 + t * .55)); p.setZ(i, Math.cos(x * 26) * .022 * (t + .2) - .02); } q.computeVertexNormals(); cape.add(mesh(q, C, 0, -.4, -.02)); add(cape, ball(.035, gold, -.13, 1.05, .13), ball(.035, gold, .13, 1.05, .13)); }
   if (a.extra == 2) { const o = cloth('#ffb52e'), o2 = cloth('#ff7a3d'); add(soft(.36, .42, .2, .08, o, 0, .86, -.24), soft(.26, .17, .09, .04, o2, 0, .77, -.35), soft(.37, .13, .21, .055, o2, 0, 1.02, -.24)); for (const s of [-1, 1]) add(box(.05, .36, .025, .01, o2, s * .15, .92, .142)); }
-  if (a.extra == 3) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .06, .95, -.16); const f = new T.MeshPhongMaterial({ color: '#ffffff', emissive: '#59679a', shininess: 30, side: T.DoubleSide }); [[.75, .42, .11], [.78, .2, .1], [.7, 0, .095], [.56, -.18, .085], [.38, -.3, .075]].forEach(([x, y, r]) => p.add(strand(f, [0, 0, 0], [s * x * .45, y + .26, -.05], [s * x, y, -.08], r * .3, 3.4))); add(p); wings.push([p, s]); }
-  if (a.extra == 5) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .05, .92, -.17); for (const [x, y, w, h, z, c, d] of [[.36, .24, .36, .27, .5, '#ff7a3d', '#ffd23f'], [.27, -.17, .26, .21, -.5, '#ff4f9b', '#ffc2de']]) { const e = new T.Group(); e.position.set(s * x, y, 0); e.rotation.z = s * z; e.add(ball(1, cloth('#33205e'), 0, 0, 0, w, h, .012), ball(1, cloth(c), 0, 0, 0, w * .86, h * .84, .02), ball(1, cloth(d), -s * w * .2, 0, 0, w * .5, h * .5, .028), ball(.035, white, s * w * .66, h * .2, 0, 1, 1, 1), ball(.026, white, s * w * .62, -h * .3, 0, 1, 1, 1.2)); p.add(e); } add(p); wings.push([p, s]); }
+  if (a.extra == 3) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .05, .93, -.17); const w = angelWing(s); w.scale.setScalar(.9); w.rotation.z = s * .14; p.add(w); add(p); wings.push([p, s]); }
+  if (a.extra == 5) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * .04, .93, -.17); p.add(butterflyWing(s, paint)); add(p); wings.push([p, s]); }
   if (a.extra == 6) { const R1 = shine('#eef3ff', 80), R2 = shine('#f0283c', 60); fire = []; add(soft(.3, .3, .08, .03, dark, 0, .88, -.18)); for (const s of [-1, 1]) { add(mesh(new T.CylinderGeometry(.095, .095, .4, 20), R1, s * .115, .88, -.27), mesh(new T.ConeGeometry(.098, .17, 20), R2, s * .115, 1.165, -.27), mesh(new T.CylinderGeometry(.06, .1, .08, 20), dark, s * .115, .645, -.27), mesh(new T.TorusGeometry(.097, .014, 8, 24).rotateX(Math.PI / 2), R2, s * .115, .8, -.27)); const fin = mesh(new T.ConeGeometry(.09, .22, 4), R2, s * .22, .76, -.27); fin.scale.z = .25; add(fin); for (const [c, w, l] of [['#ff7a1f', .075, .36], ['#ffe27a', .042, .22]]) { const f = mesh(new T.ConeGeometry(w, l, 12).rotateX(Math.PI).translate(0, -l / 2, 0), new T.MeshBasicMaterial({ color: c }), s * .115, .61, -.27); f.scale.y = .01; add(f); fire.push(f); } add(box(.045, .36, .025, .01, dark, s * .15, .92, .142)); } }
   let ph = 0;
   g.userData.move = (dt, { run = 0, air = 0, vy = 0, cheer = 0, t = 0, climb = 0 }) => {
