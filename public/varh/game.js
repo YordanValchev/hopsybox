@@ -1,6 +1,6 @@
 // До върха: рисуване, управление, екрани
 import * as T from './three.js';
-import { TOWERS, WORLDS, STAGE, COL, R, build, start, step, local, inside, spike, ballAt } from './world.js';
+import { TOWERS, WORLDS, STAGE, COL, R, build, start, step, local, inside, spike, ballAt, rollAt, crushAt, laserAt } from './world.js';
 import { PARTS, TABS, LOCK, REW, WEAR, makeHero, makePet } from './hero.js';
 
 const $ = i => document.getElementById(i), KEY = 'varh-1';
@@ -19,7 +19,7 @@ function tone(f, f2, d, v = .12, type = 'triangle', at = 0) {
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
 }
 const SND = {
-  jump: () => tone(330, 640, .16, .09), land: () => tone(170, 90, .09, .12), soft: () => { }, spring: () => tone(260, 1200, .35, .14),
+  jump: () => tone(330, 640, .16, .09), land: () => tone(170, 90, .09, .12), soft: () => { }, spring: () => tone(260, 1200, .35, .14), cannon: () => { tone(140, 45, .4, .2, 'square'); tone(300, 1300, .6, .1, 'triangle', .05); },
   die: () => tone(420, 90, .4, .13, 'sawtooth'), drop: () => tone(200, 70, .25, .08, 'square'), spawn: () => tone(400, 600, .12, .07),
   cp: () => [523, 659, 784].forEach((f, i) => tone(f, f, .18, .13, 'triangle', i * .09)),
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, .3, .15, 'triangle', i * .14)),
@@ -79,7 +79,7 @@ function scene(tw) {
     if (p.kind != 'top') g.rotation.y = p.arc ? 0 : yaw(p.th);
     // Всяка плочка е със следващия цвят от дъгата, без червено, защото то значи опасно
     const rain = new T.Color('hsl(' + (28 + p.i * 17 % 300) + ',88%,62%)');
-    const col = { cp: '#ffffff', crumble: '#e8c79a', spring: '#ffffff', top: '#fff3c4', bridge: '#c98b4e' }[p.kind] || rain;
+    const col = { cp: '#ffffff', crumble: '#e8c79a', spring: '#ffffff', top: '#fff3c4', bridge: '#c98b4e', ice: '#bfe9ff', cannon: '#34406e', fan: '#ffffff' }[p.kind] || rain;
     const ma = lam(col, p.kind == 'blink' ? { transparent: true } : {});
     if (p.arc) m = new T.Mesh(arcGeo(p), ma);
     else if (p.ball) { m = at(new T.Mesh(new T.SphereGeometry(1, 24, 16), ma), 0, -.78, 0); m.scale.set(p.w / 2 * 1.12, .8, p.w / 2 * 1.12); }
@@ -105,6 +105,9 @@ function scene(tw) {
       for (const s of [-1, 1]) { g.add(at(new T.Mesh(new T.CylinderGeometry(.06, .06, p.d - .3, 10).rotateX(Math.PI / 2), WHITE), s * p.w / 2, .95, 0));
         for (let i = 0; i < 5; i++) { const z = (i / 4 - .5) * (p.d - .4), c = TINT[(i * 2 + (s > 0)) % 8]; g.add(at(new T.Mesh(new T.CylinderGeometry(.07, .08, 1.05, 10), WHITE), s * p.w / 2, .45, z), at(new T.Mesh(new T.SphereGeometry(.15, 14, 10), lam(c, { emissive: c, emissiveIntensity: .45 })), s * p.w / 2, 1.1, z)); } }
     }
+    if (p.kind == 'ice') g.add(...[0, 1, 2, 3].map(i => { const a = p.th + (i - 1.5) * 1.5 / p.r, o = at(new T.Mesh(new T.CircleGeometry(.5, 20).rotateX(-Math.PI / 2), lam('#ffffff', { transparent: true, opacity: .75 })), Math.cos(a) * (p.r + (i % 2 ? .7 : -.6)), .012, Math.sin(a) * (p.r + (i % 2 ? .7 : -.6))); o.scale.set(1.2, 1, .5); o.rotation.y = -a; return o; }));
+    if (p.kind == 'cannon') { const q = new T.Group(); q.add(at(new T.Mesh(new T.CylinderGeometry(1.02, 1.12, 1.1, 28, 1, true), lam('#5a68a8', { side: 2 })), 0, .5, 0), at(new T.Mesh(new T.TorusGeometry(1.04, .13, 10, 30).rotateX(Math.PI / 2), lam('#ffd23f')), 0, 1.05, 0), at(new T.Mesh(new T.TorusGeometry(1.12, .1, 10, 30).rotateX(Math.PI / 2), lam('#ff5fa8')), 0, .2, 0)); g.add(q); v.gun = q; }
+    if (p.fan) { v.fan = new T.Group(); for (let i = 0; i < 4; i++) { const b = at(new T.Mesh(new T.SphereGeometry(.5, 14, 8), lam(['#ff5fa8', '#3fa9f5'][i % 2])), Math.cos(i * 1.571) * .75, .06, Math.sin(i * 1.571) * .75); b.scale.set(1.35, .09, .55); b.rotation.y = -i * 1.571; v.fan.add(b); } g.add(v.fan, at(new T.Mesh(new T.TorusGeometry(p.w / 2 - .08, .12, 10, 36).rotateX(Math.PI / 2), lam('#3fa9f5')), 0, .04, 0)); v.air = [0, 1, 2, 3, 4].map(i => { const o = new T.Mesh(new T.TorusGeometry(p.w / 2 - .5, .045, 6, 32).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6, depthWrite: false })); g.add(o); return o; }); }
     if (p.kind == 'crumble') for (const x of [-.25, .25]) g.add(at(new T.Mesh(new T.BoxGeometry(.09, .02, p.d * .8), lam('#a87b45')), x * p.w, .005, 0));
     if (p.kind == 'move') g.add(at(new T.Mesh(new T.RoundedBoxGeometry(p.w * .5, .05, p.d * .5, 1, .02), WHITE), 0, .01, 0));
     if (p.spin) {
@@ -114,7 +117,16 @@ function scene(tw) {
     v.tr = [];
     for (const h of p.haz) {
       const a = p.th + h.u / p.r, b = new T.Group(); b.position.set(Math.cos(a) * p.r, 0, Math.sin(a) * p.r); b.rotation.y = yaw(a); g.add(b);
-      if (h.k == 'spike') {
+      if (h.k == 'roll') { const s = new T.Group(); s.add(new T.Mesh(new T.CylinderGeometry(.62, .62, p.d - .3, 26).rotateX(Math.PI / 2), RED)); for (const z of [-1.1, 0, 1.1]) { s.add(at(new T.Mesh(new T.CylinderGeometry(.645, .645, .28, 26).rotateX(Math.PI / 2), WHITE), 0, 0, z)); } for (let i = 0; i < 6; i++) for (const z of [-.55, .55]) { const q = i * 1.047, c = at(new T.Mesh(new T.ConeGeometry(.12, .24, 8), RED), Math.cos(q) * .68, Math.sin(q) * .68, z); c.rotation.z = q - Math.PI / 2; s.add(c); } b.add(s); s.position.y = .72; v.tr.push([h, s, b]); }
+      else if (h.k == 'crush') {
+        for (const z of [-1, 1]) b.add(at(new T.Mesh(new T.BoxGeometry(.3, 5, .3), WHITE), 0, 2.5, z * (p.d / 2 + .2)));
+        b.add(at(new T.Mesh(new T.RoundedBoxGeometry(h.w + .3, .5, p.d + 1, 2, .1), lam('#5a68a8')), 0, 5, 0), at(new T.Mesh(new T.BoxGeometry(h.w, .03, h.d - .1), lam('#3b4468')), 0, .005, 0));
+        const s = new T.Group(); s.add(at(new T.Mesh(new T.RoundedBoxGeometry(h.w, 1.1, h.d, 2, .14), RED), 0, .55, 0), at(new T.Mesh(new T.CylinderGeometry(.22, .22, 3, 14), WHITE), 0, 2.4, 0)); for (const x of [-.6, 0, .6]) { const c = at(new T.Mesh(new T.BoxGeometry(.28, 1.12, h.d + .02), WHITE), x, .55, 0); c.rotation.x = 0; c.scale.y = .28; s.add(c); } b.add(s); v.tr.push([h, s]);
+      } else if (h.k == 'laser') {
+        const on = new T.Group(), em = lam('#3b4468', { emissive: '#ff2040', emissiveIntensity: 0 }); for (const z of [-1, 1]) b.add(at(new T.Mesh(new T.RoundedBoxGeometry(.4, 1.9, .4, 2, .08), em), 0, .95, z * (p.d / 2 + .05)));
+        for (const y of [.4, .95, 1.5]) on.add(at(new T.Mesh(new T.CylinderGeometry(.055, .055, p.d, 8).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#ff2a4d' })), 0, y, 0), at(new T.Mesh(new T.CylinderGeometry(.13, .13, p.d, 10).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#ff7a94', transparent: true, opacity: .35, depthWrite: false })), 0, y, 0));
+        b.add(on, at(new T.Mesh(new T.BoxGeometry(.24, .02, p.d - .1), lam('#3b4468')), 0, .005, 0)); v.tr.push([h, on, em]);
+      } else if (h.k == 'spike') {
         b.add(at(new T.Mesh(new T.BoxGeometry(h.w + .25, .03, h.d - .1), lam('#3b4468')), 0, .005, 0));
         const up = new T.Group(); for (let i = 0; i < 12; i++) up.add(at(new T.Mesh(new T.ConeGeometry(.17, h.h, 8), RED), i % 2 ? .27 : -.27, h.h / 2, ((i >> 1) - 2.5) * h.d / 6.3)); b.add(up); v.tr.push([h, up]);
       } else if (h.k == 'swing') {
@@ -145,7 +157,7 @@ function scene(tw) {
   }
   world.userData.win = dk;
   // Островът и облаците
-  const LK = [['#3aa5dd', '#ffe3a3', '#6fcf5b'], ['#e9b96a', '#f6d79a', '#ffcf7d'], ['#8fc4ea', '#cfe6fa', '#ffffff'], ['#3b2f86', '#8f7be0', '#c79bff']][tw.look];
+  const LK = [['#3aa5dd', '#ffe3a3', '#6fcf5b'], ['#e9b96a', '#f6d79a', '#ffcf7d'], ['#8fc4ea', '#cfe6fa', '#ffffff'], ['#3b2f86', '#8f7be0', '#c79bff'], ['#ffa3cf', '#fff0c9', '#a9ecd0'], ['#ff6a1f', '#3a2530', '#5a3a44']][tw.look];
   world.add(at(new T.Mesh(new T.CylinderGeometry(240, 240, 1, 48), lam(LK[0])), 0, -5.6, 0), at(new T.Mesh(new T.CylinderGeometry(25, 27, 1, 48), lam(LK[1])), 0, -5, 0), at(new T.Mesh(new T.CylinderGeometry(22, 23, 1, 48), lam(LK[2])), 0, -4.5, 0));
   const pc = (g, c, x, y, z, k = 1) => { const m = at(new T.Mesh(g, lam(c)), x, y, z); m.scale.setScalar(k); return m; };
   for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 9.5 + i * 37 % 11, k = .8 + i % 3 * .3, tr = new T.Group(), Cy = (r, h) => new T.CylinderGeometry(r, r * 1.1, h, 10);
@@ -153,6 +165,8 @@ function scene(tw) {
     if (tw.look == 1) { const g = i % 2 ? '#3f9d5c' : '#57b36a'; if (i % 4 == 3) tr.add(pc(new T.SphereGeometry(1, 10, 7), '#d99a5b', 0, .3, 0, .9)); else { tr.add(pc(new T.CapsuleGeometry(.34, 2, 5, 12), g, 0, 1.2, 0)); for (const s of [-1, 1]) tr.add(pc(new T.CapsuleGeometry(.2, .5, 4, 10).rotateZ(1.57), g, s * .5, 1.2 + s * .25, 0), pc(new T.CapsuleGeometry(.2, .5, 4, 10), g, s * .85, 1.6 + s * .25, 0)); } }
     if (tw.look == 2) { tr.add(pc(Cy(.25, .8), '#7a5240', 0, .4, 0)); for (let q = 0; q < 3; q++) tr.add(pc(new T.ConeGeometry(1.25 - q * .3, 1.3, 14), '#3f8f86', 0, 1.3 + q * .75, 0), pc(new T.ConeGeometry(.8 - q * .2, .75, 14), '#ffffff', 0, 1.62 + q * .77, 0)); }
     if (tw.look == 3) tr.add(pc(new T.OctahedronGeometry(1), ['#7af0ff', '#ff9fe0', '#ffe27a'][i % 3], 0, 1.3, 0)), tr.children[0].scale.set(.6, 1.7, .6);
+    if (tw.look == 4) { const c = ['#ff5fa8', '#3fa9f5', '#ffd23f', '#9b5de5'][i % 4]; tr.add(pc(Cy(.09, 2.2), '#ffffff', 0, 1.1, 0), pc(new T.SphereGeometry(.85, 20, 14), c, 0, 2.6, 0)); tr.children[1].scale.z = .45; const w = pc(new T.TorusGeometry(.45, .1, 8, 28), '#ffffff', 0, 2.6, 0); w.scale.z = 4; tr.add(w); tr.rotation.y = i; }
+    if (tw.look == 5) { tr.add(pc(new T.ConeGeometry(1.1, 2.4, 9), i % 2 ? '#4b323d' : '#3d2833', 0, 1.1, 0)); if (i % 3 == 0) tr.add(at(new T.Mesh(new T.SphereGeometry(.34, 12, 9), lam('#ff7a1f', { emissive: '#ff5a00', emissiveIntensity: .9 })), 0, 2.25, 0)); }
     tr.scale.setScalar(k); world.add(at(tr, Math.cos(a) * r, -4, Math.sin(a) * r)); }
   const N = Math.ceil(W.top / 5) + 8, cl = new T.InstancedMesh(new T.SphereGeometry(1, 12, 9), lam('#ffffff', { emissive: '#8f9fc4' }), N * 4), o = new T.Object3D();
   for (let i = 0; i < N; i++) { const a = i * 2.39, r = 32 + i * 13 % 30, y = 4 + i / N * (W.top + 10); for (let j = 0; j < 4; j++) { const k = [2.6, 3.6, 2.9, 1.9][j]; o.position.set(Math.cos(a) * r - Math.sin(a) * (j - 1.5) * 2.9, y + (j == 1 ? .7 : 0), Math.sin(a) * r + Math.cos(a) * (j - 1.5) * 2.9); o.scale.set(k, k * .62, k); o.updateMatrix(); cl.setMatrixAt(i * 4 + j, o.matrix); } }
@@ -307,7 +321,9 @@ function events() {
 function draw(t, dt) {
   const y = S ? S.y : 0, q = Math.max(0, Math.min(.999, y / W.top)) * (SKY.length - 1), i = q | 0, f = q - i;
   const B = BG[D.a.bg], ni = B ? B[2] : Math.max(0, q - 2) / 2;
-  if (B) { skyU.a.value.copy(B[0]); skyU.b.value.copy(B[1]); }
+  const F = !B && [0, 0, 0, 0, ['#ff9fd6', '#d9f3ff'], ['#4a1f3f', '#ff8a4a']][tw.look];
+  if (F) { skyU.a.value.set(F[0]); skyU.b.value.set(F[1]); }
+  else if (B) { skyU.a.value.copy(B[0]); skyU.b.value.copy(B[1]); }
   else { skyU.a.value.lerpColors(SKY[i][0], SKY[i + 1][0], f); skyU.b.value.lerpColors(SKY[i][1], SKY[i + 1][1], f); }
   sc.fog.color.copy(skyU.b.value); stars.material.opacity = ni; hemi.intensity = 2.1 - ni * .5; world.userData.win.emissiveIntensity = ni;
   for (const v of views) {
@@ -316,7 +332,12 @@ function draw(t, dt) {
     if (p.kind == 'crumble') { if (p.on) { if (p.sh) { v.g.position.x += Math.sin(t * 60) * .06 * p.sh; v.g.position.z += Math.cos(t * 53) * .06 * p.sh; } } else { const k = p.tt - W.T.crumble; v.g.position.y -= 14 * k * k; if (k > 1.3) v.g.visible = false; } }
     if (p.kind == 'blink') v.ma.opacity = p.st == 2 ? .35 + .3 * Math.sin(t * 22) + .1 : 1;
     const ti = S ? S.t : t;
-    for (const [h, o] of v.tr) if (h.k == 'spike') o.position.y = -h.h * (1 - spike(h, ti)) - .02; else o.rotation.x = Math.asin(ballAt(h, ti) / 4.3);
+    if (v.gun) { const k = S && p.hit ? S.t - p.hit : 9; v.gun.scale.set(1 + (k < .3 ? .22 * (1 - k / .3) : 0), 1 - (k < .3 ? .4 * (1 - k / .3) : 0), 1 + (k < .3 ? .22 * (1 - k / .3) : 0)); if (k < .02) puff(p.x, p.py + 1, p.z, 10, 3, .5); }
+    if (v.fan) { v.fan.rotation.y = t * 14; v.air.forEach((o, i) => { const q = (t * .55 + i / 5) % 1; o.position.y = q * p.fan; o.scale.setScalar(.75 + q * .35); o.material.opacity = .65 * Math.sin(q * Math.PI); }); }
+    for (const [h, o, x] of v.tr) if (h.k == 'roll') { const u = rollAt(h, ti), a = p.th + u / p.r; x.position.set(Math.cos(a) * p.r, 0, Math.sin(a) * p.r); x.rotation.y = yawOf(a); o.rotation.z = u / .72; const e = Math.min(1, (h.len / 2 - Math.abs(u - h.u)) / 1.2); x.scale.setScalar(Math.max(.01, e)); }
+      else if (h.k == 'crush') { const q = (ti * h.s + h.ph) % 1; o.position.y = crushAt(h, ti); o.position.x = q > .4 && q < .6 ? Math.sin(t * 60) * .05 : 0; }
+      else if (h.k == 'laser') { const l = laserAt(h, ti); o.visible = l == 2; x.emissiveIntensity = l == 2 ? 1 : l ? .5 + .5 * Math.sin(t * 40) : 0; }
+      else if (h.k == 'spike') o.position.y = -h.h * (1 - spike(h, ti)) - .02; else o.rotation.x = Math.asin(ballAt(h, ti) / 4.3);
     if (v.ar) v.ar.forEach((c, i) => { const u = p.w / 2 - .5 - ((i / 8 + ti * p.belt / (p.w - 1)) % 1) * (p.w - 1), a = p.th + u / p.r; c.position.set(Math.cos(a) * p.r, 0, Math.sin(a) * p.r); c.rotation.y = yawOf(a); });
     if (p.turn) v.m.rotation.y = p.ang || 0;
     if (v.bar) v.bar.rotation.y = p.ang || 0;

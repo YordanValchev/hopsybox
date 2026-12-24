@@ -57,3 +57,17 @@ export function butterflyWing(s, paint) {
   g.computeVertexNormals();
   return new T.Mesh(g, new T.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: .25, side: T.DoubleSide, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .18 }));
 }
+// Драконово крило: кости и ципа с меки дъги по ръба
+export function dragonWing(s, paint, c, c1, c2) {
+  const tex = paint(640, 640, g => {
+    g.scale(640, 640); g.translate(.03, .52); g.lineJoin = g.lineCap = 'round'; const W = [.24, -.42], F = [[.94, -.36], [.88, .02], [.62, .3], [.3, .4]];
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(.06, -.3, ...W); g.quadraticCurveTo(.6, -.52, ...F[0]); g.quadraticCurveTo(.76, -.16, ...F[1]); g.quadraticCurveTo(.66, .06, ...F[2]); g.quadraticCurveTo(.42, .18, ...F[3]); g.quadraticCurveTo(.16, .14, 0, .08); g.closePath();
+    const G = g.createRadialGradient(W[0], W[1], .05, W[0], W[1], .95); G.addColorStop(0, c2); G.addColorStop(.6, c1); G.addColorStop(1, c); g.fillStyle = G; g.fill(); g.lineWidth = .018; g.strokeStyle = c; g.stroke();
+    const bone = (w, a, b, d) => { g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...b, ...d); g.lineWidth = w; g.strokeStyle = c; g.stroke(); };
+    bone(.034, W, [.62, -.5], F[0]); bone(.026, W, [.62, -.3], F[1]); bone(.024, W, [.48, -.06], F[2]); bone(.022, W, [.26, .02], F[3]); bone(.062, [0, .03], [.05, -.28], W);
+    g.fillStyle = '#fff3d0'; g.beginPath(); g.moveTo(.2, -.44); g.quadraticCurveTo(.2, -.5, .25, -.515); g.quadraticCurveTo(.285, -.46, .27, -.42); g.fill();
+  });
+  const g = new T.PlaneGeometry(1, 1, 14, 14), p = g.attributes.position; g.translate(.47, .02, 0);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, -.12 * Math.sin(Math.max(0, x) * 3)); if (s < 0) p.setX(i, -x); }
+  g.computeVertexNormals(); return new T.Mesh(g, new T.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: .25, side: T.DoubleSide, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .15 }));
+}
