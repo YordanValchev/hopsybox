@@ -1,0 +1,224 @@
+// Неонова зала: управление, екрани и кадър. Героят и дрехите са общи с „До върха“
+import * as T from '../varh/three.js';
+import { build, start, step, npc, local, inside, ZONES } from './hall.js';
+import { hall, course, at, HUE } from './draw.js';
+import { PARTS, TABS as ALLTABS, LOCK, REW, makeHero, makePet } from '../varh/hero.js';
+
+const $ = i => document.getElementById(i), KEY = 'varh-1', KZ = 'zala-1', TABS = { ...ALLTABS }; delete TABS['Фон'];
+const D = { a: { who: 0, ey: 0, eyc: 1, mo: 0, chk: 0, skin: 0, hair: 1, hc: 1, str: 2, hat: 0, eyes: 0, low: 3, shirt: 0, pants: 1, pat: 2, shoe: 0, shc: 1, extra: 0, pet: 1, petc: 0, bg: 0 }, best: {}, at: {}, st: {}, snd: 1, seen: 0 };
+const Z = { best: 0, falls: null, gems: [], at: null, trail: 0, wins: 0, seen: 0 };
+const load = (k, o) => { try { return Object.assign(o, JSON.parse(localStorage.getItem(k)) || {}); } catch (e) { return o; } };
+{ const a = { ...D.a }; load(KEY, D); D.a = { ...a, ...D.a }; load(KZ, Z); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); localStorage.setItem(KZ, JSON.stringify(Z)); } catch (e) { } };
+const clock = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0'), word = (n, a, b) => n + ' ' + (n == 1 ? a : b);
+
+// ---------- Звук ----------
+let ac;
+const wake = () => { if (!D.snd) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state != 'running') ac.resume(); } catch (e) { } };
+function tone(f, f2, d, v = .12, type = 'triangle', at = 0) {
+  if (!D.snd || !ac) return;
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+}
+const SND = {
+  jump: () => tone(330, 640, .16, .09), land: () => tone(170, 90, .09, .12), soft: () => { }, spring: () => tone(260, 1200, .35, .14), cannon: () => { tone(140, 45, .4, .2, 'square'); tone(300, 1300, .6, .1, 'triangle', .05); },
+  die: () => tone(420, 90, .4, .13, 'sawtooth'), drop: () => tone(200, 70, .25, .08, 'square'), spawn: () => tone(400, 600, .12, .07),
+  cp: () => [523, 659, 784].forEach((f, i) => tone(f, f, .18, .13, 'triangle', i * .09)),
+  win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, .3, .15, 'triangle', i * .14)),
+  gem: () => [880, 1320].forEach((f, i) => tone(f, f * 1.02, .14, .1, 'sine', i * .07)), bonk: () => tone(180, 80, .18, .18, 'square'), break: () => [1900, 1500, 2300, 1200].forEach((f, i) => tone(f, f * .6, .16, .07, 'triangle', i * .04)), slide: () => tone(700, 160, .9, .1, 'sine'), fall: () => tone(620, 90, .5, .11, 'sine'),
+};
+
+// ---------- Сцена ----------
+const cv = $('cv'); let gl;
+try { gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { $('home').firstElementChild.innerHTML = '<p>Този браузър не може да покаже 3D игри. Опитайте с по-нов браузър или друго устройство.</p><a href="/">Всички игри</a>'; throw e; }
+const sc = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .1, 420); sc.background = new T.Color('#1a1145'); sc.fog = new T.Fog('#1c1048', 60, 270);
+const sun = new T.DirectionalLight('#ffffff', 1.7); sun.position.set(-.35, 1, .5); sc.add(new T.HemisphereLight('#ffffff', '#8f7bff', 1.9), sun);
+const lam = (c, o) => new T.MeshLambertMaterial({ color: c, ...o }), TINT = HUE.concat('#ffffff');
+const room = hall(); sc.add(room); let W, world, S = null;
+function scene() { if (world) { sc.remove(world); world.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } W = build(1 + Math.random() * 1e6 | 0); world = course(W); sc.add(world); }
+// Петно под героя: показва къде ще кацне
+const blob = new T.Mesh(new T.CircleGeometry(.46, 24).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#10183a', transparent: true, opacity: .4, depthWrite: false })); sc.add(blob);
+// Конфети и дъга
+const NP = 160, bits = new T.InstancedMesh(new T.BoxGeometry(.16, .16, .05), new T.MeshLambertMaterial({ emissive: '#444' }), NP), bp = [], bo = new T.Object3D(); let bi = 0;
+bits.frustumCulled = false; sc.add(bits);
+for (let i = 0; i < NP; i++) { bp.push({ l: 0 }); bits.setColorAt(i, new T.Color(TINT[i % 8])); }
+const RAIN = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#3ddc84', '#3fa9f5', '#9b5de5'].map(c => new T.Color(c));
+function puff(x, y, z, n, v, l = 1, c) { while (n--) { const p = bp[bi], a = Math.random() * 6.283, q = Math.random(); Object.assign(p, { x, y, z, vx: Math.cos(a) * v * q, vy: v * (.4 + Math.random()), vz: Math.sin(a) * v * q, l, m: l, r: Math.random() * 6, g: 1 }); if (c) { bits.setColorAt(bi, c); bits.instanceColor.needsUpdate = true; } bi = (bi + 1) % NP; } }
+function drawBits(dt) { for (let i = 0; i < NP; i++) { const p = bp[i]; if (p.l > 0) { p.l -= dt; p.vy -= 9 * dt * p.g; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += dt * 6 * p.g; } bo.position.set(p.x || 0, p.y || 0, p.z || 0); bo.rotation.set(p.r || 0, p.r || 0, 0); bo.scale.setScalar(p.l > 0 ? Math.min(1, p.l / p.m * 1.6) * (p.k || 1) : 0); bo.updateMatrix(); bits.setMatrixAt(i, bo.matrix); } bits.instanceMatrix.needsUpdate = true; }
+
+let hero; const dress = () => { for (const o of [hero, pet]) if (o) o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material) { if (q.material.map) q.material.map.dispose(); q.material.dispose(); } }); if (hero) sc.remove(hero); hero = makeHero(D.a); sc.add(hero); if (pet) sc.remove(pet); pet = makePet(D.a.pet, D.a.petc); sc.add(pet); };
+// Животното върви по следите на героя. Стъпките помнят платформата си, защото тя може да се движи
+let pet, trail = [], pr = 0; const pp = new T.Vector3(), pt = new T.Vector3();
+const spot = (o, v) => o.p ? v.set(o.p.x + o.x, o.p.y + o.y, o.p.z + o.z) : v.set(o.x, o.y, o.z);
+function petMove(dt, t) {
+  if (!D.a.pet) return;
+  const mark = () => S.g ? { p: S.g, x: S.x - S.g.x, y: S.y - S.g.y, z: S.z - S.g.z } : { x: S.x, y: S.y, z: S.z };
+  if (!trail.length) { const f = S.face, m = mark(); trail.push({ ...m, x: m.x - Math.cos(f) * .9 + Math.sin(f) * .7, z: m.z - Math.sin(f) * .9 - Math.cos(f) * .7 }, m); spot(trail[0], pp); pr = f; }
+  if (!S.dead) { spot(trail[trail.length - 1], pt); if (Math.hypot(pt.x - S.x, pt.y - S.y, pt.z - S.z) > .1) trail.push(mark()); }
+  let i = trail.length - 1, len = 0, a = spot(trail[i], new T.Vector3()), b = new T.Vector3();
+  while (i > 0 && len < 1.25) { i--; spot(trail[i], b); len += a.distanceTo(b); a.copy(b); }
+  while (i < trail.length - 1 && (trail[i].p ? !trail[i].p.on : S.g)) i++;   // не чака във въздуха
+  if (i > 60) { trail.splice(0, i - 30); i = 30; }
+  spot(trail[i], pt); const ox = pp.x, oz = pp.z; pp.lerp(pt, 1 - Math.exp(-dt * 16));
+  const sp = Math.hypot(pp.x - ox, pp.z - oz) / dt; if (sp > .8) pr += Math.atan2(Math.sin(Math.atan2(pp.z - oz, pp.x - ox) - pr), Math.cos(Math.atan2(pp.z - oz, pp.x - ox) - pr)) * Math.min(1, dt * 14);
+  pet.visible = hero.visible; pet.position.copy(pp); pet.rotation.y = Math.PI / 2 - pr; pet.userData.move(dt, Math.min(1, sp / 5), !trail[i].p, t);
+}
+
+// Другите играчи: показват верните врати и стъкла
+const mates = [0, 1].map(i => { const r = n => Math.random() * n | 0, o = makeHero({ ...D.a, who: i, hair: i ? 5 : 7, hc: 2 + r(4), str: 1 + r(5), low: i ? 1 : 2, shirt: i ? 4 : 3, pants: r(8), pat: 3 + r(2), extra: 0, hat: 0, eyes: 0, skin: r(4), shoe: 0, shc: r(8) }); o.visible = false; sc.add(o); return o; });
+
+// ---------- Управление ----------
+const inp = { mx: 0, my: 0, jump: false, tap: false, cam: 0 }, keys = {}; let pit = 0, joy = null, look = null, idle = 0;
+const playing = () => document.body.dataset.v == 'play' && $('end').hidden;
+const KM = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'j' };
+addEventListener('keydown', e => {
+  if (e.code == 'Escape' && document.body.dataset.v == 'play' && !S.won) return $('end').hidden ? pause() : resume();
+  const k = KM[e.code]; if (!k || !playing()) return; e.preventDefault(); document.body.dataset.k = 1; if (k == 'j' && !keys.j) inp.tap = true; keys[k] = 1;
+});
+addEventListener('keyup', e => { const k = KM[e.code]; if (k) keys[k] = 0; });
+const jel = $('joy'), nub = jel.firstElementChild;
+const home = () => { jel.style.left = 'calc(92px + env(safe-area-inset-left))'; jel.style.top = 'calc(100% - 92px - env(safe-area-inset-bottom))'; nub.style.transform = ''; };
+home();
+cv.addEventListener('pointerdown', e => {
+  if (!playing()) return; e.preventDefault();
+  if (e.pointerType != 'mouse') delete document.body.dataset.k;
+  try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+  if (e.pointerType != 'mouse' && e.clientX < innerWidth * .52 && !joy) { joy = { id: e.pointerId, x: e.clientX, y: e.clientY }; jel.style.left = e.clientX + 'px'; jel.style.top = e.clientY + 'px'; }
+  else look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+cv.addEventListener('pointermove', e => {
+  if (joy && e.pointerId == joy.id) {
+    let x = e.clientX - joy.x, y = e.clientY - joy.y; const l = Math.hypot(x, y), m = 46;
+    if (l > m) { x *= m / l; y *= m / l; }
+    nub.style.transform = `translate(${x}px,${y}px)`; const f = l < 7 ? 0 : 1;
+    joy.mx = x / m * f; joy.my = -y / m * f;
+  }
+  if (look && e.pointerId == look.id) { inp.cam += (e.clientX - look.x) * .006; pit = Math.max(-.5, Math.min(.7, pit + (e.clientY - look.y) * .004)); look.x = e.clientX; look.y = e.clientY; idle = 0; }
+});
+const up = e => { if (joy && e.pointerId == joy.id) { joy = null; home(); } if (look && e.pointerId == look.id) look = null; };
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, up);
+const jb = $('jmp'); let jd = 0;
+jb.addEventListener('pointerdown', e => { e.preventDefault(); try { jb.setPointerCapture(e.pointerId); } catch (x) { } jd = 1; inp.tap = true; jb.classList.add('on'); });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) jb.addEventListener(t, () => { jd = 0; jb.classList.remove('on'); });
+for (const el of [cv, jb]) for (const t of ['touchstart', 'touchmove', 'contextmenu']) el.addEventListener(t, e => { if (document.body.dataset.v == 'play') e.preventDefault(); }, { passive: false });
+const release = () => { for (const k in keys) keys[k] = 0; joy = look = null; jd = 0; jb.classList.remove('on'); home(); };
+
+// ---------- Екрани ----------
+let tipT = 0; const TR = [['Без следа', 0], ['Искри', 6], ['Дъга', 14], ['Огън', 24]];
+const view = v => { document.body.dataset.v = v; scrollTo(0, 0); for (const i of ['home', 'hero']) $(i).scrollTop = 0; size(); };
+const tip = (t, s = 2.8) => { $('tip').textContent = t; $('tip').style.opacity = 1; tipT = s; };
+function play(o) {
+  wake(); scene(); S = start(W, o ? o.c : 0); if (o) { S.time = o.t; S.falls = o.f; for (const g of o.g) S.got.add(g); } else Z.at = null;
+  for (let i = 0; i <= S.cp; i++) world.userData.flag(i);
+  inp.cam = 0; pit = 0; trail = []; release(); $('end').hidden = true; view('play'); snap = 1; zn = -1;
+  const touch = matchMedia('(pointer:coarse)').matches; if (!touch) document.body.dataset.k = 1; else delete document.body.dataset.k;
+  if (!Z.seen) { zn = 0; tip(touch ? 'Плъзни вляво, за да тичаш.\nНатисни стрелката, за да скочиш!' : 'Тичай със стрелките.\nСкачай с интервал!', 6); Z.seen = 1; } save();
+}
+let zn = -1; function card(h, p, a, fa, b, fb) { release(); $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e1').onclick = fa; $('e2').textContent = b; $('e2').onclick = fb; $('end').hidden = false; }
+const resume = () => { wake(); $('end').hidden = true; last = 0; };
+const pause = () => card('Пауза', `Зона ${S.zone + 1}: ${ZONES[S.zone][0]}`, 'Продължи', resume, 'Отначало', () => play());
+$('pz').onclick = pause; $('e3').onclick = () => menu();
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing() && !S.won) pause(); });
+function won() {
+  const rec = !Z.best || S.time < Z.best; if (rec) Z.best = S.time; Z.wins++; Z.at = null; save();
+  card('Мина цялата зала!', `Време ${clock(S.time)}${S.falls ? ', ' + word(S.falls, 'падане', 'падания') : ', без нито едно падане'}. Кристали: ${S.got.size} от ${W.gems.length}.${rec ? ' Нов рекорд!' : ''}`, 'Пак!', () => play(), 'Облечи героя', () => { menu(); opts(); view('hero'); });
+}
+function menu() {
+  S = null; $('end').hidden = true; if (!world) scene(); for (const p of W.P) if (p.tt) { p.tt = 0; p.on = 1; } world.userData.flag(0); view('home');
+  $('go').textContent = Z.at ? `Продължи от чекпойнт ${Z.at.c + 1}` : 'Влез в залата'; $('go').onclick = () => play(Z.at); $('re').hidden = !Z.at; $('re').onclick = () => play();
+  $('info').innerHTML = `<div><b>${Z.best ? clock(Z.best) : '–'}</b><span>Рекорд</span></div><div><b>${Z.gems.length} от ${W.gems.length}</b><span>Кристали</span></div><div><b>${Z.wins}</b><span>Победи</span></div>`;
+  $('tr').innerHTML = '<h2>Следа, докато тичаш</h2><div class="ch">' + TR.map(([n, k], i) => { const ok = Z.gems.length >= k; return `<button class="tx" id="tr-${i}" aria-pressed="${Z.trail == i}" ${ok ? '' : 'disabled'}>${n}${ok ? '' : `: ${k} кристала`}</button>`; }).join('') + '</div>';
+  TR.forEach((_, i) => $('tr-' + i).onclick = () => { Z.trail = i; save(); menu(); $('tr-' + i).focus(); });
+}
+const COLS = ['skin', 'eyc', 'hc', 'shirt', 'pants', 'shc', 'petc'];
+const NIV = Object.keys(REW), locked = (k, i) => LOCK[k] && LOCK[k][i] && !D.best[LOCK[k][i]] && LOCK[k][i];
+let tab = 'Герой';
+function opts() {
+  const rob = D.a.who == 2, skip = k => rob && k == 'skin' || k == 'eyc' && D.a.ey == 2 || k == 'petc' && !D.a.pet || k == 'shc' && D.a.shoe > 2 || k == 'pants' && D.a.low == 3 && 0;
+  if (rob && (tab == 'Коса' || tab == 'Лице')) tab = 'Герой';
+  $('tabs').innerHTML = Object.keys(TABS).filter(n => !(rob && (n == 'Коса' || n == 'Лице'))).map((n, i) => `<button id="t-${i}" data-t="${n}" aria-pressed="${n == tab}">${n}</button>`).join('');
+  $('opt').innerHTML = TABS[tab].filter(k => !skip(k)).map(k => { const [n, l] = PARTS[k]; return `<div><h2>${n}</h2><div class="ch">${l.map((v, i) => {
+    const lk = locked(k, i), at = `data-k="${k}" data-i="${i}" id="o-${k}-${i}" aria-pressed="${D.a[k] == i}"`;
+    return COLS.includes(k) ? `<button class="sw" style="background:${v}" aria-label="${n} ${i + 1}" ${at}></button>` : `<button class="tx" ${at} ${lk ? 'disabled' : ''}>${v}${lk ? `: от „До върха“, ниво ${NIV.indexOf(lk) + 1}` : ''}</button>`; }).join('')}</div></div>`; }).join('');
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; opts(); } };
+$('opt').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const k = b.dataset.k; const i = +b.dataset.i;
+  if (k == 'who' && D.a.who != i) { Object.assign(D.a, i == 1 ? { hair: 5, str: 1, low: 0, shirt: 2, pants: 7, pat: 3 } : { hair: 1, str: 2, low: 3, shirt: 0, pants: 1, pat: 2 }, { who: i }); save(); opts(); dress(); hop = 1; wake(); SND.jump(); return; }
+  D.a[k] = i; opts(); const n = $(b.id); if (n) n.focus({ preventScroll: true }); save(); dress(); hop = 1; wake(); SND.jump(); };
+$('dress').onclick = () => { opts(); view('hero'); }; $('ok').onclick = () => { wake(); D.made = 1; save(); menu(); };
+$('rnd').onclick = () => { for (const k in PARTS) { do D.a[k] = Math.random() * PARTS[k][1].length | 0; while (locked(k, D.a[k])); } save(); dress(); opts(); hop = 1; wake(); SND.spring(); };
+$('snd').checked = !!D.snd; $('snd').onchange = e => { D.snd = e.target.checked ? 1 : 0; save(); wake(); SND.cp(); };
+
+// ---------- Кадър ----------
+let last = 0, acc = 0, snap = 1, hop = 0, T0 = 0, hiK = 0, cw = 0, ch = 0, hud = ''; const cp3 = new T.Vector3(), lk3 = new T.Vector3(), v3 = new T.Vector3(), w3 = new T.Vector3();
+function size() { const r = $('stage').getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height); if (!w || !h || w == cw && h == ch) return; cw = w; ch = h; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (last) gl.render(sc, cam); }
+const ro = new ResizeObserver(size); ro.observe($('stage'));
+const FIRE = ['#ffe14a', '#ff9d2e', '#ff5a2e'].map(c => new T.Color(c)), SPARK = ['#ffffff', '#7ff6ff'].map(c => new T.Color(c));
+function events() {
+  for (const e of S.ev) {
+    (SND[e] || (() => { }))();
+    if (e == 'cp') { world.userData.flag(S.cp); puff(S.x, S.y + 1, S.z, 30, 5.5); Z.at = { c: S.cp, t: S.time, f: S.falls, g: [...S.got] }; save(); const z = W.P[W.cps[S.cp]].zone; if (z == zn) tip('Чекпойнт!', 1.3); }
+    if (e == 'gem') { puff(...S.gem, 12, 3.5, .7, SPARK[1]); if (!Z.gems.includes([...S.got].pop())) Z.gems.push([...S.got].pop()); if (Z.at) Z.at.g = [...S.got]; save(); }
+    if (e == 'bonk') tip('Не е тази врата!', 1.4);
+    if (e == 'land') puff(S.x, S.y, S.z, 4, 1.6, .4);
+    if (e == 'die') { puff(S.x, S.y + .8, S.z, 16, 4, .8); $('fl').animate?.([{ opacity: .55 }, { opacity: 0 }], 260); }
+    if ((e == 'die' || e == 'fall') && Z.at) Z.at.f = S.falls;
+    if (e == 'spawn') { inp.cam = 0; snap = .5; trail = []; }
+    if (e == 'win') { tipT = 0; $('tip').style.opacity = 0; release(); }
+  }
+  S.ev.length = 0;
+  if (S.zone != zn && !S.dead) { zn = S.zone; tip(ZONES[zn].join('\n'), 3.4); }
+}
+function draw(t, dt) {
+  const ti = S ? S.t : t; room.userData.tick(t); let hx, hy, hz; const tall = cam.aspect < 1;
+  if (S) {
+    hx = S.x; hy = S.y; hz = S.z; const sp = Math.hypot(S.vx, S.vz), run = S.g ? Math.min(1, sp / 6) : 0;
+    hero.visible = !(S.dead && S.dead < .12) && !(S.calm > 0 && Math.sin(t * 40) > .3); hero.position.set(hx, hy, hz); hero.rotation.order = 'YXZ'; hero.rotation.set(0, Math.PI / 2 - S.face, 0); if (S.dead) hero.rotation.z = (.6 - S.dead) * 9;
+    if (S.slide) { hero.rotation.x = -.95 - S.pitch; hero.rotation.z = -S.slide.lat * .25; }
+    hero.userData.move(dt, { run: run < .1 ? 0 : run, air: !S.g && !S.won && !S.climb, climb: S.climb, vy: S.slide ? 0 : S.vy, cheer: S.won, t });
+    if ((sp > 2 || S.slide) && !S.dead) { const put = (c, y, l, o) => { bits.setColorAt(bi, c); bits.instanceColor.needsUpdate = true; Object.assign(bp[bi], { x: hx, y: hy + y, z: hz, vx: 0, vy: 0, vz: 0, l, m: l, r: 0, g: 0 }, o); bi = (bi + 1) % NP; };
+      if (D.a.extra == 4 || Z.trail == 2) RAIN.forEach((c, k) => put(c, .35 + k * .13, .4)); else if (Z.trail == 1 && Math.random() < .5) put(SPARK[Math.random() * 2 | 0], Math.random() * 1.2, .6, { vy: .6, r: Math.random() * 6 }); else if (Z.trail == 3) put(FIRE[Math.random() * 3 | 0], .15 + Math.random() * .4, .45, { vy: 1.6, vx: Math.random() - .5, vz: Math.random() - .5 }); }
+    petMove(dt, t);
+  } else {
+    const p = W.P[0], f = p.h, hv2 = document.body.dataset.v == 'hero' ? tab : ''; hop = Math.max(0, hop - dt * 1.9); hx = p.x; hy = p.y + Math.sin(hop * Math.PI) * .9; hz = p.z;
+    hero.visible = true; hero.position.set(hx, hy, hz); hero.rotation.set(0, Math.PI / 2 - f + Math.PI + Math.sin(t * .6) * .35 * (hv2 == 'Коса' ? 0 : 1) + (hv2 == 'Коса' ? t * .8 : 0) + (1 - Math.cos(hop * Math.PI)) * 3.1416, 0); hero.userData.move(dt, { t, air: hop > .05, vy: 0 });
+    if (D.a.pet) { pet.visible = hv2 != 'Лице' && hv2 != 'Коса'; pet.position.set(hx - .4, p.y + Math.sin(hop * Math.PI) * .5, hz + (D.a.pet == 5 ? 1.35 : .95)); pet.rotation.y = -Math.PI / 2 + .3; pet.userData.move(dt, 0, hop > .05, t); }
+  }
+  mates.forEach((o, k) => { const d = W.doors, on = S && Math.hypot(d.x - S.x, d.z - S.z) < 95 && Math.abs(d.y - S.y) < 25; o.visible = !!on; if (!on) return; const n = npc(W, ti + k * W.walkT / 2); o.position.set(n.x, n.y, n.z); o.rotation.y = Math.PI / 2 - n.face; o.userData.move(dt, { run: n.run, air: n.air, vy: 0, t, cheer: n.done ? 1 : 0 }); });
+  let by = -99; for (const p of W.P) if (p.on && p.y <= hy + .3 && p.y > by && hy - p.y < 16 && Math.abs(p.x - hx) < 22 && Math.abs(p.z - hz) < 22) { const [u, v] = local(p, hx, hz); if (inside(p, u, v, .1)) by = p.y; }
+  blob.visible = by > -99 && !(S && (S.dead || S.slide)); blob.position.set(hx, by + .06, hz); blob.scale.setScalar(Math.max(.55, 1 - (hy - by) * .07));
+  if (S) {
+    // Над гредите и топките камерата се вдига, за да се вижда къде ще стъпиш
+    hiK += ((S.hi && !S.slide ? 1 : 0) - hiK) * Math.min(1, dt * 2.5);
+    const a = S.yaw + inp.cam + (tall ? .16 : .1) * (1 - hiK) * (S.slide ? 0 : 1), d = (tall ? 8.6 : 7.8) * (S.won ? 1.35 : 1) + (S.slide ? -.6 : 0), e = .42 + pit + hiK * .42 + (S.slide ? -.02 : 0), ey = S.g || S.dead || S.slide ? hy : Math.max(hy, S.lastY - 1.5);
+    v3.set(hx - Math.cos(a) * d * Math.cos(e), ey + 1.5 + d * Math.sin(e), hz - Math.sin(a) * d * Math.cos(e));
+    w3.set(hx + Math.cos(a) * 2.2, ey + 1.7 - hiK * .6, hz + Math.sin(a) * 2.2); if (S.won) w3.set(W.top.x, W.top.y + 2.6, W.top.z);
+  } else {
+    const p = W.P[0], hv = document.body.dataset.v == 'hero', z = hv && (tab == 'Лице' || tab == 'Коса'), d = z ? 2.35 : hv ? 4.1 : 6.4;
+    v3.set(p.x - d, p.y + (z ? 1.75 : hv ? 1.7 : 1.5), p.z + .25); w3.set(p.x, p.y + (z ? 1.62 : hv ? 1.08 : 2.3), p.z + (z ? 0 : .25));
+  }
+  if (!(cp3.x + lk3.x < 1e9)) snap = 1;
+  const k = snap ? 1 : 1 - Math.exp(-dt * 11); if (snap == 1) { cp3.copy(v3); lk3.copy(w3); } cp3.lerp(v3, k); lk3.lerp(w3, snap ? 1 : 1 - Math.exp(-dt * 13)); snap = 0;
+  cam.position.copy(cp3); const fv = S ? (tall ? 66 : 57) + (S.slide ? 9 : 0) : 50; cam.fov += (fv - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); cam.lookAt(lk3);
+  world.userData.tick(t, ti, S, cp3); drawBits(dt); gl.render(sc, cam);
+}
+const GEM = '<svg width="18" height="20" viewBox="0 0 18 20"><path fill="#5ff4ff" stroke="#fff" stroke-width="1.500" d="M9 1l7 9-7 9-7-9z"/></svg> ';
+let frame = ms => { requestAnimationFrame(frame); const dt = last ? Math.min(.05, (ms - last) / 1000) : .016; last = ms; tick(dt); };
+function tick(dt) {
+  T0 += dt;
+  if (S && playing()) {
+    inp.mx = joy ? joy.mx || 0 : (keys.r || 0) - (keys.l || 0); inp.my = joy ? joy.my || 0 : (keys.u || 0) - (keys.d || 0);
+    const l = Math.hypot(inp.mx, inp.my); if (l > 1) { inp.mx /= l; inp.my /= l; } inp.jump = !!(jd || keys.j);
+    if (!look) { idle += dt; if (idle > .9 && l > .2) { const k = Math.exp(-dt * 1.6); inp.cam = Math.atan2(Math.sin(inp.cam), Math.cos(inp.cam)) * k; pit *= k; } }
+    for (acc += dt; acc >= 1 / 120; acc -= 1 / 120) { step(S, inp, 1 / 120); inp.tap = false; }
+    events(); if (tipT > 0 && (tipT -= dt) <= 0) $('tip').style.opacity = 0;
+    if (S.won) { if (Math.random() < dt * 7) { const a = Math.random() * 6.283; puff(W.top.x + Math.cos(a) * 4, S.y + 3, W.top.z + Math.sin(a) * 4, 16, 6, 1.6); } if (S.won > 3) won(); }
+    const h = `${S.cp + 1}/${W.cps.length}`, g = S.got.size, c = clock(S.time); if (h + g + c != hud) { hud = h + g + c; $('hs').textContent = h; $('hg').innerHTML = GEM + g; $('ht').textContent = c; const pr = S.cp / (W.cps.length - 1) * 100; $('prog').firstElementChild.style.height = pr + '%'; const b = $('prog').lastElementChild; b.style.bottom = pr + '%'; b.style.background = HUE[S.zone]; }
+  }
+  draw(T0, dt);
+}
+dress(); menu(); if (!D.made) { opts(); view('hero'); }
+if (location.hash == '#test') window.G = { tick, play, start, get S() { return S; }, get W() { return W; }, set still(v) { frame = () => { }; }, snap() { snap = 1; } };
+size(); requestAnimationFrame(frame);

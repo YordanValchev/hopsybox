@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hopsy Box</title>
-<meta name="description" content="Кутия с игри на български: Rabbit Rush, Судоку и До върха. Без реклами и без регистрация.">
+<meta name="description" content="Кутия с игри на български: Rabbit Rush, Судоку, До върха и Неонова зала. Без реклами и без регистрация.">
 <meta name="theme-color" content="#2f9e86">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -26,13 +26,13 @@ h1{margin:0;font-size:clamp(44px,12vw,92px);line-height:.95;font-weight:900;lett
 p{margin:0}
 main{grid-area:2/2;background:var(--in);padding:12px;display:grid;gap:12px;box-shadow:inset 0 10px 0 #d98e00}
 main{padding-top:22px}
-@media(min-width:700px){main{grid-template-columns:1fr 1fr}.up{grid-column:1/-1}}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}}
 .game{position:relative;overflow:hidden;border-radius:6px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;color:inherit;text-decoration:none}
 .game:focus-visible{outline:5px solid var(--ink);outline-offset:-5px}
 .game svg{position:absolute;inset:0;width:100%;height:calc(100% - clamp(28px,7vw,40px) - 30px)}
 .game b{position:relative;padding:14px 18px 16px;font-size:clamp(28px,7vw,40px);line-height:1;font-weight:800}
 .run{background:#2a2760;color:#fff}.run b{background:#2a2760}
-.up{background:#54b8ee}.up b{background:#fff}
+.neo{background:#1a1145;color:#fff}.neo b{background:#1a1145}.up{background:#54b8ee}.up b{background:#fff}
 .sud{background:#e0d0ff}.sud b{background:#fff}
 .hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop .7s .5s 2}
 .game:active .hop,.game:hover .hop{animation:hop2 .6s infinite}
@@ -70,6 +70,15 @@ main{padding-top:22px}
 <path fill="#ffd23f" stroke="#1c2a55" stroke-width="4" stroke-linejoin="round" d="m200 22 8 17 19 2-14 13 4 19-17-9-17 9 4-19-14-13 19-2z"/>
 <g class="hop"><path stroke="#1c2a55" stroke-width="7" stroke-linecap="round" d="M116 240v10M130 240v10"/><path fill="#ff5d8f" d="M112 212h22l9 30h-40z"/><rect x="104" y="180" width="38" height="36" rx="13" fill="#6b3a1e"/><rect x="108" y="190" width="30" height="24" rx="10" fill="#ffe0c4"/><path stroke="#9b4dff" stroke-width="4" d="M114 183v9M132 183v9"/><circle cx="117" cy="201" r="2.600" fill="#1c2a55"/><circle cx="129" cy="201" r="2.600" fill="#1c2a55"/></g></svg>
 <b>До върха</b></a>
+<a class="game neo" href="/zala/">
+<svg viewBox="20 40 360 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<g fill="none" stroke-width="3" opacity=".8"><path stroke="#b07bff" d="M0 60h400M60 0 0 90M340 0l60 90"/><path stroke="#45c8ff" d="M0 20h400"/></g>
+<path fill="#ff5a2e" d="M0 205q50-14 100 0t100 0 100 0 100 0v35H0z"/><path fill="#ffb52e" d="M0 220q50-10 100 0t100 0 100 0 100 0v20H0z"/>
+<g stroke="#fff" stroke-width="4" stroke-linejoin="round"><path fill="#ff5fd2" d="M30 168h76v18H30z"/><path fill="#45c8ff" d="M166 150h72v18h-72z"/><path fill="#4dff9d" d="M292 122h76v18h-76z"/></g>
+<g stroke-linecap="round"><path stroke="#ff1f4b" stroke-width="13" d="m128 128 146-58"/><path stroke="#ffb3c4" stroke-width="4" d="m128 128 146-58"/><circle cx="201" cy="99" r="11" fill="#fff"/></g>
+<path fill="#5ff4ff" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="m330 72 13 18-13 18-13-18z"/>
+<g class="hop"><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M61 156v9M75 156v9"/><path fill="#ff5d8f" d="M57 128h22l9 30H48z"/><rect x="49" y="96" width="38" height="36" rx="13" fill="#6b3a1e"/><rect x="53" y="106" width="30" height="24" rx="10" fill="#ffe0c4"/><circle cx="62" cy="117" r="2.600" fill="#1c2a55"/><circle cx="74" cy="117" r="2.600" fill="#1c2a55"/></g></svg>
+<b>Неонова зала</b></a>
 </main>
 <footer class="flap b"><p>Избери игра и скачай вътре!</p></footer>
 </div>
