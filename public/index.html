@@ -24,71 +24,56 @@ body{margin:0;min-height:100dvh;background:var(--floor);color:var(--ink);font:17
 .r{grid-area:2/3;clip-path:polygon(0 0,100% 4%,100% 96%,0 100%)}
 h1{margin:0;font-size:clamp(44px,12vw,92px);line-height:.95;font-weight:900;letter-spacing:-.035em}
 p{margin:0}
-main{grid-area:2/2;background:var(--in);padding:12px;display:grid;gap:12px;box-shadow:inset 0 10px 0 #d98e00}
-main{padding-top:22px}
-@media(min-width:700px){main{grid-template-columns:1fr 1fr}.sea:last-child{grid-column:1/-1}}
-.game{position:relative;overflow:hidden;border-radius:6px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;color:inherit;text-decoration:none}
-.game:focus-visible{outline:5px solid var(--ink);outline-offset:-5px}
-.game svg{position:absolute;inset:0;width:100%;height:calc(100% - clamp(28px,7vw,40px) - 30px)}
-.game b{position:relative;padding:14px 18px 16px;font-size:clamp(28px,7vw,40px);line-height:1;font-weight:800}
-.run{background:#2a2760;color:#fff}.run b{background:#2a2760}
-.neo{background:#1a1145;color:#fff}.neo b{background:#1a1145}
-.che{background:#5fb7a0}.che b{background:#fff}
-.sea{background:#0f7fb5;color:#fff}.sea b{background:#07496e}
-.sud{background:#e0d0ff}.sud b{background:#fff}
-.che .o{fill:var(--f);stroke:var(--s);stroke-width:5;stroke-linejoin:round}.che .l{fill:none;stroke:var(--e);stroke-width:4;stroke-linecap:round}.che .x{fill:none;stroke:#2b2150;stroke-width:8;stroke-linecap:round}.che .e{fill:var(--e)}.che .g{fill:#ffc62e;stroke:var(--s);stroke-width:4}
-.cw{--f:#fff;--s:#2b2150;--e:#2b2150}.cb{--f:#3b2d72;--s:#1d1440;--e:#fff}
-.hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop .7s .5s 2}
-.game:active .hop,.game:hover .hop{animation:hop2 .6s infinite}
-@keyframes hop{40%{transform:translateY(-34px) scale(.96,1.05)}}
-@keyframes hop2{40%{transform:translateY(-34px) scale(.96,1.05)}}
-@media(prefers-reduced-motion:reduce){.hop,.game:hover .hop,.game:active .hop{animation:none}}
+main{grid-area:2/2;position:relative;background:var(--in);padding:22px 12px 12px;display:grid;gap:12px;box-shadow:inset 0 10px 0 #d98e00}
+.game{display:grid;grid-template-rows:1fr auto;overflow:hidden;border-radius:6px;color:inherit;text-decoration:none}
+.game:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
+.game img{display:block;width:100%;height:100%;min-height:0;aspect-ratio:16/10;object-fit:cover}
+.game b{padding:13px 18px 15px;font-size:clamp(26px,7vw,34px);line-height:1;font-weight:800}
+.run{background:#2a2760;color:#fff}.neo{background:#1a1145;color:#fff}.sud{background:#fff}.che{background:#2f7d69;color:#fff}.sea{background:#07496e;color:#fff}
+.game:active{transform:scale(.98)}
+@media(min-width:700px){main{grid-template-columns:repeat(6,1fr)}.game{grid-column:span 2}.run,.neo{grid-column:span 3}.game img{aspect-ratio:16/9}}
+.lid,.bun{display:none}
+
+/* Началото: кутията се разклаща, отваря се, заекът изскача и след него идват игрите */
+.intro .lid{display:block;position:absolute;top:0;bottom:0;width:50.200%;z-index:2;background:var(--flap);border:0 solid var(--side);animation:lid .45s 1s cubic-bezier(.6,0,.9,.5) both}
+.intro .ll{left:0;border-right-width:3px;transform-origin:0 50%}.intro .lr{right:0;border-left-width:3px;transform-origin:100% 50%}
+.intro .box{animation:shake .8s .15s both}
+.intro .bun{display:block;position:fixed;z-index:3;left:50%;top:50%;height:min(56vh,440px);margin:calc(min(56vh,440px)*-.5) 0 0 calc(min(56vh,440px)*-.385);animation:bun 2.500s 1.150s both}
+.intro .ear{transform-box:fill-box;transform-origin:70% 100%;animation:ear .3s 1.700s 4 alternate}.intro .e2{transform-origin:30% 100%}
+.intro .arm{transform-box:fill-box;transform-origin:85% 85%;animation:arm .22s 1.900s 6 alternate}.intro .a2{transform-origin:15% 85%}
+.intro .game{animation:card .5s calc(3s + var(--n)*.1s) cubic-bezier(.3,1.5,.5,1) both}
+@keyframes shake{0%,100%{transform:none}15%,55%{transform:rotate(-1.300deg)}35%,75%{transform:rotate(1.300deg)}}
+@keyframes lid{to{transform:scaleX(0)}}
+@keyframes bun{0%{transform:translateY(8%) scale(0);animation-timing-function:cubic-bezier(.2,.9,.4,1)}16%{transform:translateY(-22%) scale(1.050,1.150);animation-timing-function:ease-in}28%{transform:translateY(0) scale(1.100,.880)}36%,52%{transform:none;animation-timing-function:ease-out}60%{transform:translateY(-12%) scale(.970,1.050);animation-timing-function:ease-in}68%{transform:translateY(0) scale(1.080,.900)}74%{transform:none;animation-timing-function:ease-in}100%{transform:translateY(-190%) scale(.950,1.150)}}
+@keyframes ear{to{transform:rotate(7deg)}}
+@keyframes arm{to{transform:rotate(16deg)}}
+@keyframes card{from{transform:scale(0)}}
 </style>
+<script>
+// Заекът изскача, когато отвориш сайта. Когато се върнеш от игра, кутията вече е отворена. Докосване го прескача
+try{if(!sessionStorage.getItem('hopsy-in')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='intro'}catch{}
+addEventListener('DOMContentLoaded',()=>{const r=document.documentElement;if(!r.className)return;const end=()=>{r.className='';clearTimeout(t);try{sessionStorage.setItem('hopsy-in','1')}catch{}},t=setTimeout(end,4100);addEventListener('click',e=>{if(r.className){e.preventDefault();e.stopPropagation();end()}},{capture:true});addEventListener('keydown',()=>r.className&&end())})
+</script>
 </head>
 <body>
 <div class="box">
 <header class="flap t"><h1>Hopsy Box</h1></header>
 <div class="flap l"></div><div class="flap r"></div>
 <main>
-<a class="game run" href="/zaek/">
-<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#2a2760"/><stop offset=".75" stop-color="#f27f77"/></linearGradient></defs>
-<path fill="url(#g)" d="M0 0h400v300H0z"/><circle cx="305" cy="120" r="34" fill="#ffd9a0"/>
-<path fill="#7d4a80" d="M0 165q70-45 140-10t130-5 130 0v150H0z"/><path fill="#302f59" d="M0 185h400v115H0z"/>
-<path fill="#ff7a66" d="M168 185h64l118 115H50z"/><path fill="#484c70" d="M171 185h58l108 115H63z"/><path stroke="#6a6f98" stroke-width="3" d="m190 185-36 115M210 185l36 115"/>
-<ellipse cx="200" cy="243" rx="36" ry="7" fill="#0005"/>
-<g class="hop"><g fill="#fff"><ellipse cx="185" cy="118" rx="10" ry="32" transform="rotate(-10 185 118)"/><ellipse cx="215" cy="118" rx="10" ry="32" transform="rotate(10 215 118)"/><ellipse cx="200" cy="212" rx="30" ry="31"/><circle cx="200" cy="162" r="27"/><ellipse cx="183" cy="240" rx="14" ry="7"/><ellipse cx="217" cy="240" rx="14" ry="7"/></g>
-<g fill="#ffb3c4"><ellipse cx="185" cy="120" rx="4" ry="22" transform="rotate(-10 185 120)"/><ellipse cx="215" cy="120" rx="4" ry="22" transform="rotate(10 215 120)"/><path d="M196 166h8l-4 5z"/></g>
-<circle cx="190" cy="158" r="3.500" fill="#2b2150"/><circle cx="210" cy="158" r="3.500" fill="#2b2150"/>
-<path fill="#ff5a45" d="M176 181q24 13 48 0l2 10q-10 6-14 6l8 24-14 3-5-25q-15 0-27-8z"/></g></svg>
+<a class="game run" href="/zaek/" style="--n:0"><img src="/covers/zaek.jpg" alt="" width="800" height="500">
 <b>Rabbit Rush</b></a>
-<a class="game sud" href="/sudoku/">
-<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true" id="sq"></svg>
-<b>Судоку</b></a>
-<a class="game neo" href="/varh/">
-<svg viewBox="0 0 640 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-<path fill="#5b49c9" d="M88 34h84v166H88z"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M84 92h92M84 150h92"/></g><g fill="#ffe27a"><rect x="104" y="48" width="14" height="26" rx="7"/><rect x="142" y="48" width="14" height="26" rx="7"/><rect x="123" y="108" width="14" height="26" rx="7"/><rect x="104" y="164" width="14" height="26" rx="7"/><rect x="142" y="164" width="14" height="26" rx="7"/></g>
-<g stroke="#fff" stroke-width="4"><rect x="16" y="158" width="66" height="16" rx="4" fill="#4dff9d"/><rect x="180" y="124" width="66" height="16" rx="4" fill="#ffe14a"/><rect x="30" y="82" width="56" height="16" rx="4" fill="#ff5fd2"/><rect x="176" y="56" width="56" height="16" rx="4" fill="#45c8ff"/></g>
-<path fill="#ffd23f" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="m130 2 7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/>
-<g fill="none" stroke-width="3"><path stroke="#b07bff" d="M300 46h340M340 0l-40 46M600 0l40 46"/><path stroke="#45c8ff" d="M300 20h340"/></g>
-<g stroke="#fff" stroke-width="2.500"><path fill="#7a50c0" d="M300 178h85v30h-85z"/><path fill="#2f7f9a" d="M385 178h85v30h-85z"/><path fill="#a8407f" d="M470 178h85v30h-85z"/><path fill="#2f8a5c" d="M555 178h85v30h-85z"/></g>
-<g stroke="#fff" stroke-width="4"><path fill="#ff5fd2" d="M320 146h70v16h-70z"/><path fill="#45c8ff" d="M444 132h66v16h-66z"/><path fill="#4dff9d" d="M556 108h70v16h-70z"/></g>
-<path stroke="#ff0022" stroke-width="13" stroke-linecap="round" d="m412 112 132-52"/><path stroke="#ffb0a8" stroke-width="4" stroke-linecap="round" d="m412 112 132-52"/><path fill="#5ff4ff" stroke="#fff" stroke-width="3" d="m591 62 13 18-13 18-13-18z"/>
-<g transform="translate(287 16)"><g class="hop"><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M61 120v8M75 120v8"/><path fill="#ff5d8f" d="M57 92h22l9 30H48z"/><rect x="49" y="60" width="38" height="36" rx="13" fill="#6b3a1e"/><rect x="53" y="70" width="30" height="24" rx="10" fill="#ffe0c4"/><circle cx="62" cy="81" r="2.600" fill="#1c2a55"/><circle cx="74" cy="81" r="2.600" fill="#1c2a55"/></g></g></svg>
+<a class="game neo" href="/varh/" style="--n:1"><img src="/covers/park.jpg" alt="" width="800" height="500">
 <b>Паркур парк</b></a>
-<a class="game che" href="/shah/">
-<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#e3f5ee"><path d="M0 0h80v80h-80z"/><path d="M160 0h80v80h-80z"/><path d="M320 0h80v80h-80z"/><path d="M80 80h80v80h-80z"/><path d="M240 80h80v80h-80z"/><path d="M0 160h80v80h-80z"/><path d="M160 160h80v80h-80z"/><path d="M320 160h80v80h-80z"/><path d="M80 240h80v80h-80z"/><path d="M240 240h80v80h-80z"/></g>
-<g class="cw" transform="translate(48 118) scale(1.7)"><path class="x" d="M50 5v24M40 14h20"/><path class="o" d="M50 32c9-11 35-8 33 12-1 14-11 19-13 36H30c-2-17-12-22-13-36-2-20 24-23 33-12z"/><rect class="o" x="21" y="79" width="58" height="14" rx="6"/><circle class="e" cx="41" cy="53" r="4"/><circle class="e" cx="59" cy="53" r="4"/><path class="l" d="M44 61q6 6 12 0"/></g><g transform="translate(182 118) scale(1.7)"><g class="cb hop"><path class="o" d="m17 30 15 18 3-28 15 24 15-24 3 28 15-18-10 50H27z"/><g class="g"><circle cx="16" cy="27" r="6"/><circle cx="35" cy="17" r="6"/><circle cx="65" cy="17" r="6"/><circle cx="84" cy="27" r="6"/></g><rect class="o" x="21" y="79" width="58" height="14" rx="6"/><circle class="e" cx="41" cy="59" r="4"/><circle class="e" cx="59" cy="59" r="4"/><path class="l" d="M44 67q6 6 12 0"/></g></g></svg>
+<a class="game sud" href="/sudoku/" style="--n:2"><img src="/covers/sudoku.jpg" alt="" width="800" height="500">
+<b>Судоку</b></a>
+<a class="game che" href="/shah/" style="--n:3"><img src="/covers/shah.jpg" alt="" width="800" height="500">
 <b>Шах за двама</b></a>
-<a class="game sea" href="/morski/">
-<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#ffe3a6" stroke-width="12" stroke-linecap="round"><path d="M160 20v260M240 20v260M70 105h260M70 190h260"/></g><g stroke="#ffc62e" stroke-width="12" stroke-linecap="round"><path d="m95 35 45 45M140 35 95 80M180 125l42 42M222 125l-42 42"/></g><g fill="none"><circle cx="285" cy="60" r="24" stroke="#fff" stroke-width="16"/><circle cx="285" cy="60" r="24" stroke="#ff4a3d" stroke-width="16" stroke-dasharray="18.850"/><circle cx="115" cy="235" r="24" stroke="#fff" stroke-width="16"/><circle cx="115" cy="235" r="24" stroke="#ff4a3d" stroke-width="16" stroke-dasharray="18.850"/></g></svg>
+<a class="game sea" href="/morski/" style="--n:4"><img src="/covers/morski.jpg" alt="" width="800" height="500">
 <b>Морски шах</b></a>
+<div class="lid ll"></div><div class="lid lr"></div>
 </main>
 <footer class="flap b"><p>Избери игра и скачай вътре!</p></footer>
 </div>
-<script>
-const C=['#ffd3e3','#ffe0c7','#cdf3df','#cfe8ff','#fff'];
-document.getElementById('sq').innerHTML=[4,9,2,3,0,7,8,1,6].map((n,i)=>{const x=122+i%3*54,y=34+(i/3|0)*54;return`<rect x="${x}" y="${y}" width="48" height="48" rx="7" fill="${n?C[i%5]:'#7a50c0'}"/>`+`<text x="${x+24}" y="${y+34}" text-anchor="middle" font-size="29" font-weight="700" fill="${n?'#46305a':'#fff'}">${n||'?'}</text>`}).join('');
-</script>
+<svg class="bun" viewBox="0 0 200 260" aria-hidden="true"><g fill="#fff" stroke="#2b2150" stroke-width="5" stroke-linejoin="round"><path class="ear" d="M78 92C50 62 44 14 64 8c21-5 33 42 33 80z"/><path class="ear e2" d="M122 92c28-30 34-78 14-84-21-5-33 42-33 80z"/><ellipse cx="70" cy="240" rx="27" ry="14"/><ellipse cx="130" cy="240" rx="27" ry="14"/><path d="M100 150c36 0 50 28 50 54s-22 40-50 40-50-14-50-40 14-54 50-54z"/><path class="arm" d="M56 178C34 172 20 154 24 142c5-12 22-4 42 18z"/><path class="arm a2" d="M144 178c22-6 36-24 32-36-5-12-22-4-42 18z"/><circle cx="100" cy="122" r="46"/></g><path fill="#ffb3c4" d="M76 78C62 58 58 28 65 24c9-2 17 26 20 50zM124 78c14-20 18-50 11-54-9-2-17 26-20 50z"/><path fill="#ff5a45" stroke="#2b2150" stroke-width="5" stroke-linejoin="round" d="M66 156q34 20 68 0l4 15q-14 9-22 10l9 36-20 4-7-38q-20-1-36-12z"/><g fill="#2b2150"><circle cx="83" cy="116" r="6.500"/><circle cx="117" cy="116" r="6.500"/></g><circle cx="85.500" cy="113.500" r="2.200" fill="#fff"/><circle cx="119.500" cy="113.500" r="2.200" fill="#fff"/><path fill="#ff8aa3" d="M93 126h14l-7 8z"/><path fill="none" stroke="#2b2150" stroke-width="4" stroke-linecap="round" d="M100 134v4m0 0q-9 9-16 1m16-1q9 9 16 1"/><g fill="#ffb3c4"><circle cx="70" cy="130" r="7"/><circle cx="130" cy="130" r="7"/></g></svg>
 </body>
 </html>
