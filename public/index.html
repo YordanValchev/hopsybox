@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hopsy Box</title>
-<meta name="description" content="Кутия с игри на български: Rabbit Rush, Судоку и Паркур парк. Без реклами и без регистрация.">
+<meta name="description" content="Кутия с игри на български: Rabbit Rush, Судоку, Паркур парк и Шах за двама. Без реклами и без регистрация.">
 <meta name="theme-color" content="#2f9e86">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -26,14 +26,17 @@ h1{margin:0;font-size:clamp(44px,12vw,92px);line-height:.95;font-weight:900;lett
 p{margin:0}
 main{grid-area:2/2;background:var(--in);padding:12px;display:grid;gap:12px;box-shadow:inset 0 10px 0 #d98e00}
 main{padding-top:22px}
-@media(min-width:700px){main{grid-template-columns:1fr 1fr}.neo{grid-column:1/-1}}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}}
 .game{position:relative;overflow:hidden;border-radius:6px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;color:inherit;text-decoration:none}
 .game:focus-visible{outline:5px solid var(--ink);outline-offset:-5px}
 .game svg{position:absolute;inset:0;width:100%;height:calc(100% - clamp(28px,7vw,40px) - 30px)}
 .game b{position:relative;padding:14px 18px 16px;font-size:clamp(28px,7vw,40px);line-height:1;font-weight:800}
 .run{background:#2a2760;color:#fff}.run b{background:#2a2760}
 .neo{background:#1a1145;color:#fff}.neo b{background:#1a1145}
+.che{background:#5fb7a0}.che b{background:#fff}
 .sud{background:#e0d0ff}.sud b{background:#fff}
+.che .o{fill:var(--f);stroke:var(--s);stroke-width:5;stroke-linejoin:round}.che .l{fill:none;stroke:var(--e);stroke-width:4;stroke-linecap:round}.che .x{fill:none;stroke:#2b2150;stroke-width:8;stroke-linecap:round}.che .e{fill:var(--e)}.che .g{fill:#ffc62e;stroke:var(--s);stroke-width:4}
+.cw{--f:#fff;--s:#2b2150;--e:#2b2150}.cb{--f:#3b2d72;--s:#1d1440;--e:#fff}
 .hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop .7s .5s 2}
 .game:active .hop,.game:hover .hop{animation:hop2 .6s infinite}
 @keyframes hop{40%{transform:translateY(-34px) scale(.96,1.05)}}
@@ -72,6 +75,10 @@ main{padding-top:22px}
 <path stroke="#ff0022" stroke-width="13" stroke-linecap="round" d="m412 112 132-52"/><path stroke="#ffb0a8" stroke-width="4" stroke-linecap="round" d="m412 112 132-52"/><path fill="#5ff4ff" stroke="#fff" stroke-width="3" d="m591 62 13 18-13 18-13-18z"/>
 <g transform="translate(287 16)"><g class="hop"><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M61 120v8M75 120v8"/><path fill="#ff5d8f" d="M57 92h22l9 30H48z"/><rect x="49" y="60" width="38" height="36" rx="13" fill="#6b3a1e"/><rect x="53" y="70" width="30" height="24" rx="10" fill="#ffe0c4"/><circle cx="62" cy="81" r="2.600" fill="#1c2a55"/><circle cx="74" cy="81" r="2.600" fill="#1c2a55"/></g></g></svg>
 <b>Паркур парк</b></a>
+<a class="game che" href="/shah/">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#e3f5ee"><path d="M0 0h80v80h-80z"/><path d="M160 0h80v80h-80z"/><path d="M320 0h80v80h-80z"/><path d="M80 80h80v80h-80z"/><path d="M240 80h80v80h-80z"/><path d="M0 160h80v80h-80z"/><path d="M160 160h80v80h-80z"/><path d="M320 160h80v80h-80z"/><path d="M80 240h80v80h-80z"/><path d="M240 240h80v80h-80z"/></g>
+<g class="cw" transform="translate(48 118) scale(1.7)"><path class="x" d="M50 5v24M40 14h20"/><path class="o" d="M50 32c9-11 35-8 33 12-1 14-11 19-13 36H30c-2-17-12-22-13-36-2-20 24-23 33-12z"/><rect class="o" x="21" y="79" width="58" height="14" rx="6"/><circle class="e" cx="41" cy="53" r="4"/><circle class="e" cx="59" cy="53" r="4"/><path class="l" d="M44 61q6 6 12 0"/></g><g transform="translate(182 118) scale(1.7)"><g class="cb hop"><path class="o" d="m17 30 15 18 3-28 15 24 15-24 3 28 15-18-10 50H27z"/><g class="g"><circle cx="16" cy="27" r="6"/><circle cx="35" cy="17" r="6"/><circle cx="65" cy="17" r="6"/><circle cx="84" cy="27" r="6"/></g><rect class="o" x="21" y="79" width="58" height="14" rx="6"/><circle class="e" cx="41" cy="59" r="4"/><circle class="e" cx="59" cy="59" r="4"/><path class="l" d="M44 67q6 6 12 0"/></g></g></svg>
+<b>Шах за двама</b></a>
 </main>
 <footer class="flap b"><p>Избери игра и скачай вътре!</p></footer>
 </div>
