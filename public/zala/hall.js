@@ -227,17 +227,22 @@ export function build(seed = 1, lv = null) {
     const spots = { orbs: [-54, -56], tiles: [-18, -56], rope: [18, -56] };
     for (const k in spots) {
       const q = spots[k]; zone = LOW; at(q[0] - 15.5, 3, q[1], 0);
-      const deck = low(0, 0, 8, 9, 0, { kind: 'base', th: 1, title: GAMES[k][0], hue: GAMES[k][1] }), A = arenas[k] = { k, deck, x: q[0] + 4.5, y: 3, z: q[1], tiles: [] };
+      const deck = low(0, 0, 8, 9, 0, { kind: 'base', free: 1, th: 1, title: GAMES[k][0], hue: GAMES[k][1] }), A = arenas[k] = { k, deck, x: q[0] + 4.5, y: 3, z: q[1], tiles: [] };
       if (k == 'tiles') for (let i = 0; i < 25; i++) { const t = low(0, 0, 4.4, 4.4, 0, { kind: 'tile', th: .6, off: 1, col: (i + (i / 5 | 0) * 2) % 5 }); t.x = t.x0 = q[0] - 7.5 + 2.2 + i % 5 * 4.4; t.z = t.z0 = q[1] + ((i / 5 | 0) - 2) * 4.4; A.tiles.push(t); }
       else A.p = low(0, 0, k == 'rope' ? 18 : 22, 22, 0, { kind: 'arena', th: 1, round: k == 'rope' ? 1 : 0, post: k == 'rope' ? 1 : 0 });
       if (k == 'rope') { A.x = A.p.x; A.spin = spin(A.p, [{ len: 8.6, s: 0, ph: 0 }]); A.spin.off = 1; A.spin.ang = 0; }
-      pad(base, ...{ orbs: [4, -3.7], tiles: [4, 3.7], rope: [4, 0] }[k], { act: 'go', to: A, hue: GAMES[k][1], name: GAMES[k][0] });
-      pad(deck, 1.6, 2.4, { act: 'play', to: A, hue: '#2fdc6a', name: 'Старт' }); pad(deck, 1.6, -2.4, { act: 'home', hue: '#3f8bff', name: 'Назад' });
+for (let i = 0; i < 6; i++) { at(q[0] - 21.5 + i, .5 + i * .5, q[1], 0); low(0, 0, 1, 7, 0, { th: .5 + i * .5, free: 1, hue: GAMES[k][1] }); }   // стъпала, качваш се пеша
+      pad(deck, 1.6, 0, { act: 'play', to: A, hue: '#2fdc6a', name: 'Старт' });
     }
   }
   const PK = park({ P, low, at, haz: 1, pad, arenas, spin, curve, LOW });
   { const l = P[cps[cps.length - 1]]; pad(l, 0, 0, { act: 'star', to: fin.p, hue: '#ffcf1f', name: 'Към звездата' }); }
-  const dives = pads; for (const p of lv ? [P[cps[0]], P[cps.slice(cps.length >> 1).find(i => P[i].sl == null)]] : [...Array(LOW).keys()].map(k => P[cps.find(i => P[i].zone == k)])) { const a = (p.dir == null ? p.h : p.dir), c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, v = -p.d / 2 + 1.25; dives.push({ p, x: p.x + c * u - n * v, y: p.y, z: p.z + n * u + c * v }); }
+  const dives = pads; for (const p of lv ? [P[cps[0]], P[cps.slice(cps.length >> 1).find(i => P[i].sl == null)]] : [...Array(LOW).keys()].map(k => P[cps.find(i => P[i].zone == k)])) { const a = (p.dir == null ? p.h : p.dir), c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, v = -p.d / 2 + 1.25; const d = { p, x: p.x + c * u - n * v, y: p.y, z: p.z + n * u + c * v }, R = 5.6, N = Math.max(1, Math.round((p.y - 3) / 6)), ox = Math.max(-84, Math.min(118, d.x + n * R - c * 4)), oz = Math.max(-66, Math.min(88, d.z - c * R - n * 4)), b0 = Math.atan2(d.z - n * 4 - oz, d.x - c * 4 - ox), pt = [[d.x, d.y, d.z], [d.x - c * 2, d.y - .05, d.z - n * 2]];
+    // Истинска пързалка от синия кръг чак до пода
+    for (let i = 1; i <= N * 8; i++) { const w = b0 + i * Math.PI / 4, k = i / (N * 8), r = R + .8; pt.push([ox + Math.cos(w) * r, .5 + (d.y - .5) * Math.pow(1 - k, 1.05), oz + Math.sin(w) * r]); }
+    d.sl = curve(pt, 0); d.sl.from = 2.1; dives.push(d); }
+  // Стълба от пода до началото
+  { const p = P[cps[0]]; zone = LOW; at(p.x - p.w / 2, p.y - .03, p.z, 0); low(0, 0, 5.5, 5, 0, { kind: 'link', lad: p.y - .03, cw: .9, th: .5, free: 1 }); }
 
   for (const p of P) if (p.main == null) p.main = 1;
   const W = { lv, P, gems, spins, slides, cps, glass, doors: D3, top, seed, dives, base, lend, low: P.filter(p => p.zone == LOW), high: P.filter(p => p.zone != LOW), arenas, park: PK, fin };
@@ -342,12 +347,13 @@ export function step(s, inp, dt) {
   if (s.ride) return parkRide(s, inp, dt);
   // Пързалка: води сама, с пръст се накланяш наляво и надясно
   if (s.slide) {
-    const o = s.slide, c = o.c; if (o.air) o.v = c.len / o.air * (.35 + 1.3 * Math.sin(Math.PI * Math.min(1, o.s / c.len + .02))); else o.v = Math.min(19, o.v + 16 * dt); o.s += o.v * dt; o.lat += (inp.mx * 1.15 - o.lat) * Math.min(1, dt * 5);
+    const o = s.slide, c = o.c; if (o.air) o.v = c.len / o.air * (.35 + 1.3 * Math.sin(Math.PI * Math.min(1, o.s / c.len + .02))); else o.v = Math.min(o.down ? 12 : 19, o.v + 16 * dt); o.s += o.v * dt; o.lat += (inp.mx * 1.15 - o.lat) * Math.min(1, dt * 5);
     const q = c.pos(o.s), d = c.dir(o.s), l = Math.hypot(d[0], d[2]) || 1, rx = -d[2] / l, rz = d[0] / l;
     if (o.air) o.lat = 0;
-    s.x = q[0] + rx * o.lat; s.z = q[2] + rz * o.lat; s.y = q[1] + .12 + o.lat * o.lat * .3; s.face = Math.atan2(d[2], d[0]); s.yaw = turn(s.yaw, s.face, 3.4 * dt); s.lastY = s.y; s.g = null; s.pitch = Math.asin(d[1]);
+    s.x = q[0] + rx * o.lat; s.z = q[2] + rz * o.lat; s.y = q[1] + .12 + o.lat * o.lat * .3; s.face = Math.atan2(d[2], d[0]); s.yaw = turn(s.yaw, s.face, 5 * dt); s.lastY = s.y; s.g = null; s.pitch = Math.asin(d[1]);
     if (o.s >= c.len && o.air) { s.slide = null; s.zone = o.zone; s.open = 0; s.vx = s.vz = 0; s.vy = -1; s.y += .25; s.lastY = s.y; s.calm = 1; s.want = s.yaw = s.face = o.h; s.ev.push('jump'); return; }
     if (o.s >= c.len && c.fin) { s.slide = null; s.g = W.top; s.y = s.lastY = W.top.y; s.zone = W.top.zone; s.vx = s.vz = 0; s.won = .001; s.ev.push('win'); return; }
+    if (o.s >= c.len && o.down) { s.zone = LOW; s.open = 1; s.want = s.yaw; s.calm = 1.5; s.warp = 1.5; }
     if (o.s >= c.len) { s.slide = null; s.vx = d[0] * 9; s.vz = d[2] * 9; s.vy = 2.5; s.ev.push('jump'); }
     return;
   }
@@ -423,11 +429,10 @@ export function step(s, inp, dt) {
     if (pd.act == 'star') { flight(s, pd.to, pd.to.h, 2.6); s.ev.push('dive'); }
     else if (pd.act == 'up') { const p = s.from || P0(W, s); flight(s, p, p.dir == null ? p.h : p.dir); s.ev.push('back'); }
     else if (pd.act == 'play' && A.ground) { s.game = { A, k: A.k, t: -3.3, score: 0, orbs: [], n: 0 }; s.ev.push('gstart'); }
-    else if (!pd.act) { s.from = s.g; flight(s, W.base, W.base.h); s.ev.push('dive'); }
-    else if (pd.act == 'go') { flight(s, { x: D.x - 2, y: D.y, z: D.z }, 0); s.ev.push('dive'); }
-    else if (pd.act == 'home') { flight(s, W.base, W.base.h); s.ev.push('dive'); }
+    else if (!pd.act) { s.from = s.g; s.slide = { c: pd.sl, s: 0, v: 7, lat: 0, down: 1 }; s.g = null; s.ev.push('slide'); }
     else { flight(s, A.spin ? { x: A.x - 5, y: A.y, z: A.z } : A, 0, 1.3); s.game = { A, k: A.k, t: -3.3, score: 0, orbs: [], n: 0 }; D.on = 0; for (const t of A.tiles) t.on = 1; s.ev.push('gstart'); }
   }
+  if (s.g && s.g.kind == 'link') { const p = W.P[W.cps[0]]; s.g = p; s.zone = p.zone; s.open = 0; s.y = s.lastY = p.y; s.want = p.h; s.safe = null; }
   if (s.g && s.g.kind == 'up') { const p = s.from || P0(W, s); flight(s, p, p.dir == null ? p.h : p.dir); s.ev.push('back'); }
   if (s.g && s.g.prize && !s.prize && Math.abs(s.x - s.g.x) + Math.abs(s.z - s.g.z) < 9) { s.prize = 1; s.ev.push('prize'); }
   if (s.g && s.g.kind == 'top' && !s.won && Math.hypot(s.x - s.g.x, s.z - s.g.z) < 2.6) { s.won = .001; s.ev.push('win'); }
