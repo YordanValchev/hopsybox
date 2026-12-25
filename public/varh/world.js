@@ -1,4 +1,6 @@
 // До върха: правилата на играта (без рисуване). Кулата, платформите и физиката.
+import { curve } from '../zala/hall.js';
+import { spiral } from '../zala/star.js';
 export const R = 14;          // колко далеч от центъра се вие пътят
 export const COL = 6;         // дебелина на кулата в средата
 export const PH = 1.6;        // височина на героя
@@ -108,15 +110,16 @@ export function build(T) {
   };
   cp(0, 0);
   T.plan.forEach((k, i) => { make[k](); if (i < T.plan.length - 1) cp(); });
-  // Мостът към средата и върхът
+  // Краят: златният кръг те изстрелва високо, а оттам дълга пързалка се вие до звездата на върха
   const last = T.plan.length - 1;
   cp(1);
   const a = th;
-  P.push({ i: P.length, th: a, r: 9.5, y: y - .02, w: 2.8, d: 5, h: .4, kind: 'bridge', stage: last, haz: [], fin: 1 });
+  const fin = spiral([0, y, 0], a, curve); P[P.length - 1].star = 1;
+  P.push({ i: P.length, th: Math.atan2(fin.z, fin.x), r: Math.hypot(fin.x, fin.z), y: fin.y, w: 5.6, d: 5.6, h: .6, round: 1, kind: 'launch', stage: last, haz: [], fin: 1 }); const pad = P[P.length - 1];
   P.push({ i: P.length, th: a, r: 0, y, w: 15, d: 15, h: 1, round: 1, kind: 'top', stage: last, haz: [], fin: 1 });
   for (const p of P) Object.assign(p, { x: 0, py: p.y, z: 0, dx: 0, dy: 0, dz: 0, on: 1, tt: 0, sh: 0 });
   for (const p of P) { place(p, 0); place(p, 0); }
-  return { T, P, cps, top: y, finTh: a };
+  return { T, P, cps, top: y, finTh: a, fin, pad };
 }
 
 export function place(p, t) {
@@ -147,12 +150,13 @@ export function spawn(s) {
   else if (!p.turn) { const cl = (x, m) => Math.max(-m, Math.min(m, x)); u = cl(o.u, Math.max(0, p.w / 2 - .8)); v = cl(o.v, Math.max(0, p.d / 2 - .8)); }
   const a = p.th + u / p.r, n = Math.sin(p.th), k = Math.cos(p.th);
   const [x, z] = p.arc ? [Math.cos(a) * (p.r + v), Math.sin(a) * (p.r + v)] : [p.x - n * u + k * v, p.z + k * u + n * v];
-  Object.assign(s, { x, y: p.py, z, vx: 0, vy: 0, vz: 0, g: p, lastY: p.py, dead: 0, buf: 0, climb: 0, hold: 1, calm: 0, safe: { p, u, v } });
+  Object.assign(s, { x, y: p.py, z, vx: 0, vy: 0, vz: 0, g: p, lastY: p.py, slide: null, dive: 0, dead: 0, buf: 0, climb: 0, hold: 1, calm: 0, safe: { p, u, v } });
   s.yaw = s.face = heading(s);
   for (const q of s.W.P) { if (q.kind == 'crumble') { q.on = 1; q.tt = 0; q.sh = 0; } }
 }
 // Посоката "напред": по спиралата, а накрая към средата
 export function heading(s) {
+  if (s.g && s.g.kind == 'launch') return s.W.fin.h;
   // Помни се и във въздуха, иначе камерата се върти при всеки скок към върха
   if (s.g) s.fin = !!(s.g.fin || s.g.cp == s.W.cps.length - 1);
   if (s.fin) return Math.atan2(-Math.sin(s.W.finTh), -Math.cos(s.W.finTh));
@@ -192,6 +196,16 @@ export function step(s, inp, dt) {
   if (s.dead) { s.dead -= dt; s.vy -= G * dt; s.y += s.vy * dt; if (s.dead <= 0) { spawn(s); s.ev.push('spawn'); } return; }
   if (s.won) { s.won += dt; }
   else s.time += dt;
+  // Звездната пързалка (и полетът до нея) водят сами
+  if (s.slide) {
+    const o = s.slide, c = o.c; o.v = o.air ? c.len / o.air * (.35 + 1.3 * Math.sin(Math.PI * Math.min(1, o.s / c.len + .02))) : Math.min(19, o.v + 16 * dt); o.s += o.v * dt; o.lat = o.air ? 0 : o.lat + (inp.mx * 1.15 - o.lat) * Math.min(1, dt * 5);
+    const q = c.pos(o.s), d = c.dir(o.s), l = Math.hypot(d[0], d[2]) || 1; s.x = q[0] - d[2] / l * o.lat; s.z = q[2] + d[0] / l * o.lat; s.y = q[1] + .12 + o.lat * o.lat * .3; s.lastY = s.y; s.g = null; s.face = Math.atan2(d[2], d[0]); s.yaw = turn(s.yaw, s.face, 3.4 * dt); s.pitch = Math.asin(d[1]);
+    if (o.s >= c.len) { s.slide = null; s.vx = s.vz = s.vy = 0; if (o.air) { s.g = s.W.pad; s.yaw = s.face = s.W.fin.h; s.ev.push('soft'); } else { s.g = P[P.length - 1]; s.fin = 1; s.y = s.lastY = s.g.py; s.won = .001; s.ev.push('win'); } }
+    return;
+  }
+  { const p = s.g; s.dive = p && p.star && !s.won && Math.hypot(s.x - p.x, s.z - p.z) < 1.35 ? (s.dive || 0) + dt : 0;
+    if (s.dive > .5) { const b = s.W.pad, k = t => [s.x + (b.x - s.x) * t, 0, s.z + (b.z - s.z) * t], y = s.y, Y = b.py, q = (t, h) => { const o = k(t); o[1] = h; return o; }; s.dive = 0; s.slide = { c: curve([[s.x, y, s.z], q(.08, y + 5), q(.4, y + (Y - y) * .75), q(.8, Y + 5), q(1, Y + 3), q(1, Y)], 0), s: 0, v: 0, lat: 0, air: 2.6 }; s.g = null; s.ev.push('dive'); return; }
+    if (p && p.kind == 'launch') { s.slide = { c: s.W.fin.c, s: 0, v: 7, lat: 0 }; s.g = null; s.ev.push('slide'); return; } }
   if (s.g) { s.x += s.g.dx; s.y = s.g.py; s.z += s.g.dz; }
   if (s.g && s.g.turn) { const q = -s.g.turn * dt, dx = s.x - s.g.x, dz = s.z - s.g.z, c = Math.cos(q), n = Math.sin(q); s.x = s.g.x + dx * c - dz * n; s.z = s.g.z + dx * n + dz * c; }
   s.fly = s.g ? 0 : Math.max(0, (s.fly || 0) - dt);
@@ -222,9 +236,6 @@ export function step(s, inp, dt) {
   s.buf = inp.tap ? .14 : s.buf - dt;
   if ((s.buf > 0 || inp.jump) && s.coyote > 0 && !s.won && !s.wind) { s.vy = JUMP; s.g = null; s.coyote = 0; s.buf = 0; s.ev.push('jump'); }
   s.x += s.vx * dt; s.z += s.vz * dt;
-  // Парапетът на моста не пуска да паднеш
-  const br = P[P.length - 2];
-  if (Math.abs(s.y - br.py) < 1.8) { const [u, v] = local(br, s.x, s.z), m = br.w / 2 - .35; if (v > -br.d / 2 && v < br.d / 2 - .2 && Math.abs(u) > m && Math.abs(u) < m + .5) { const q = Math.sign(u) * m, n = Math.sin(br.th), k = Math.cos(br.th); s.x = br.x - n * q + k * v; s.z = br.z + k * q + n * v; } }
   const prev = s.y;
   if (!s.g && !s.climb) { s.vy = Math.max(s.vy - G * dt, -28); s.y += s.vy * dt; }
   // Кулата в средата е твърда

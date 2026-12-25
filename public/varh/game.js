@@ -1,7 +1,7 @@
 // Кулата: рисуване, управление, екрани
 import * as T from './three.js';
 import { TOWERS, WORLDS, STAGE, COL, R, build, start, step, local, inside, spike, ballAt, rollAt, crushAt, laserAt } from './world.js';
-import { boxes, frame as rimBox, ring, laser, pulse, flat, WHITE as LIT, HALO, RHALO, HOT } from '../zala/draw.js';
+import { boxes, frame as rimBox, ring, laser, pulse, flat, WHITE as LIT, HALO, RHALO, HOT, slideMesh } from '../zala/draw.js';
 import { PARTS, TABS, LOCK, REW, WEAR, makeHero, makePet } from './hero.js';
 
 // Пуска площадката и връща функция, която я спира
@@ -24,7 +24,7 @@ function tone(f, f2, d, v = .12, type = 'triangle', at = 0) {
 }
 const SND = {
   jump: () => tone(330, 640, .16, .09), land: () => tone(170, 90, .09, .12), soft: () => { }, spring: () => tone(260, 1200, .35, .14), cannon: () => { tone(140, 45, .4, .2, 'square'); tone(300, 1300, .6, .1, 'triangle', .05); },
-  die: () => tone(420, 90, .4, .13, 'sawtooth'), drop: () => tone(200, 70, .25, .08, 'square'), spawn: () => tone(400, 600, .12, .07),
+  die: () => tone(420, 90, .4, .13, 'sawtooth'), drop: () => tone(200, 70, .25, .08, 'square'), dive: () => tone(260, 1200, .7, .14), slide: () => tone(700, 160, .9, .1, 'sine'), spawn: () => tone(400, 600, .12, .07),
   cp: () => [523, 659, 784].forEach((f, i) => tone(f, f, .18, .13, 'triangle', i * .09)),
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, .3, .15, 'triangle', i * .14)),
 };
@@ -91,7 +91,7 @@ function scene(tw) {
     if (p.kind != 'top') g.rotation.y = p.arc ? 0 : yaw(p.th);
     // Всяка плочка е със следващия цвят от дъгата, без червено, защото то значи опасно
     const rain = new T.Color('hsl(' + (28 + p.i * 17 % 300) + ',88%,62%)');
-    const col = { cp: D.day ? '#dfe6ff' : '#3b2f86', crumble: '#e8c79a', spring: '#ffffff', top: '#fff3c4', bridge: '#c98b4e', ice: '#bfe9ff', cannon: '#34406e', fan: '#ffffff' }[p.kind] || rain;
+    const col = { cp: D.day ? '#dfe6ff' : '#3b2f86', crumble: '#e8c79a', spring: '#ffffff', top: '#fff3c4', launch: '#ffcf3d', ice: '#bfe9ff', cannon: '#34406e', fan: '#ffffff' }[p.kind] || rain;
     const ma = lam(col, { emissive: col, emissiveIntensity: D.day ? .05 : .28, ...(p.kind == 'blink' ? { transparent: true } : {}) });
     if (p.arc) m = new T.Mesh(arcGeo(p), ma);
     else if (p.ball) { m = at(new T.Mesh(new T.SphereGeometry(1, 24, 16), ma), 0, -.78, 0); m.scale.set(p.w / 2 * 1.12, .8, p.w / 2 * 1.12); }
@@ -111,6 +111,7 @@ function scene(tw) {
       const fl = at(new T.Mesh(new T.RoundedBoxGeometry(1.1, .66, .07, 1, .03), c), -1.37, 2, -1.95);
       g.add(at(new T.Mesh(ring(1.35, .06), LIT), 0, .05, 0), at(new T.Mesh(ring(1.35, .2), HALO), 0, .05, 0), pole, fl, at(new T.Mesh(new T.CylinderGeometry(1.35, 1.35, .04, 28), c), 0, .02, 0)); flags[p.cp] = { c, fl, tint };
     }
+    if (p.star) { v.star = [0, 1, 2].map(() => { const o = new T.Mesh(ring(1.35, .06), flat('#ffcf1f')); g.add(o); return o; }); g.add(at(new T.Mesh(new T.CylinderGeometry(1.35, 1.35, 3, 28, 1, true), flat('#ffcf1f', { transparent: true, opacity: .3, blending: 2, depthWrite: false, side: 2 })), 0, 1.5, 0)); }
     if (p.kind == 'spring') { v.pad = at(new T.Mesh(new T.CylinderGeometry(1.05, 1.05, .22, 24), lam('#ff5fa8')), 0, .06, 0); g.add(v.pad); }
     if (p.kind == 'bridge') {   // дъски, парапет и цветни лампички
       const wd = lam('#e8b277'), n = 9; for (let i = 0; i < n; i++) g.add(at(new T.Mesh(new T.RoundedBoxGeometry(p.w - .1, .07, p.d / n - .09, 1, .03), wd), 0, -.015, (i - (n - 1) / 2) * p.d / n));
@@ -157,6 +158,7 @@ function scene(tw) {
     }
     world.add(g); views.push(v);
   }
+  world.add(slideMesh(W.fin.c));
   // Кулата: етаж за всяко трасе, с прозорци
   const n = W.cps.length - 1, wg = new T.CapsuleGeometry(.42, .7, 4, 10), dk = lam('#fff3b8', { emissive: '#ffd85a', emissiveIntensity: .8 });
   if (D.day) dk.color.set('#2b3b78');
@@ -270,7 +272,7 @@ function play(t, cp) {
   if (!D.seen) { tip(touch ? 'Плъзни вляво, за да тичаш.\nНатисни стрелката, за да скочиш!' : 'Тичай със стрелките.\nСкачай с интервал!', 6); D.seen = 1; } else stageTip();
   save();
 }
-const stageTip = () => { const i = Math.min(S.cp, tw.plan.length); tip(i < tw.plan.length ? STAGE[tw.plan[i]] : 'Мини по моста до звездата!'); };
+const stageTip = () => { const i = Math.min(S.cp, tw.plan.length); tip(i < tw.plan.length ? STAGE[tw.plan[i]] : 'Застани в златния кръг!\nЧака те звездната пързалка'); };
 function card(h, p, a, fa, b, fb) { release(); $('es').hidden = true; $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e1').onclick = fa; $('e2').textContent = b; $('e2').onclick = fb; $('end').hidden = false; }
 const resume = () => { wake(); $('end').hidden = true; last = 0; };
 const pause = () => card('Пауза', `${tw.name}, трасе ${Math.min(S.cp + 1, tw.plan.length)} от ${tw.plan.length}`, 'Продължи', resume, 'Отначало', () => play(tw, 0));
@@ -358,6 +360,7 @@ function draw(t, dt) {
       else if (h.k == 'crush') { const q = (ti * h.s + h.ph) % 1; o.position.y = crushAt(h, ti); o.position.x = q > .4 && q < .6 ? Math.sin(t * 60) * .05 : 0; }
       else if (h.k == 'laser') { const l = laserAt(h, ti); o.visible = l == 2; x.emissiveIntensity = l == 2 ? 1 : l ? .5 + .5 * Math.sin(t * 40) : 0; }
       else if (h.k == 'spike') o.position.y = -h.h * (1 - spike(h, ti)) - .02; else o.rotation.x = Math.asin(ballAt(h, ti) / 4.3);
+    if (v.star) v.star.forEach((o, i) => { o.position.y = (t * .8 + i / 3) % 1 * 3; });
     if (v.ar) v.ar.forEach((c, i) => { const u = p.w / 2 - .5 - ((i / 8 + ti * p.belt / (p.w - 1)) % 1) * (p.w - 1), a = p.th + u / p.r; c.position.set(Math.cos(a) * p.r, 0, Math.sin(a) * p.r); c.rotation.y = yawOf(a); });
     if (p.turn) v.m.rotation.y = p.ang || 0;
     if (v.bar) v.bar.rotation.y = p.ang || 0;
@@ -369,7 +372,7 @@ function draw(t, dt) {
   let hx, hy, hz;
   if (S) {
     hx = S.x; hy = S.y; hz = S.z; const sp = Math.hypot(S.vx, S.vz), run = S.g ? Math.min(1, sp / 6) : 0;
-    hero.visible = !(S.dead && S.dead < .12) && !(S.calm > 0 && Math.sin(t * 40) > .3); hero.position.set(hx, hy, hz); hero.rotation.set(0, Math.PI / 2 - S.face, 0); if (S.dead) hero.rotation.z = (.55 - S.dead) * 9;
+    hero.visible = !(S.dead && S.dead < .12) && !(S.calm > 0 && Math.sin(t * 40) > .3); hero.position.set(hx, hy, hz); hero.rotation.set(0, Math.PI / 2 - S.face, 0); hero.rotation.order = 'YXZ'; if (S.dead) hero.rotation.z = (.55 - S.dead) * 9; if (S.slide && !S.slide.air) { hero.rotation.x = -.95 - S.pitch; hero.rotation.z = -S.slide.lat * .25; }
     hero.userData.move(dt, { run: run < .1 ? 0 : run, air: !S.g && !S.won && !S.climb, climb: S.climb, vy: S.vy, cheer: S.won, t });
     if (D.a.extra == 4 && sp > 2 && !S.dead) RAIN.forEach((c, k) => { bits.setColorAt(bi, c); bits.instanceColor.needsUpdate = true; Object.assign(bp[bi], { x: hx, y: hy + .35 + k * .13, z: hz, vx: 0, vy: 0, vz: 0, l: .4, m: .4, r: 0, g: 0 }); bi = (bi + 1) % NP; });
     petMove(dt, t);
@@ -380,7 +383,7 @@ function draw(t, dt) {
   }
   // Петното
   let by = -99; for (const p of W.P) if (p.on && p.py <= hy + .3 && p.py > by && hy - p.py < 16) { const [u, v] = local(p, hx, hz); if (inside(p, u, v, .1)) by = p.py; }
-  blob.visible = by > -99 && !(S && S.dead); blob.position.set(hx, by + .05, hz); blob.scale.setScalar(Math.max(.55, 1 - (hy - by) * .07));
+  blob.visible = by > -99 && !(S && (S.dead || S.slide)); blob.position.set(hx, by + .05, hz); blob.scale.setScalar(Math.max(.55, 1 - (hy - by) * .07));
   // Камерата
   const tall = cam.aspect < 1;
   if (S) {
@@ -395,7 +398,7 @@ function draw(t, dt) {
     v3.set(p.x + c * d, z ? 1.75 : hv ? 1.7 : 1.3, p.z + n * d); w3.set(p.x - n * (z ? 0 : .25), z ? 1.62 : hv ? 1.08 : 2.2, p.z + c * (z ? 0 : .25));
   }
   const k = snap ? 1 : 1 - Math.exp(-dt * 11); cp3.lerp(v3, k); lk3.lerp(w3, snap ? 1 : 1 - Math.exp(-dt * 13)); snap = 0;
-  cam.position.copy(cp3); cam.fov = S ? tall ? 66 : 56 : 50; cam.updateProjectionMatrix(); cam.lookAt(lk3);
+  cam.position.copy(cp3); cam.fov = S ? (tall ? 66 : 56) + (S.slide ? 9 : 0) : 50; cam.updateProjectionMatrix(); cam.lookAt(lk3);
   sky.position.copy(cp3); stars.position.copy(cp3); drawBits(dt); gl.render(sc, cam);
 }
 let hud = '', winT = 0;
