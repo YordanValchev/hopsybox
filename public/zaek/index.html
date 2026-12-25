@@ -61,10 +61,12 @@ body:not([data-v=home]) #home{display:none}
 .tr{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:9px;padding:10px 10px 10px 14px;border:2px solid var(--line)}
 .tr div{flex:1}.tr b{display:block;font-weight:700;overflow-wrap:anywhere}.tr small{font-size:14px}
 .tr .big{min-height:46px;padding:0 16px;font-size:16px}.tr .soft{min-height:46px;padding:0 12px;font-size:15px}
+#who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#who button{display:grid;justify-items:center;border-radius:14px;border:3px solid var(--line);background:#302f59;color:#fff;padding:4px 0 8px;font-size:14px;font-weight:600}#who canvas{width:100%;max-width:92px;aspect-ratio:1;display:block}#who [aria-pressed=true]{border-color:var(--acc);background:#5a4fb0}
 #all{justify-self:start;min-height:44px;display:flex;align-items:center;color:inherit;font-weight:500;text-underline-offset:4px}
 #snd{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#snd input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
 </style>
 <div id="home">
+<h2>Кой ще тича?</h2><div id="who" role="group" aria-label="Кой ще тича"></div>
 <div class="two"><button id="build" class="big">Построй трасе</button><button id="luck" class="soft">Изненадай ме</button></div>
 <div id="mineBox"><h2>Моите трасета</h2><div class="list" id="mine"></div></div>
 <h2>Готови трасета</h2><div class="list" id="pre"></div>
@@ -174,8 +176,8 @@ const PRE=[['Загрявка',11,30,3,[2,3,4],25,0,.6,'Лесно'],['Трио�
  .map(([n,s,l,g,k,T,w,f,d],i)=>({...gen(s,l,g,k,T,w,f),id:'q'+i,n,d}));
 
 // ---------- Saved things ----------
-let mine=[],best={},sound=true,view='home',cur=null,seen=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mine,best,sound,seen}))}catch{}};
+let hero0=0,mine=[],best={},sound=true,view='home',cur=null,seen=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mine,best,sound,seen,hero:hero0}))}catch{}};
 
 // ---------- Sound ----------
 let ac=null;const buf={};
@@ -200,19 +202,50 @@ const SPR={
  7(c,t){el(c,0,0,.42,.05,'#000a');c.save();c.beginPath();c.rect(-1,-1.2,2,1.2);c.clip();c.translate(0,-.1);c.rotate(t*.22);const p=[];for(let i=0;i<24;i++){const a=i*Math.PI/12,q=i%2?.36:.47;p.push([Math.cos(a)*q,Math.sin(a)*q])}poly(c,p,'#dfe3f2');el(c,0,0,.31,.31,'#aab0cc');for(let i=0;i<4;i++)el(c,Math.cos(i*1.57)*.2,Math.sin(i*1.57)*.2,.05,.05,'#5d6285');el(c,0,0,.09,.09,'#e5484d');c.restore()},
  8(c){el(c,0,0,.55,.08,'#0006');c.fillStyle='#8f2f45';c.fillRect(-.5,-1.35,1,1.35);c.fillStyle='#c4475a';c.fillRect(-.5,-1.35,1,.12);for(const y of[-1.02,-.66,-.3])for(const k of[-1,1])poly(c,[[k*.08,y],[k*.26,y-.15],[k*.38,y-.15],[k*.2,y],[k*.38,y+.15],[k*.26,y+.15]].map(([a,b])=>[k*.46-a+k*.02,b]),'#ffd166')},
  9(c,t){el(c,0,0,.46,.08,'#0006');c.save();c.translate(0,-.47);el(c,0,0,.47,.47,'#a5663f');c.beginPath();c.arc(0,0,.47,0,7);c.clip();el(c,-.13,-.15,.36,.34,'#c98656');for(let i=0;i<4;i++){const y=((t*.03+i*.3)%1.2)-.6;el(c,[-.2,.15,-.02,.27][i],y,.09,.055,'#7d4628')}c.restore()}};
-function hare(c,t,o){ // white rabbit seen from behind, long stride
-  const ph=t*.42,run=o.air?1:Math.sin(ph),b=o.air?0:Math.abs(Math.cos(ph))*.08,sl=o.slide;
-  c.save();c.translate(0,-b);c.rotate(o.lean||0);if(sl)c.scale(1.15,.5);
-  c.lineCap='round';c.strokeStyle='#c9cbe0';c.lineWidth=.14;
-  for(const k of[-1,1]){const f=o.air?.12:.1+run*k*.12;c.beginPath();c.moveTo(k*.12,-.34);c.quadraticCurveTo(k*.24,-.2-f*.5,k*.16,-f+.05);c.stroke()}
-  const ear=(o.air?.28:.1+run*.05);
-  for(const k of[-1,1]){c.save();c.translate(k*.1,-1.0);c.rotate(k*ear+(sl?k*.6:0));el(c,0,-.27,.075,.31,k<0?'#f7f6fc':'#dcddee');el(c,0,-.25,.03,.2,'#b9bbd6');c.restore()}
-  c.fillStyle='#e9e9f5';c.beginPath();c.moveTo(-.16,-.78);c.quadraticCurveTo(-.33,-.4,-.17,-.22);c.quadraticCurveTo(0,-.14,.17,-.22);c.quadraticCurveTo(.33,-.4,.16,-.78);c.fill();
-  c.fillStyle='#fff';c.beginPath();c.moveTo(-.16,-.78);c.quadraticCurveTo(-.33,-.4,-.17,-.22);c.quadraticCurveTo(-.06,-.3,-.03,-.78);c.fill();
-  el(c,0,-.92,.2,.19,'#f7f6fc');el(c,.07,-.9,.12,.15,'#e3e4f2');
-  rr(c,-.2,-.8,.4,.1,.04,'#ff6a55');const w=run*.05;poly(c,[[.02,-.76],[.14,-.76],[.38+w,-.5+w],[.27+w,-.42-w]],'#ff6a55');poly(c,[[0,-.76],[.08,-.76],[.2-w,-.42],[.09-w,-.4]],'#d94b3c');
-  el(c,0,-.33+run*.01,.11,.1,'#fff');el(c,.03,-.31,.07,.06,'#d5d6ea');
+// Герои, гледани отзад. o: air (във въздуха), sq (колко е клекнал, 0 до 1), st (разтягане), lean (накланяне)
+const line=(c,p,w,f)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+function pose(c,o,bob){c.translate(0,-bob);c.rotate(o.lean||0);const q=o.sq||0,z=o.st||0;c.scale(1+q*.2-z*.5,1-q*.46+z)}
+// Дете: краката се редуват, петата се вдига назад, ръцете махат обратно на краката
+function kid(c,t,o,k){
+  const ph=t*.36,r=o.air?0:Math.sin(ph),q=o.sq||0;
+  c.save();pose(c,o,o.air||q>.5?0:Math.abs(Math.cos(ph))*.06);
+  for(const d of[-1,1]){const u=o.air?(d<0?.75:.3):q>.5?.15:Math.max(0,r*d),x=d*(.095+q*.12),kn=[x+d*.025,-.25-u*.03],ft=[x+d*.01,-.05-u*.25];
+    line(c,[[d*.085,-.47],kn],.13,k.leg);line(c,[kn,ft],.105,k.sock);
+    if(u>.2){el(c,ft[0],ft[1],.075,.055+u*.06,k.shoe);el(c,ft[0],ft[1]+.012,.05,.035+u*.045,'#fff')}else rr(c,ft[0]-.075,ft[1]-.045,.15,.095,.045,k.shoe)}
+  const tw=r*.05;
+  for(const d of[-1,1]){const w=o.air?.32:q>.5?.1:-r*d*.15,e=[d*.3,-.66-w*.35],h=[d*(o.air?.4:.25),-.55-w];line(c,[[d*.18,-.8],e],.095,k.top);line(c,[e,h],.075,k.skin);el(c,h[0],h[1],.045,.045,k.skin)}
+  c.save();c.rotate(tw*.6);
+  if(k.girl)poly(c,[[-.15,-.62],[.15,-.62],[.27+tw,-.36],[-.27+tw,-.36]],k.skirt);else rr(c,-.17,-.56,.34,.16,.05,k.leg);
+  rr(c,-.2,-.88,.4,.4,.11,k.top);rr(c,-.135,-.84,.27,.3,.08,k.bag);rr(c,-.09,-.69,.18,.12,.03,k.bag2);el(c,0,-.75,.022,.022,'#fff');c.restore();
+  line(c,[[0,-.9],[0,-.84]],.12,k.skin);
+  c.save();c.translate(0,-1.06);c.rotate(-tw*.5);for(const d of[-1,1])el(c,d*.205,.02,.04,.055,k.skin);
+  el(c,0,0,.205,.21,k.hair);el(c,-.05,-.07,.1,.07,k.hair2);
+  if(k.girl){for(const d of[-1,1]){const f=o.air?-.16:Math.abs(r)*.06;line(c,[[d*.17,-.03],[d*(.29+f*.4),.02-f],[d*(.31+f*.5),.2-f*1.6]],.105,k.hair);el(c,d*.2,-.03,.05,.05,'#ff5a8a')}line(c,[[0,-.2],[0,.12]],.012,k.hair2)}
+  else{c.fillStyle=k.cap;c.beginPath();c.arc(0,-.02,.217,Math.PI,0);c.fill();rr(c,-.217,-.05,.434,.06,.02,k.cap2);el(c,0,-.235,.03,.02,k.cap2);poly(c,[[-.06,0],[.06,0],[.045,-.055],[-.045,-.055]],k.hair)}
+  c.restore();c.restore()}
+const GIRL={girl:1,skin:'#f6c9a0',hair:'#7a4424',hair2:'#a5663a',top:'#ffcf3d',skirt:'#e8467c',leg:'#f6c9a0',sock:'#fff',shoe:'#7b5be0',bag:'#2fb7a6',bag2:'#1d8f82'};
+const BOY={skin:'#eebc92',hair:'#3a2618',hair2:'#5a3d28',top:'#3f8bff',leg:'#33406e',sock:'#eebc92',shoe:'#ff5a45',bag:'#ff9d2e',bag2:'#d9761a',cap:'#37c871',cap2:'#1f9a52'};
+// Кученце и зайче: тичат на четири крака, с дълги скокове
+function beast(c,t,o,k){
+  const ph=t*.3,q=o.sq||0,g=o.air?.6:q>.5?0:Math.sin(ph),up=Math.max(0,g),bob=o.air||q>.5?0:up*.15;
+  c.save();pose(c,o,bob);c.rotate(o.air||q>.5?0:Math.cos(ph)*.025);
+  for(const d of[-1,1])line(c,[[d*.13,-.4],[d*.15,-.05+(o.air?-.12:up*-.02)]],.1,k.dark);   // предните
+  if(k.dog){const w=Math.sin(t*.55)*.55;c.save();c.translate(0,-.62);c.rotate(w);line(c,[[0,0],[.03,-.16],[.09,-.3]],.085,k.fur);el(c,.1,-.32,.055,.055,'#fff');c.restore()}
+  // глава с уши
+  c.save();c.translate(0,-.86-up*.03);
+  if(k.dog){el(c,0,0,.215,.195,k.fur);el(c,0,-.05,.06,.13,'#fff');for(const d of[-1,1]){c.save();c.translate(d*.185,-.1);c.rotate(-d*(.25+(o.air?.9:up*.6)));el(c,d*.03,.13,.08,.16,k.dark);c.restore()}}
+  else{for(const d of[-1,1]){c.save();c.translate(d*.085,-.12);c.rotate(d*(.12+(o.air?.2:up*.18)+q*.9));el(c,0,-.25,.07,.27,k.fur);el(c,0,-.23,.03,.19,k.dark);c.restore()}el(c,0,0,.19,.175,k.fur)}
+  c.restore();
+  // тяло отзад
+  el(c,0,-.42,.255,.29,k.fur);el(c,-.07,-.52,.13,.13,k.lite);
+  if(k.dog)el(c,.1,-.4,.1,.12,k.dark);
+  rr(c,-.2,-.755,.4,.085,.04,k.band);poly(c,k.dog?[[-.09,-.68],[.09,-.68],[0,-.55]]:[[.02,-.7],[.14,-.7],[.3+up*.06,-.46-up*.12],[.2+up*.06,-.42-up*.1]],k.band);
+  // задните крака се отблъскват заедно
+  for(const d of[-1,1]){const y=o.air?-.16:-.03-up*.12;el(c,d*.18,-.24,.115,.15,k.fur);el(c,d*.2,y,.095,.055+up*.05,k.fur);if(o.air||up>.35){el(c,d*.2,y+.012,.045,.035,k.pad);for(const e of[-1,0,1])el(c,d*.2+e*.04,y-.035,.015,.015,k.pad)}}
+  if(!k.dog)el(c,0,-.3-up*.03,.1,.095,'#fff');
   c.restore()}
+const DOG={dog:1,fur:'#d99a55',lite:'#ecb878',dark:'#8a5226',pad:'#5a3418',band:'#e5484d'},HARE={fur:'#f4f3fb',lite:'#fff',dark:'#c3c5dd',pad:'#ff9db4',band:'#ff6a55'};
+const HERO=[['Кученце','Кученцето те чака.',(c,t,o)=>beast(c,t,o,DOG)],['Момиче','Момичето те чака.',(c,t,o)=>kid(c,t,o,GIRL)],['Момче','Момчето те чака.',(c,t,o)=>kid(c,t,o,BOY)],['Зайче','Зайчето те чака.',(c,t,o)=>beast(c,t,o,HARE)]];
 const DECO=[
  (c,i)=>{if(i%2){c.fillStyle='#14162e';c.fillRect(-.05,-2.6,.1,2.6);c.fillRect(-.05,-2.6,.6,.08);el(c,.5,-2.5,.34,.3,'#ffd16633');el(c,.5,-2.5,.13,.09,'#ffe3a0')}else{const h=2.2+i%3*.8;c.fillStyle='#23244c';c.fillRect(-.7,-h,1.4,h);c.fillStyle='#191a39';c.fillRect(.2,-h,.5,h);for(let y=0;y<h-.5;y+=.42)for(let x=0;x<3;x++)if((i*3+x*5+Math.round(y*7))%3){c.fillStyle='#ffc978';c.fillRect(-.58+x*.25,-h+.22+y,.13,.2)}}},
  (c,i)=>{if(i%2){poly(c,[[-.8,0],[-.6,-1.3],[-.15,-1.9],[.35,-1.6],[.8,0]],'#8a3d33');poly(c,[[-.8,0],[-.6,-1.3],[-.15,-1.9],[-.1,0]],'#b8573f');poly(c,[[-.71,-.6],[-.66,-.9],[-.12,-1.05],[-.11,-.72]],'#d4754f')}else{c.strokeStyle='#2f6a5a';c.lineCap='round';c.lineWidth=.2;c.beginPath();c.moveTo(0,0);c.lineTo(0,-1.5);c.moveTo(0,-.6);c.lineTo(-.36,-.6);c.lineTo(-.36,-1);c.moveTo(0,-.8);c.lineTo(.36,-.8);c.lineTo(.36,-1.25);c.stroke()}},
@@ -230,7 +263,7 @@ function paint(fr){
   if(!W||!G)return;
   const c=cx,s=G.s,tr=G.tr,w=WORLD[tr.w]||WORLD[0],z=Math.min(zOf(s,tr.T)+fr/tr.T,tr.g.length+1.5),tk=s.t+fr;
   const f=Math.min(W*.98,H*.66),hor=H*.24,D=3.5,camH=(H*(G.demo?.86:.8)-hor)*D/f,camz=z*RD-D;
-  const mv=Math.max(0,s.mv-fr)/8,X=(s.lane+(s.from-s.lane)*mv-1),cam=G.cam=(G.cam??X)+(X*.55-(G.cam??X))*.12;
+  const v=G.v,mix=(a,b)=>a+(b-a)*fr,X=mix(v.px,v.x),cam=G.cam=(G.cam??X)+(X*.55-(G.cam??X))*.12;
   const P=(x,y,zw)=>{const k=f/zw;return[W/2+(x-cam)*k,hor+(camH-y+CB*zw*zw)*k,k]};
   const crest=hor+f*2*Math.sqrt(camH*CB);
   let g=c.createLinearGradient(0,0,0,crest);g.addColorStop(0,w.sky[0]);g.addColorStop(1,w.sky[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -248,8 +281,8 @@ function paint(fr){
     if(i===N+1||i===-1)for(let q=0;q<12;q++)for(let p=0;p<2;p++){const h0=(i-.2+p*.2)*RD-camz;if(h0>.5)quad(-1.5+q*.25,-1.25+q*.25,h0,h0+.2*RD,(q+p)%2?'#14162a':'#f3f1f8')}}
   const put=(x,i,fn)=>{const zw=i*RD-camz;if(zw<.7)return;const[a,b,k]=P(x,0,zw);c.save();c.globalAlpha=Math.min(1,Math.max(0,(hi-i)/2),Math.max(0,(zw-.7)/1.2));c.translate(a,b);c.scale(k,k);fn();c.restore()};
   const rolls=[];for(let i=Math.max(0,lo);i<Math.min(N,hi+4);i++)for(let l=0;l<3;l++)if(cell(i,l)===9){const q=rollZ(i,z);if(q<hi&&q>z-2)rolls.push({x:l-1,z:q})}
-  let drawn=false;const hero=()=>{drawn=true;const y=height(s),[a,b,k]=P(X,0,D);el(c,a,b,k*.3*(1-y*.2),k*.07,'#0006');
-    if(s.inv%12>6)return;c.save();c.translate(a,b-y*k);c.scale(k,k);hare(c,tk,{air:s.air,slide:s.slide,lean:(s.lane-s.from)*mv*.25});c.restore()};
+  let drawn=false;const hero=()=>{drawn=true;const y=mix(v.py,v.y),[a,b,k]=P(X,0,D);el(c,a,b,k*.3*(1-y*.2),k*.07,'#0006');
+    if(s.inv%12>6)return;c.save();c.translate(a,b-y*k);c.scale(k,k);HERO[hero0][2](c,tk,{air:y>.04,sq:mix(v.pq,v.q),st:v.st,lean:Math.max(-.28,Math.min(.28,(v.x-v.px)*2.2))});c.restore()};
   for(let i=hi;i>=lo;i--){
     if(!drawn&&i<z)hero();
     for(const sd of[-1,1])if((i*7+sd*3+700)%5<2)put(sd*(2.5+((i*13+99)%4)*.45),i,()=>DECO[tr.w](c,Math.abs(i+sd)));
@@ -259,19 +292,25 @@ function paint(fr){
   for(const p of G.fx){const[a,b,k]=P(p.x,p.y,D-.2);el(c,a,b,k*p.r*p.life,k*p.r*p.life,p.c)}}
 
 // ---------- Running ----------
-let G=null,last=0,acc=0,q='',qt=0;
+let G=null,last=0,acc=0,Q=[],hold='';
+const still=()=>({x:0,px:0,y:0,py:0,q:0,pq:0,st:0});
+// Картината следва правилата плавно: без подскачане на място при смяна на лентата и при рязко клякане
+function follow(){const v=G.v,s=G.s,h=height(s),was=v.y;v.px=v.x;v.py=v.y;v.pq=v.q;const d=s.lane-1-v.x;v.x+=Math.abs(d)<.02?d:d*.3+Math.sign(d)*.015;v.y=Math.max(h,v.y-.2);v.q+=((s.slide&&v.y<.1?1:0)-v.q)*.38;
+  if(was>.05&&v.y<=.05)v.st=-.13;else if(s.air===1)v.st=.14;v.st*=.84}
 const HEART='<svg viewBox="0 0 20 20"><path fill="#e0325c" d="M10 18C2 12 1 8 2 5c1-3 6-4 8 0 2-4 7-3 8 0s0 7-8 13z"/></svg>',STAR='<svg viewBox="0 0 20 20"><path fill="#ffd166" d="m10 1 6 9-6 9-6-9z"/></svg>';
 const total=tr=>tr.g.flat().filter(k=>k===1).length;
-function begin(tr,o={}){G={tr,s:init(),got:new Set(),hp:3,fx:[],wait:o.demo||o.auto?0:110,over:false,...o};acc=0;q=''}
+function begin(tr,o={}){G={tr,s:init(),got:new Set(),hp:3,fx:[],v:still(),wait:o.demo||o.auto?0:110,over:false,...o};acc=0;Q=[]}
 const demo=()=>{const tr=PRE[Math.random()*PRE.length|0];tr.sol=tr.sol||solve(tr);begin(tr,{demo:true,auto:tr.sol.acts})};
 const puff=(c,n,y=.3)=>{for(let i=0;i<n;i++)G.fx.push({x:G.s.lane-1,y,vx:(Math.random()-.5)*.07,vy:Math.random()*.06,r:.05+Math.random()*.07,life:1,c})};
 function hud(){$('hearts').innerHTML=[1,2,3].map(i=>i<=G.hp?HEART:HEART.replace('<svg','<svg class="off"')).join(' ');$('stars').innerHTML=STAR+` ${G.s.stars}/${total(G.tr)}`}
 function tick(){
-  if(G.wait>0){G.wait--;if(G.wait===0)$('tip').textContent='';return}
+  if(G.wait>0){G.wait--;Q=Q.filter(o=>o.a!=='U'&&o.a!=='D');if(G.wait===0)$('tip').textContent='';return}
   let a='';
   if(G.auto)a=G.auto[G.s.t]||'';
-  else if(q){if(q!=='U'||!G.s.air){a=q;q=''}else if(--qt<0)q=''}
-  const e=step(G.s,a,G.tr,G.got);
+  else{ // до две движения чакат реда си, вместо второто да изтрива първото
+    const i=Q.findIndex(o=>o.a==='U'?!G.s.air:o.a==='D'||G.s.mv<=4);if(i>=0)a=Q.splice(i,1)[0].a;Q=Q.filter(o=>--o.t>0);
+    if(hold==='D'&&G.s.slide&&G.s.slide<3&&!Q.length)G.s.slide=3}
+  const e=step(G.s,a,G.tr,G.got);follow();
   G.fx=G.fx.filter(p=>(p.x+=p.vx,p.y+=p.vy,p.vy-=.003,p.life-=.035)>0);
   if(e==='star'){puff('#ffd166',7,.6);if(!G.demo)SFX.star()}
   else if(e==='spring'){puff('#2fc6b4',9);if(!G.demo)SFX.spring()}
@@ -299,19 +338,30 @@ function finish(won,why){
   if(G.auto){G.won=false;return panel('Така се минава','Сега е твой ред!','Тичам аз')}
   if(won){const b=best[cur.id];if(b==null||n>b)best[cur.id]=n;save();speak('win');panel('Браво!',(t?`Кристали: ${n} от ${t}. `:'')+(G.hp===3?'Нито един удар!':`Останали сърца: ${G.hp}.`),'Пак')}
   else{speak('fail');panel('Опа!',WHY[why]||'Опитай пак.','Опитай пак')}}
-function pause(){if(view!=='play'||G.over||G.pause)return;G.pause=true;panel('Пауза','Заекът те чака.','Продължи')}
+function pause(){if(view!=='play'||G.over||G.pause)return;G.pause=true;panel('Пауза',HERO[hero0][1],'Продължи')}
 $('e1').onclick=()=>{if(G.pause){G.pause=false;$('end').hidden=true}else play(cur)};
 $('e2').onclick=()=>{const r=solve(cur);if(r.ok)play(cur,r.acts);else $('ep').textContent=`Това трасе не може да се мине. Виж ред ${r.row+1}.`};
 $('e3').onclick=()=>edit(cur);$('e4').onclick=()=>show('home');$('pz').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-const act=a=>{if(view!=='play'||!G||G.auto||G.pause||G.over)return;q=a;qt=14};
-let p0=null;const stage=$('stage');
-stage.addEventListener('pointerdown',e=>{if(view==='play'&&!e.target.closest('button,#end'))p0={x:e.clientX,y:e.clientY,used:false}});
-addEventListener('pointermove',e=>{if(!p0||p0.used)return;const x=e.clientX-p0.x,y=e.clientY-p0.y;if(Math.hypot(x,y)<24)return;act(Math.abs(x)>Math.abs(y)?x<0?'L':'R':y<0?'U':'D');p0.used=true});
-addEventListener('pointerup',()=>{if(p0&&!p0.used)act('U');p0=null});addEventListener('pointercancel',()=>p0=null);
+const act=a=>{if(view!=='play'||!G||G.auto||G.pause||G.over)return;
+  if(a==='U'||a==='D')Q=Q.filter(o=>o.a!=='U'&&o.a!=='D');if(Q.length>1)Q.shift();Q.push({a,t:a==='U'?20:16})};
+// Плъзгане: движението тръгва веднага, без да се вдига пръстът, и с един допир може няколко поред.
+// Докосване или задържане на място е скок. Плъзване надолу и задържане: стои клекнал
+let p0=null,tapT=0;const stage=$('stage'),up=()=>{clearTimeout(tapT);p0=null;hold=''};
+const dirOf=(x,y)=>Math.abs(x)>Math.abs(y)?x<0?'L':'R':y<0?'U':'D';
+stage.addEventListener('pointerdown',e=>{if(view!=='play'||e.target.closest('button,#end'))return;clearTimeout(tapT);const p=p0={id:e.pointerId,x:e.clientX,y:e.clientY,last:'',far:0};hold='';
+  tapT=setTimeout(()=>{if(p0===p&&!p.last&&p.far<7){p.last='U';act('U')}},130)});
+addEventListener('pointermove',e=>{if(!p0||p0.id!==e.pointerId)return;const x=e.clientX-p0.x,y=e.clientY-p0.y,d=Math.hypot(x,y),a=dirOf(x,y);p0.far=Math.max(p0.far,d);
+  if(a===p0.last){p0.x=e.clientX;p0.y=e.clientY;return}   // същата посока продължава, не е ново движение
+  if(d<(p0.last?30:18)||p0.last&&Math.max(Math.abs(x),Math.abs(y))<1.6*Math.min(Math.abs(x),Math.abs(y)))return;
+  act(a);p0.last=a;hold=a==='D'?'D':'';p0.x=e.clientX;p0.y=e.clientY});
+addEventListener('pointerup',e=>{if(!p0||p0.id!==e.pointerId)return;if(!p0.last){const x=e.clientX-p0.x,y=e.clientY-p0.y;act(Math.hypot(x,y)<9?'U':dirOf(x,y))}up()});
+addEventListener('pointercancel',e=>{if(p0&&p0.id===e.pointerId)up()});
+for(const t of['touchstart','touchmove','contextmenu'])stage.addEventListener(t,e=>{if(view==='play'&&!e.target.closest('button,#end'))e.preventDefault()},{passive:false});
+addEventListener('keyup',e=>{if(e.code==='ArrowDown'||e.code==='KeyS')hold=''});addEventListener('blur',up);
 addEventListener('keydown',e=>{if(view!=='play'||e.target.closest?.('#end')&&!G.pause&&e.code==='Space')return;
   const a={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',Space:'U',ArrowDown:'D',KeyS:'D'}[e.code];
-  if(a&&!G.over&&!G.pause){e.preventDefault();if(!e.repeat)act(a)}else if(e.code==='Escape')pause()});
+  if(a&&!G.over&&!G.pause){e.preventDefault();if(!e.repeat){act(a);hold=a==='D'?'D':''}}else if(e.code==='Escape')pause()});
 
 // ---------- Editor ----------
 const ICON=NAMES.map((_,k)=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
@@ -349,6 +399,9 @@ $('build').onclick=()=>{const t=fresh('Моето трасе '+(mine.length+1));
 $('luck').onclick=()=>{const T=[25,25,19,19][Math.random()*4|0];play({...gen(Math.random()*1e9|0,50,3,[2,3,4,5,6,7,8,9],T,Math.random()*3|0),id:'luck',n:'Изненада'})};
 
 // ---------- Start screen ----------
+function heroes(){$('who').innerHTML=HERO.map((h,i)=>`<button data-h="${i}" aria-pressed="${i===hero0}"><canvas width="184" height="184"></canvas>${h[0]}</button>`).join('');
+  [...$('who').querySelectorAll('canvas')].forEach((k,i)=>{const c=k.getContext('2d');c.translate(92,172);c.scale(118,118);HERO[i][2](c,3,{})})}
+$('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;hero0=+b.dataset.h;save();for(const x of $('who').children)x.setAttribute('aria-pressed',x===b)};
 function lists(){
   const info=t=>{const s=total(t),b=best[t.id];return`${t.d?t.d+', ':''}${t.g.length} реда${b!=null?`, кристали ${b}/${s}`:''}`};
   const fill=(id,a,ed)=>{const o=$(id);o.textContent='';a.forEach(t=>{const d=document.createElement('div');d.className='tr';d.innerHTML='<div><b></b><small></small></div>'+(ed?'<button class="soft">Промени</button>':'')+'<button class="big">Тичай</button>';
@@ -358,12 +411,14 @@ function show(v){view=v;document.body.dataset.v=v;if(v==='home'){lists();demo()}
 $('snc').onchange=e=>{sound=e.target.checked;save()};
 function boot(d){
   if(!d||!d.mine)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(d){mine=(d.mine||[]).filter(t=>Array.isArray(t.g)&&t.g.length);best=d.best||{};sound=d.sound!==false}
+  if(d){mine=(d.mine||[]).filter(t=>Array.isArray(t.g)&&t.g.length);best=d.best||{};sound=d.sound!==false;if(HERO[d.hero])hero0=d.hero}
+  heroes();
   $('snc').checked=sound;size();
   const t=d&&d.at&&mine.find(x=>x.id===d.at);t?edit(t):show('home');
+  if(location.hash==='#test')window.Z={get G(){return G},act,HERO,step,solve,PRE,set hero(v){hero0=v}};
   requestAnimationFrame(loop)}
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({mine,best,sound,at:view==='edit'?cur.id:null}));
+hot?.snapshot?.(()=>({mine,best,sound,hero:hero0,at:view==='edit'?cur.id:null}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>

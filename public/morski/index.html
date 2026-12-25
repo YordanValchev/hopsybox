@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Морски шах</title>
+<meta name="description" content="Морски шах за двама или срещу рака, лесно и трудно.">
+<meta name="theme-color" content="#0f7fb5">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/rubik.css">
+<style>
+:root{--sea:#0f7fb5;--deep:#07496e;--rope:#ffe3a6;--red:#ff4a3d;--oar:#ffc62e;--sq:min(100vw - 32px,max(100dvh - 330px,260px),520px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--sea);color:#fff;font:17px/1.35 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:4px solid #fff;outline-offset:2px}
+main{display:grid;justify-content:center;grid-template-columns:var(--sq);gap:12px;padding:max(8px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:32px;line-height:1;font-weight:900;letter-spacing:-.02em}
+a{white-space:nowrap;color:inherit;display:flex;align-items:center;min-height:44px;font-weight:500;text-underline-offset:4px}
+svg{display:block;overflow:visible}
+
+#who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{display:flex;align-items:center;gap:10px;height:60px;padding:0 14px 0 10px;border-radius:30px;background:var(--deep);font-weight:600;opacity:.6}
+.p.on{opacity:1;box-shadow:0 0 0 4px var(--rope)}
+.p svg{width:42px;height:42px;flex:none}
+.p b{margin-left:auto;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+#say{margin:0;min-height:30px;text-align:center;font-size:22px;line-height:1.3;font-weight:700}
+
+/* Дъската: четири въжета, опънати над водата */
+#b{position:relative;width:var(--sq);height:var(--sq);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+#b button{position:relative;display:grid;place-items:center;border-radius:18%}
+#b button:focus-visible{outline-offset:-8px}
+#b button svg{width:74%;height:74%}
+#b .new svg{animation:drop .32s ease-out}
+#b .new::after{content:"";position:absolute;inset:12%;border-radius:50%;border:4px solid #fff;opacity:0;animation:splash .6s .12s ease-out}
+#b .lose svg{opacity:.35}
+#b .win svg{animation:hop .55s calc(var(--i)*.12s) 3}
+@media(hover:hover){#b button.free:hover{background:#ffffff1f}}
+#ropes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes drop{0%{transform:translateY(-40%) scale(1.25);opacity:0}70%{transform:translateY(5%) scale(.95);opacity:1}}
+@keyframes splash{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+@keyframes hop{45%{transform:translateY(-16%) rotate(6deg)}}
+
+#set{display:grid;grid-template-columns:repeat(3,1fr);background:var(--deep);border-radius:14px;padding:4px}
+#set button{min-height:46px;border-radius:10px;font-weight:600;line-height:1.1;font-size:16px}
+#set [aria-pressed=true]{background:var(--rope);color:var(--deep)}
+#again{min-height:54px;border-radius:14px;background:var(--oar);color:#3a2600;font-size:19px;font-weight:800}
+@media(min-width:820px){
+:root{--sq:min(100vw - 460px,100dvh - 64px,680px)}
+main{grid-template-columns:var(--sq) 340px;column-gap:44px;grid-template-rows:auto auto auto auto auto 1fr;align-content:center;min-height:100dvh;padding:32px}
+#b{grid-area:1/1/7/2}header,#who,#say,#set,#again{grid-column:2}h1{font-size:36px;white-space:nowrap}#say{font-size:26px;min-height:72px;text-align:left;display:flex;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Морски шах</h1><a href="/">Всички игри</a></header>
+<div id="who"></div>
+<p id="say" role="status"></p>
+<div id="b" role="group" aria-label="Дъска 3 на 3"></div>
+<div id="set" role="group" aria-label="Кой играе"></div>
+<button id="again">Нова игра</button>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='hopsy-morski',LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const oar=a=>`<g transform="rotate(${a} 50 50)"><path stroke="#07496e" stroke-width="13" stroke-linecap="round" d="M50 6v52"/><path stroke="#ffc62e" stroke-width="7" stroke-linecap="round" d="M50 6v52"/><path fill="#ffc62e" stroke="#07496e" stroke-width="3.500" d="M41 57q9-7 18 0l3 27q-1 13-12 13T38 84z"/><path fill="#ff4a3d" d="M39.500 78h21l1 7q-1 10-11.500 10T38.500 85z"/></g>`;
+const X=`<svg viewBox="0 0 100 100" aria-hidden="true">${oar(45)}${oar(-45)}</svg>`;
+const O=`<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="33" stroke="#07496e" stroke-width="29"/><circle cx="50" cy="50" r="33" stroke="#fff" stroke-width="22"/><circle cx="50" cy="50" r="33" stroke="#ff4a3d" stroke-width="22" stroke-dasharray="25.920 25.920" stroke-dashoffset="12.960"/></svg>`;
+const CRAB=`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#07496e" stroke-width="6" stroke-linecap="round"><path d="m22 68-12 8M27 78l-9 11M78 68l12 8M73 78l9 11M24 54 13 40M76 54l11-14"/><path stroke="#ff8a5c" stroke-width="4" d="M40 42V26M60 42V26"/></g><path fill="#ff8a5c" stroke="#07496e" stroke-width="3.500" stroke-linejoin="round" d="M18 44C4 40 2 24 12 14l5 12 11-9c5 12 1 24-10 27zM82 44c14-4 16-20 6-30l-5 12-11-9c-5 12-1 24 10 27z"/><ellipse cx="50" cy="62" rx="31" ry="23" fill="#ff8a5c" stroke="#07496e" stroke-width="3.500"/><circle cx="40" cy="25" r="8" fill="#fff" stroke="#07496e" stroke-width="3"/><circle cx="60" cy="25" r="8" fill="#fff" stroke="#07496e" stroke-width="3"/><circle cx="41" cy="26" r="3.500" fill="#07496e"/><circle cx="59" cy="26" r="3.500" fill="#07496e"/><path fill="none" stroke="#07496e" stroke-width="4" stroke-linecap="round" d="M40 66q10 9 20 0"/></svg>`;
+const MODES=[['Двама'],['Рак, лесно'],['Рак, трудно']];
+let st={mode:0,w:[0,0]},g,turn,first=0,over,line,fresh,timer;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&MODES[d.mode]&&Array.isArray(d.w))st={mode:d.mode,w:d.w.map(Number)}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const won=b=>LINES.find(l=>b[l[0]]!==''&&l.every(i=>b[i]===b[l[0]])),free=b=>b.flatMap((v,i)=>v===''?[i]:[]);
+
+// Ракът: трудният гледа до края, лесният понякога се разсейва
+function rate(b,t){if(won(b))return -10;const f=free(b);if(!f.length)return 0;let m=-99;for(const i of f){b[i]=t;const v=-rate(b,1-t);b[i]='';if(v>m)m=v}return m>0?m-1:m<0?m+1:0}
+function crab(){
+  const f=free(g),any=a=>a[Math.random()*a.length|0];
+  if(st.mode===1&&Math.random()<.5)return any(f);
+  const s=f.map(i=>{g[i]=1;const v=-rate(g,0);g[i]='';return[v,i]}),m=Math.max(...s.map(x=>x[0]));return any(s.filter(x=>x[0]===m))[1]}
+
+const wave=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}"`;
+$('b').innerHTML='<svg id="ropes" viewBox="0 0 300 300" fill="none" stroke-linecap="round" aria-hidden="true">'+[[100,8,100,292],[200,8,200,292],[8,100,292,100],[8,200,292,200]].map(l=>wave(...l)+' stroke="#07496e" stroke-width="13"/>'+wave(...l)+' stroke="#ffe3a6" stroke-width="8"/>'+wave(...l)+' stroke="#c98f3c" stroke-width="8" stroke-linecap="butt" stroke-dasharray="2 9"/>').join('')+'</svg>'+'<button></button>'.repeat(9);
+const cells=[...$('b').querySelectorAll('button')];
+$('set').innerHTML=MODES.map((m,i)=>`<button data-m="${i}">${m[0]}</button>`).join('');
+
+function draw(){
+  cells.forEach((c,i)=>{
+    const v=g[i],h=v===''?'':v?O:X;if(c.dataset.v!==String(v)){c.innerHTML=h;c.dataset.v=v}
+    c.className=(v===''&&!over?'free ':'')+(i===fresh?'new ':'')+(line?line.includes(i)?'win':'lose':'');if(line)c.style.setProperty('--i',line.indexOf(i));
+    c.setAttribute('aria-label',`Ред ${(i/3|0)+1}, място ${i%3+1}: ${v===''?'празно':v?'пояс':'гребла'}`)});
+  $('who').innerHTML=[0,1].map(t=>`<div class="p${(over?line&&g[line[0]]===t:turn===t)?' on':''}">${t?st.mode?CRAB:O:X}<span>${t?st.mode?'Ракът':'Пояс':st.mode?'Ти':'Гребла'}</span><b>${st.w[t]}</b></div>`).join('');
+  const w=line&&g[line[0]];
+  $('say').textContent=over?!line?'Равни сте! Още една?':st.mode?w?'Ракът те надхитри!':'Браво, победи рака!':w?'Печели поясът!':'Печелят греблата!':st.mode?turn?'Ракът мисли…':'Твой ред е':turn?'На ход е поясът':'На ход са греблата';
+  for(const b of $('set').children)b.setAttribute('aria-pressed',+b.dataset.m===st.mode);
+  $('again').textContent=over?'Пак!':'Нова игра'}
+function put(i){
+  if(over||g[i]!=='')return;
+  g[i]=turn;fresh=i;line=won(g);
+  if(line){over=true;st.w[turn]++;save()}else if(!free(g).length)over=true;else turn=1-turn;
+  draw();next()}
+const next=()=>{clearTimeout(timer);if(st.mode&&turn&&!over)timer=setTimeout(()=>put(crab()),750)};
+// Всяка следваща игра я започва другият
+function start(flip){if(flip)first=1-first;g=Array(9).fill('');turn=first;over=false;line=null;fresh=-1;draw();next()}
+cells.forEach((c,i)=>c.onclick=()=>{if(!(st.mode&&turn))put(i)});
+$('again').onclick=()=>start(over);
+$('set').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.m===st.mode)return;st={mode:+b.dataset.m,w:[0,0]};first=0;save();start()};
+start();
+}
+</script>
+</body>
+</html>
