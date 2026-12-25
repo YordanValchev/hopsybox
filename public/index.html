@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hopsy Box</title>
-<meta name="description" content="Кутия с игри на български: Rabbit Rush, Судоку, До върха и Неонова зала. Без реклами и без регистрация.">
+<meta name="description" content="Кутия с игри на български: Rabbit Rush, Судоку и Паркур парк. Без реклами и без регистрация.">
 <meta name="theme-color" content="#2f9e86">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -26,13 +26,13 @@ h1{margin:0;font-size:clamp(44px,12vw,92px);line-height:.95;font-weight:900;lett
 p{margin:0}
 main{grid-area:2/2;background:var(--in);padding:12px;display:grid;gap:12px;box-shadow:inset 0 10px 0 #d98e00}
 main{padding-top:22px}
-@media(min-width:700px){main{grid-template-columns:1fr 1fr}}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}.neo{grid-column:1/-1}}
 .game{position:relative;overflow:hidden;border-radius:6px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;color:inherit;text-decoration:none}
 .game:focus-visible{outline:5px solid var(--ink);outline-offset:-5px}
 .game svg{position:absolute;inset:0;width:100%;height:calc(100% - clamp(28px,7vw,40px) - 30px)}
 .game b{position:relative;padding:14px 18px 16px;font-size:clamp(28px,7vw,40px);line-height:1;font-weight:800}
 .run{background:#2a2760;color:#fff}.run b{background:#2a2760}
-.neo{background:#1a1145;color:#fff}.neo b{background:#1a1145}.up{background:#54b8ee}.up b{background:#fff}
+.neo{background:#1a1145;color:#fff}.neo b{background:#1a1145}
 .sud{background:#e0d0ff}.sud b{background:#fff}
 .hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop .7s .5s 2}
 .game:active .hop,.game:hover .hop{animation:hop2 .6s infinite}
@@ -61,24 +61,17 @@ main{padding-top:22px}
 <a class="game sud" href="/sudoku/">
 <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true" id="sq"></svg>
 <b>Судоку</b></a>
-<a class="game up" href="/varh/">
-<svg viewBox="30 14 340 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-<g fill="#fff"><circle cx="60" cy="95" r="20"/><circle cx="88" cy="84" r="27"/><circle cx="116" cy="97" r="18"/><circle cx="310" cy="140" r="17"/><circle cx="334" cy="130" r="24"/><circle cx="360" cy="142" r="16"/></g>
-<path fill="#fff" d="M162 70h76v230h-76z"/><path fill="#c9f0b8" d="M162 230h76v70h-76z"/><path fill="#ffeaa3" d="M162 150h76v80h-76z"/><path fill="#d9c6ff" d="M162 76h76v74h-76z"/>
-<g fill="#2b3b78"><rect x="176" y="98" width="11" height="22" rx="5.500"/><rect x="212" y="98" width="11" height="22" rx="5.500"/><rect x="194" y="176" width="11" height="22" rx="5.500"/></g>
-<g stroke-linecap="round" stroke-width="15"><path stroke="#3fae58" d="M100 262h52M180 246h44"/><path stroke="#ffb161" d="M250 226h46"/><path stroke="#ff9fcf" d="M180 206h0M232 196h28"/><path stroke="#4fdcc0" d="M124 170h52"/><path stroke="#9b7bff" d="M214 138h54"/><path stroke="#ff9fcf" d="M128 112h40"/></g>
-<path fill="#ffd23f" stroke="#1c2a55" stroke-width="4" stroke-linejoin="round" d="m200 22 8 17 19 2-14 13 4 19-17-9-17 9 4-19-14-13 19-2z"/>
-<g class="hop"><path stroke="#1c2a55" stroke-width="7" stroke-linecap="round" d="M116 240v10M130 240v10"/><path fill="#ff5d8f" d="M112 212h22l9 30h-40z"/><rect x="104" y="180" width="38" height="36" rx="13" fill="#6b3a1e"/><rect x="108" y="190" width="30" height="24" rx="10" fill="#ffe0c4"/><path stroke="#9b4dff" stroke-width="4" d="M114 183v9M132 183v9"/><circle cx="117" cy="201" r="2.600" fill="#1c2a55"/><circle cx="129" cy="201" r="2.600" fill="#1c2a55"/></g></svg>
-<b>До върха</b></a>
-<a class="game neo" href="/zala/">
-<svg viewBox="20 40 360 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-<g fill="none" stroke-width="3" opacity=".8"><path stroke="#b07bff" d="M0 60h400M60 0 0 90M340 0l60 90"/><path stroke="#45c8ff" d="M0 20h400"/></g>
-<path fill="#ff5a2e" d="M0 205q50-14 100 0t100 0 100 0 100 0v35H0z"/><path fill="#ffb52e" d="M0 220q50-10 100 0t100 0 100 0 100 0v20H0z"/>
-<g stroke="#fff" stroke-width="4" stroke-linejoin="round"><path fill="#ff5fd2" d="M30 168h76v18H30z"/><path fill="#45c8ff" d="M166 150h72v18h-72z"/><path fill="#4dff9d" d="M292 122h76v18h-76z"/></g>
-<g stroke-linecap="round"><path stroke="#ff1f4b" stroke-width="13" d="m128 128 146-58"/><path stroke="#ffb3c4" stroke-width="4" d="m128 128 146-58"/><circle cx="201" cy="99" r="11" fill="#fff"/></g>
-<path fill="#5ff4ff" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="m330 72 13 18-13 18-13-18z"/>
-<g class="hop"><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M61 156v9M75 156v9"/><path fill="#ff5d8f" d="M57 128h22l9 30H48z"/><rect x="49" y="96" width="38" height="36" rx="13" fill="#6b3a1e"/><rect x="53" y="106" width="30" height="24" rx="10" fill="#ffe0c4"/><circle cx="62" cy="117" r="2.600" fill="#1c2a55"/><circle cx="74" cy="117" r="2.600" fill="#1c2a55"/></g></svg>
-<b>Неонова зала</b></a>
+<a class="game neo" href="/varh/">
+<svg viewBox="0 0 640 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<path fill="#5b49c9" d="M88 34h84v166H88z"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M84 92h92M84 150h92"/></g><g fill="#ffe27a"><rect x="104" y="48" width="14" height="26" rx="7"/><rect x="142" y="48" width="14" height="26" rx="7"/><rect x="123" y="108" width="14" height="26" rx="7"/><rect x="104" y="164" width="14" height="26" rx="7"/><rect x="142" y="164" width="14" height="26" rx="7"/></g>
+<g stroke="#fff" stroke-width="4"><rect x="16" y="158" width="66" height="16" rx="4" fill="#4dff9d"/><rect x="180" y="124" width="66" height="16" rx="4" fill="#ffe14a"/><rect x="30" y="82" width="56" height="16" rx="4" fill="#ff5fd2"/><rect x="176" y="56" width="56" height="16" rx="4" fill="#45c8ff"/></g>
+<path fill="#ffd23f" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="m130 2 7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/>
+<g fill="none" stroke-width="3"><path stroke="#b07bff" d="M300 46h340M340 0l-40 46M600 0l40 46"/><path stroke="#45c8ff" d="M300 20h340"/></g>
+<g stroke="#fff" stroke-width="2.500"><path fill="#7a50c0" d="M300 178h85v30h-85z"/><path fill="#2f7f9a" d="M385 178h85v30h-85z"/><path fill="#a8407f" d="M470 178h85v30h-85z"/><path fill="#2f8a5c" d="M555 178h85v30h-85z"/></g>
+<g stroke="#fff" stroke-width="4"><path fill="#ff5fd2" d="M320 146h70v16h-70z"/><path fill="#45c8ff" d="M444 132h66v16h-66z"/><path fill="#4dff9d" d="M556 108h70v16h-70z"/></g>
+<path stroke="#ff0022" stroke-width="13" stroke-linecap="round" d="m412 112 132-52"/><path stroke="#ffb0a8" stroke-width="4" stroke-linecap="round" d="m412 112 132-52"/><path fill="#5ff4ff" stroke="#fff" stroke-width="3" d="m591 62 13 18-13 18-13-18z"/>
+<g transform="translate(287 16)"><g class="hop"><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M61 120v8M75 120v8"/><path fill="#ff5d8f" d="M57 92h22l9 30H48z"/><rect x="49" y="60" width="38" height="36" rx="13" fill="#6b3a1e"/><rect x="53" y="70" width="30" height="24" rx="10" fill="#ffe0c4"/><circle cx="62" cy="81" r="2.600" fill="#1c2a55"/><circle cx="74" cy="81" r="2.600" fill="#1c2a55"/></g></g></svg>
+<b>Паркур парк</b></a>
 </main>
 <footer class="flap b"><p>Избери игра и скачай вътре!</p></footer>
 </div>

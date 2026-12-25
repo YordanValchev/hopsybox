@@ -2,12 +2,45 @@
 export const PH = 1.6, G = 32, JUMP = 12.4, SPEED = 7.6, SPRING = 19.5, FALL = 9;
 export const HALL = { cx: 17, cz: 11, x: 108, z: 84, y: 84 };   // среда, половин дължина, половин ширина, височина
 export const ZONES = [
-  ['Лавата', 'Скачай от блок на блок!'], ['Големият часовник', 'Не докосвай светещите стрелки!'], ['Стълби и решетки', 'Залепи се и дръж напред'],
-  ['Бягащият под', 'Тичай, без да спираш!'], ['Врати и стъкла', 'Гледай откъде минават другите'], ['Пързалките', 'Стъпи в началото и дръж се!'], ['Греди и топки', 'Върви бавно, по средата'],
+  ['Блокчетата', 'Скачай от блок на блок!'], ['Големият часовник', 'Не докосвай светещите стрелки!'], ['Стълби и решетки', 'Залепи се и дръж напред'],
+  ['Бягащият под', 'Тичай, без да спираш!'], ['Врати и стъкла', 'Гледай откъде минават другите'], ['Пързалките', 'Стъпи в началото и дръж се!'], ['Греди и топки', 'Върви бавно, по средата'], ['Долният парк', 'Стълбата те връща горе'],
 ];
+export const LOW = 7;   // номерът на Долния парк, той не е част от трасето
+// Подаръци: животно в края на всяка зона, а последното е от края на Долния парк [номер, име]
+export const GIFT = [[1, 'коте'], [2, 'кученце'], [3, 'зайче'], [4, 'пиленце'], [7, 'лисиче'], [8, 'панда'], [5, 'дракон'], [6, 'еднорог']];
+// Нивата. g: разстояние между платформите, w: ширина, k: бързина на препятствията, n: брой, plan: трасетата едно след друго
+export const GROUPS = ['Светещият вход', 'Часовниците', 'Висините', 'Стъклата и гредите', 'Неоновото небе'];
+export const LEVELS = [
+  ['Първи светлини', 1.2, 4, .7, 4, 'blocks round spring'],
+  ['Цветните блокчета', 1.3, 3.9, .7, 4, 'round blocks lines ladder'],
+  ['Жужащите лазери', 1.4, 3.7, .75, 4, 'lines movers blocks lines'],
+  ['Първата пързалка', 1.4, 3.6, .8, 4, 'ladder spring slide round movers'],
+  ['Тик-так', 1.5, 3.5, .8, 5, 'clock blocks lines clock'],
+  ['Въртящите се лъчи', 1.5, 3.4, .85, 5, 'props round clock movers'],
+  ['Голямата стрелка', 1.6, 3.3, .85, 5, 'ladder bigclock lines spring'],
+  ['Часовниковата кула', 1.6, 3.2, .9, 5, 'clock net props movers bigclock'],
+  ['Нагоре по мрежата', 1.7, 3.2, .9, 5, 'net blocks ladder net round'],
+  ['Бягащите плочки', 1.7, 3.1, .9, 5, 'vanish lines vanishz clock round'],
+  ['Люлеещите се топки', 1.8, 3.1, .95, 5, 'swing ladder balls movers swing'],
+  ['Спиралата', 1.8, 3, .95, 5, 'net spring spiral vanish clock'],
+  ['Трите врати', 1.8, 3, 1, 5, 'blocks doors props swing round'],
+  ['Стъкленият път', 1.8, 2.9, 1, 5, 'round glass vanish net lines'],
+  ['Тънките греди', 1.9, 2.9, 1, 6, 'beam balls swing slide beam'],
+  ['Разбърканите стъкла', 1.9, 2.8, 1, 6, 'lines glass bigclock vanishz spiral'],
+  ['Лазерната буря', 1.9, 2.8, 1.05, 6, 'lines props clock net bigclock swing'],
+  ['Топки в небето', 2, 2.7, 1.05, 6, 'balls beam ballmove round spring balls'],
+  ['Без спиране', 2, 2.7, 1.1, 6, 'vanish lines vanishz slide vanish clock'],
+  ['Неоновият шампион', 2.1, 2.6, 1.15, 6, 'props net doors bigclock spiral ballmove vanishz swing'],
+].map(([name, g, w, k, n, plan], i) => ({ id: 'z' + (i + 1), i, name, g, w, k, n, plan: plan.split(' ') }));
+const SEC = {
+  blocks: [0, 'Скачай от блок на блок!'], round: [0, 'Малки кръгчета: цели се в средата'], lines: [0, 'Прескачай червените лазери!'], movers: [0, 'Изчакай ги да дойдат до теб'], spring: [0, 'Стъпи на пружината!'],
+  clock: [1, 'Прескачай въртящите се лъчи!'], bigclock: [1, 'Пази се от дългата стрелка!'], props: [1, 'Мини, когато лъчът се вдигне'], ladder: [2, 'Залепи се за стълбата и дръж напред'], net: [2, 'Заобикаляй червените плочки'],
+  vanish: [3, 'Тичай, без да спираш!'], vanishz: [3, 'Тичай и завивай!'], doors: [4, 'Гледай откъде минават другите'], glass: [4, 'Кои стъкла са здрави? Гледай другите'], slide: [5, 'Стъпи в началото и дръж се!'], spiral: [5, 'Стъпи в началото и дръж се!'],
+  beam: [6, 'Върви бавно, по средата'], balls: [6, 'Стой в средата на топката'], ballmove: [6, 'Тези топки се движат!'], swing: [6, 'Мини, когато топката се отмести'],
+};
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-export function build(seed = 1) {
+export function build(seed = 1, lv = null) {
   const P = [], gems = [], spins = [], slides = [], cps = [], rnd = rng(seed), PI = Math.PI;
   let x = 0, y = 0, z = 0, h = 0, zone = 0;
   const at = (a, b, c, d) => { x = a; y = b; z = c; h = d; };
@@ -23,7 +56,76 @@ export function build(seed = 1) {
   const secret = (p, side, n = 3, dy = .5) => { let q; for (let i = 1; i <= n; i++) { const v = side * (p.d / 2 + 1.1 + (i - 1) * 3.5 + 1.2); q = { ...p, i: P.length, x: p.x - p.n * v, z: p.z + p.c * v, y: p.y + dy * i, w: i == n ? 3.4 : 2.4, d: 2.4, th: .4, kind: 'ghost', haz: [], cp: undefined, main: 0 }; q.x0 = q.x; q.y0 = q.y; q.z0 = q.z; P.push(q); } gem(q, -.8); gem(q, .8); };
   const corner = (dir, dy = .6) => { add(1.5, dy, 3.4, 3.4); add(1.5, dy, 3.4, 3.4); return cp(1.5, dy, dir); };
 
-  // 1. Лавата
+  const spin = (q, hands, up = .45) => { const s = { x: q.x, y: q.y + up, z: q.z, hands, zone }; spins.push(s); return s; };
+  const climb = (up, cw, o = {}) => add(.75, up, 5.5, Math.max(5, cw * 2 + 1), 0, { lad: up, cw, ...o });
+  const van = (gap, w, side, dy = 0) => add(gap, dy, w, w, side, { kind: 'vanish', th: .45 });
+  const beam = (w, side = 0, o = {}) => add(.4, 0, w, .75, side, { kind: 'beam', th: .5, hi: 1, ...o });
+  const ball = (gap, w, side, dy = 0, o = {}) => add(gap, dy, w, w, side, { kind: 'ball', round: 1, hi: 1, ...o });
+  const doors = (w, U) => { const p = add(.6, 0, w, 12.5, 0, { kind: 'doors', walls: U.map(u => ({ u, ok: rnd() * 3 | 0, open: 0, hit: 9, bad: -1 })) }); gem(p, 6, 5.2); gem(p, -6, -5.2); return p; };
+  // Разбъркани стъкла: четири места на ред, част от тях празни. Здравият път криволичи и е различен всяка игра.
+  // Има и здрави стъкла встрани, от които няма накъде
+  const glass = [], glasses = GR => {
+  let lane; do { lane = []; for (let i = 0, l = 1 + (rnd() * 2 | 0), same = 0; i < GR; i++) {
+    lane.push(l); const left = GR - 2 - i, o = [-1, 0, 1].map(k => l + k).filter(k => k >= 0 && k < 4 && (k != l || same < 1) && !(left < 1 && (k < 1 || k > 2)));
+    const n = o[rnd() * o.length | 0]; same = n == l ? same + 1 : 0; l = n;
+  } } while (new Set(lane).size < 4 || lane.some((l, i) => i > 2 && l == lane[i - 2] && lane[i - 1] == lane[i - 3] && l != lane[i - 1]));   // без ляво-дясно, ляво-дясно
+  let extra = null;
+  for (let i = 0; i < GR; i++) {
+    const ok = lane[i], next = lane[i + 1] == null ? ok : lane[i + 1], prev = i ? lane[i - 1] : ok, show = [0, 1, 2, 3].filter(k => k == ok || rnd() < (Math.abs(k - prev) < 2 ? .92 : .6));
+    if (show.length < 2) show.push(ok < 2 ? ok + 1 : ok - 1);
+    show.forEach((k, q) => {
+      const g = k != ok && Math.abs(k - next) > 1 && Math.abs(k - ok) > 1 && rnd() < .6, w = 2.25 + rnd() * .6, d = 2.25 + rnd() * .6, p = add(1.35, 0, 2.6, 2.6, (k - 1.5) * 3.55 + (rnd() - .5) * .5, { kind: 'glass', th: .16, ok: k == ok || g ? 1 : 0, off: q < show.length - 1 ? 1 : 0, main: k == ok ? 1 : 0, row: i }), u = (rnd() - .5) * .9;
+      p.w = w; p.d = d; p.x += p.c * u; p.z += p.n * u; p.x0 = p.x; p.z0 = p.z; if (k == ok) glass.push(p); else if (g && !extra) extra = p;
+    });
+  }
+  gem(extra || glass[Math.min(5, GR - 2)]);
+  gem(glass[Math.min(5, GR - 2)]);
+  };
+  let D3 = null, top;
+
+  if (lv) {
+    const { g, w, k, n } = lv, z3 = i => (i % 2 ? 1 : -1), last = () => P[cps[cps.length - 1]];
+    const run = {
+      blocks() { for (let i = 0; i < n; i++) { const p = add(g, .35, w, w, z3(i) * 1.2); if (i == 2) gem(p); } },
+      round() { for (let i = 0; i < n; i++) { const p = add(g, .4, w * .85, w * .85, Math.sin(i * 1.4 + lv.i) * 1.6, { round: 1 }); if (i == 1) gem(p); } },
+      lines() { for (let i = 0; i < 2; i++) { const p = add(g, .2, 11, 3.8, 0, { haz: [{ k: 'line', u: -3.4 }, { k: 'line', u: 3.4 }] }); if (i) gem(p, 0, 0, 1); } },
+      movers() { for (let i = 0; i < 3; i++) { const p = add(g + (i == 1 ? 1.4 : 0), .3, w, w, 0, { mv: { a: i == 1 ? 'u' : 'v', amp: i == 1 ? 1.4 : 2, s: 1.1 * k, ph: i * 2 } }); if (i == 1) gem(p); } add(g + (n > 4 ? 1 : .4), .2, w, w); },
+      spring() { add(1.4, .2, 3, 3, 0, { kind: 'spring', round: 1 }); gem(add(1.8, 5, 4.4, 4.4)); add(g, .2, w, w, 1); if (n > 4) { add(1.4, 0, 3, 3, 0, { kind: 'spring', round: 1 }); add(1.8, 5, 4.2, 4.2); } },
+      clock() { for (let i = 0; i < (n > 4 ? 2 : 1); i++) { const p = add(1.6, .3, 11, 11, 0, { round: 1, hub: 1 }); spin(p, i || k > 1 ? [{ len: 4.9, s: (i ? -.95 : 1.05) * k, ph: i, two: 1 }] : [{ len: 4.9, s: 1.3 * k, ph: 0 }]); if (!i) gem(p, 0, 4.2); } },
+      bigclock() { const L = []; for (let i = 0; i < 7; i++) L.push(add(1.6, .1, 3, 3, z3(i) * .7)); const m = L[3], q = { x: m.x - m.n * 4.6, y: m.y, z: m.z + m.c * 4.6 }; spin(q, [{ len: 14, s: .7 * k, ph: 0, two: 1 }]).big = 1; gem(L[4]); },
+      props() { const p = add(1.6, .2, 24, 3.6, 0, { haz: (n > 4 ? [-7, 0, 7] : [-5, 5]).map((u, i) => ({ k: 'prop', u, s: (i % 2 ? -1.8 : 1.6) * k, ph: i })) }); gem(p, 3.5); },
+      ladder() { climb(5, .75); add(1.6, .3, w, w, 1); gem(climb(n > 4 ? 6 : 4.5, .75), 1); },
+      net() { climb(7, 3.4, { net: 1, zap: [[-1.4, 2.4], [1.5, 4.6]] }); gem(add(1.6, .3, w, w, -1)); if (n > 5) climb(8, 4.4, { net: 1, zap: [[-2.6, 2], [0, 3.8], [2.6, 5.6], [-2.6, 6]] }); },
+      vanish() { for (let i = 0; i < n + 3; i++) { const p = van(g * .72, 3, 0); if (i == 3) gem(p); } },
+      vanishz() { for (let i = 0; i < n + 4; i++) { const p = van(g * .72, 2.9, Math.sin(i * .9) * 2.2, .1); if (i == 5) gem(p); } },
+      doors() { D3 = doors(40, [-12, 0, 12]); },
+      glass() { glasses(6 + (lv.i > 14 ? 4 : 0)); },
+      slide() { ride([[2.6, 0, 0], [6, -.3, 0], [14, -2, -4], [23, -5, 4], [33, -7.5, 4], [43, -10, -4], [51, -12, 0], [56, -12.2, 0]], 0); },
+      spiral() { const t = [[3.4, 0, 0], [7.4, -.4, 0]]; for (let i = 0; i <= 13; i++) t.push([15.4 + Math.sin(i * PI / 4) * 8.5, -1.4 - i * .92, 8 - Math.cos(i * PI / 4) * 8.5]); t.push([18.4, -14.8, 7], [35.4, -16.2, 0], [43.4, -16.8, 0], [49.4, -17, 0]); ride(t, 1); },
+      beam() { beam(10); add(.4, 0, 3.6, 3.6); gem(beam(12, 0, { haz: [{ k: 'swing', u: 1, s: 1.5 * k, ph: 0 }] }), 4); add(.4, 0, 3.6, 3.6); },
+      balls() { for (let i = 0; i < n; i++) { const p = ball(g * .9, 2.8, Math.sin(i * 1.3) * 1.2, .15); if (i == 2) gem(p); } },
+      ballmove() { for (let i = 0; i < 4; i++) { const p = ball(1.8, 2.7, 0, .1, { mv: { a: i % 2 ? 'y' : 'v', amp: i % 2 ? .8 : 1.5, s: k, ph: i } }); if (i == 2) gem(p); } },
+      swing() { const p = add(1.5, .1, 20, 5, 0, { haz: (n > 5 ? [-6, 0, 6] : [-5, 4]).map((u, i) => ({ k: 'swing', u, s: (1.4 + i * .15) * k, ph: i * 1.5 })) }); gem(p, 8); },
+      end() { add(1.4, .3, 16, 4, 0, { kind: 'bridge' }); top = add(0, 0, 15, 15, 0, { kind: 'top', round: 1, th: 1.4 }); },
+    };
+    // Пързалка от последния чекпойнт: точките са [напред, нагоре, надясно]
+    const ride = (pt, tube) => { const p = last(), X = p.x, Y = p.y, Z = p.z, c = Math.cos(h), s = Math.sin(h), q = pt.map(([f, u, v]) => [X + c * f - s * v, Y + u, Z + s * f + c * v]), e = pt[pt.length - 1]; p.sl = slides.length; slides.push(curve(q, tube)); const m = slides[p.sl].pos(slides[p.sl].len * .5); gems.push({ i: gems.length, x: m[0], y: m[1] + 1, z: m[2] }); at(X + c * (e[0] - 2), Y + e[1] - 1, Z + s * (e[0] - 2), h); cp(0, 0, null, 9); };
+    at(-78, 7 + lv.plan.reduce((a, s) => a + (s == 'slide' ? 13 : s == 'spiral' ? 18 : 0), 0), -2, 0); zone = SEC[lv.plan[0]][0]; cp(0, 0, 0, 8).sign = `${lv.i + 1}. ${lv.name}`;
+    let row = 0; lv.plan.concat('end').forEach((s, j) => {
+      if (SEC[s]) zone = SEC[s][0];
+      const all = [P, gems, spins, slides, cps], save = () => [all.map(a => a.length), x, y, z, h], from = save();
+      run[s](); if (s != 'end' && s != 'slide' && s != 'spiral') cp(1.5, .2);
+      // Ако трасето излиза от залата, първо завива на нов ред
+      if (P.slice(from[0][0]).some(p => p.x < -86 || p.x > 119)) {
+        const [q, a, b, c, d] = from; all.forEach((o, i) => o.length = q[i]); x = a; y = b; z = c; h = d; delete last().sl; glass.length = 0;
+        const p = last(), r = p.w / 2; h = PI / 2; p.dir = h; x = p.x; z = p.z + r; for (let i = 0; i < 3; i++) add(1.5, .5, 3.4, 3.4); row++; cp(1.5, .5, row % 2 ? PI : 0);
+        run[s](); if (s != 'end' && s != 'slide' && s != 'spiral') cp(1.5, .2);
+      }
+      for (const p of P.slice(from[0][0])) if (p.kind == 'cp') p.zone = zone; if (SEC[s]) { const c = cps.slice(from[0][4]), f = c.length > 1 ? P[c[0]] : P[cps[cps.length - 1 - c.length]]; f.tip = SEC[s][1]; } if (s == 'end') last().tip = 'Мини по моста до звездата!';
+    });
+    const q = P[cps[1]]; if (q.sl == null && q.dir == null) secret(q, 1);
+  } else {
+  // 1. Блокчетата
   at(-78, 7, -50, 0); const c0 = cp(0, 0, 0, 8);
   for (let i = 0; i < 4; i++) { const p = add(1.8, .3, 3.3, 3.3, (i % 2 ? 1 : -1) * 1.2); if (i == 2) gem(p); }
   for (let i = 0; i < 2; i++) add(1.6, .2, 11, 3.6, 0, { haz: [{ k: 'line', u: -3.4 }, { k: 'line', u: 3.4 }] });
@@ -38,7 +140,6 @@ export function build(seed = 1) {
 
   // 2. Големият часовник: дългите стрелки се въртят, прескачай ги
   zone = 1; P[cps[cps.length - 1]].zone = 1;
-  const spin = (q, hands, up = .45) => { const s = { x: q.x, y: q.y + up, z: q.z, hands, zone }; spins.push(s); return s; };
   for (let i = 0; i < 3; i++) { const p = add(1.6, .3, 11, 11, 0, { round: 1, hub: 1 }); spin(p, i < 1 ? [{ len: 4.9, s: 1.3, ph: 0 }] : i < 2 ? [{ len: 4.9, s: -.95, ph: 1, two: 1 }] : [{ len: 4.9, s: 1.15, ph: 0, two: 1 }]); gem(p, 0, 4.2); }
   secret(cp(), 1);
   { const L = []; for (let i = 0; i < 8; i++) L.push(add(1.6, .1, 2.9, 2.9, (i % 2 ? 1 : -1) * .7)); const m = L[4], q = { x: m.x - m.c * 2.2 - m.n * 4.6, y: L[4].y, z: m.z - m.n * 2.2 + m.c * 4.6 }; const s = spin(q, [{ len: 19, s: .62, ph: 0, two: 1 }, { len: 12, s: -.95, ph: 1.4 }]); s.big = 1; gem(L[5]); }
@@ -48,7 +149,6 @@ export function build(seed = 1) {
 
   // 3. Стълби и решетки
   zone = 2; P[cps[cps.length - 1]].zone = 2;
-  const climb = (up, cw, o = {}) => add(.75, up, 5.5, Math.max(5, cw * 2 + 1), 0, { lad: up, cw, ...o });
   climb(5, .75); add(1.6, .3, 3.4, 3.4, 1); climb(7, 3.4, { net: 1, zap: [[-1.4, 2.4], [1.5, 4.6]] }); 
   add(1.6, .3, 3.2, 3.2, -1.2, { mv: { a: 'v', amp: 1.6, s: 1, ph: 0 } }); secret(cp(1.8), -1);
   climb(5.5, .75); { const p = climb(4.5, .75); gem(p, 1, 1.8); }
@@ -61,7 +161,6 @@ export function build(seed = 1) {
 
   // 4. Бягащият под: плочките изчезват под краката ти
   zone = 3; P[cps[cps.length - 1]].zone = 3;
-  const van = (gap, w, side, dy = 0) => add(gap, dy, w, w, side, { kind: 'vanish', th: .45 });
   for (let i = 0; i < 9; i++) van(1.1, 3, 0);
   { const p = cp(1.4); secret(p, 1, 4, .3); }
   for (let i = 0; i < 10; i++) { const p = van(1.3, 2.9, Math.sin(i * .9) * 2.4, .1); if (i == 5) gem(p); }
@@ -71,11 +170,9 @@ export function build(seed = 1) {
 
   // 5. Врати и стъкла: другите играчи знаят пътя
   zone = 4; P[cps[cps.length - 1]].zone = 4;
-  const D3 = add(.6, 0, 40, 12.5, 0, { kind: 'doors', walls: [-12, 0, 12].map(u => ({ u, ok: rnd() * 3 | 0, open: 0, hit: 9, bad: -1 })) });
-  gem(D3, 6, 5.2); gem(D3, -6, -5.2); secret(cp(1.2), 1);
-  const glass = []; for (let i = 0; i < 10; i++) { const ok = rnd() < .5 ? -1 : 1, r = []; for (const s of [-1, 1]) { const p = add(1.3, 0, 2.7, 2.7, s * 1.75, { kind: 'glass', th: .16, ok: s == ok ? 1 : 0, off: s < 0 ? 1 : 0, main: s == ok ? 1 : 0, row: i }); r.push(p); } glass.push(r.find(p => p.ok)); }
-  gem(glass[5]); const gEnd = cp(1.4, 0);
-  for (let i = 0; i < 4; i++) add(1.7, 0, 3.4, 3.4, i % 2 ? 1 : -1);
+  D3 = doors(40, [-12, 0, 12]); secret(cp(1.2), 1);
+  glasses(12); cp(1.4, 0);
+  for (let i = 0; i < 2; i++) add(1.7, 0, 3.4, 3.4, i % 2 ? 1 : -1);
   const s0 = cp(1.6, .3, PI / 2);
 
   // 6. Пързалките: стъпваш в началото и летиш до следващия чекпойнт
@@ -88,10 +185,8 @@ export function build(seed = 1) {
   cp(0, 0, PI / 2, 9); add(1.5, 0, 3.4, 3.4); add(1.5, 0, 3.4, 3.4);
   // 7. Греди и топки
   zone = 6; cp(1.5, 0, 0);
-  const beam = (w, side = 0, o = {}) => add(.4, 0, w, .75, side, { kind: 'beam', th: .5, hi: 1, ...o });
   beam(12); add(.4, 0, 3.6, 3.6); { const p = beam(13, 0, { haz: [{ k: 'swing', u: -2.5, s: 1.5, ph: 0, d: 5 }, { k: 'swing', u: 3.5, s: 1.7, ph: 2, d: 5 }] }); gem(p, .5, 0, 1.2); }
   secret(cp(.4), 1);
-  const ball = (gap, w, side, dy = 0, o = {}) => add(gap, dy, w, w, side, { kind: 'ball', round: 1, hi: 1, ...o });
   for (let i = 0; i < 6; i++) { const p = ball(1.7, 3 - i * .08, Math.sin(i * 1.3) * 1.4, .15); if (i == 3) gem(p); }
   cp(1.6);
   for (let i = 0; i < 3; i++) ball(1.9, 2.6, 0, .1, { mv: { a: i % 2 ? 'y' : 'v', amp: i % 2 ? .8 : 1.6, s: 1.1, ph: i } });
@@ -99,16 +194,33 @@ export function build(seed = 1) {
   for (let i = 0; i < 5; i++) { const p = ball(1.9, 2.5, (i % 2 ? 1 : -1) * 1.2, .1); if (i == 2) gem(p); }
   cp(1.6);
   { const k = add(1.4, .3, 16, 4, 0, { kind: 'bridge' }); }
-  const top = add(.0, 0, 15, 15, 0, { kind: 'top', round: 1, th: 1.4 });
+  top = add(.0, 0, 15, 15, 0, { kind: 'top', round: 1, th: 1.4 });
+  }
+
+  // Долният парк: на пода на залата. Слиза се от синия кръг в началото на всяка зона, а стълбите връщат горе
+  zone = LOW; at(-66, 1.3, -22.5, 0); const L0 = P.length, low = (...a) => { const p = add(...a); p.main = 0; return p; }, sq = { th: 1 };
+  const base = low(0, 0, 14, 13, 0, { kind: 'base', ...sq });
+  const lad = (p, v) => { const q = low(0, 0, 5.5, 5, 0, { kind: 'up', lad: 9, cw: .9, off: 1 }); q.h = p.h - Math.PI / 2; q.c = Math.cos(q.h); q.n = Math.sin(q.h); q.x = q.x0 = p.x + q.c * (6.5 + 2.75 + .75) - q.n * v; q.z = q.z0 = p.z + q.n * (6.5 + 2.75 + .75) + q.c * v; q.y = q.y0 = p.y + 9; return q; };
+  lad(base, 0);
+  const l1 = low(1.2, 0, 30, 9, 0, { ...sq, haz: [-10.5, -3.5, 3.5, 10.5].map(u => ({ k: 'line', u })) });
+  low(1.4, 0, 3, 3, 0, { kind: 'spring', round: 1 }); const l2 = low(1.6, 5, 6, 6); low(1.6, 0, 3, 3, 0, { kind: 'spring', round: 1 }); const l3 = low(1.6, 5, 6, 6);
+  low(1.8, -4, 3.6, 3.6, 1.5); low(1.8, -5, 4, 4);
+  const l4 = low(1.4, -1, 11, 11, 0, { round: 1, hub: 1 }); spin(l4, [{ len: 4.9, s: 1.2, ph: 0 }]);
+  const l5 = low(1.4, 0, 22, 6, 0, { ...sq, haz: [{ k: 'swing', u: -6, s: 1.5, ph: 0 }, { k: 'prop', u: 1, s: 1.7, ph: 0 }, { k: 'swing', u: 7.5, s: 1.8, ph: 1 }] });
+  for (let i = 0; i < 4; i++) low(1.6, i ? .1 : .3, 2.8, 2.8, Math.sin(i * 1.6) * 1.3, { kind: 'ball', round: 1 });
+  const lend = low(1.5, -.6, 14, 13, 0, { kind: 'base', ...sq, prize: 1 }); lad(lend, 0);
+  gem(l1, 0, -3); gem(l1, 7, 3); gem(l2); gem(l3, 0, 0, 1.4); gem(l4, 0, 4.2); gem(l5, -2.5, 0); for (const v of [-2.5, 0, 2.5]) gem(lend, 1.5, v);
+  // Синият кръг стои в задния ъгъл на първия чекпойнт на всяка зона
+  const dives = []; for (const p of lv ? [P[cps[0]], P[cps.slice(cps.length >> 1).find(i => P[i].sl == null)]] : [...Array(LOW).keys()].map(k => P[cps.find(i => P[i].zone == k)])) { const a = (p.dir == null ? p.h : p.dir), c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, v = -p.d / 2 + 1.25; dives.push({ p, x: p.x + c * u - n * v, y: p.y, z: p.z + n * u + c * v }); }
 
   for (const p of P) if (p.main == null) p.main = 1;
-  const W = { P, gems, spins, slides, cps, glass, doors: D3, top, seed };
+  const W = { lv, P, gems, spins, slides, cps, glass, doors: D3, top, seed, dives, base, lend, low: P.slice(L0) };
   W.route = P.filter(p => p.main); W.route.forEach((p, i) => p.ri = i);
   // Пътят на другите играчи: през верните врати, после по верните стъкла
   const wp = [], L = (p, u, v = 0) => [p.x + p.c * u - p.n * v, p.y, p.z + p.n * u + p.c * v];
-  wp.push([...L(D3, -19.5, 0), 0]); for (const w of D3.walls) { const v = (w.ok - 1) * 3.6; wp.push([...L(D3, w.u - 2.2, v), 0], [...L(D3, w.u + 1.6, v), 0]); }
-  wp.push([...L(D3, 18.6), 0]); const mid = P[glass[0].i - 1].kind == 'cp' ? P[glass[0].i - 1] : P[cps[P.findIndex(p => p.kind == 'glass') && cps.findIndex(i => i > D3.i)]];
-  wp.push([...L(mid, -2.4), 1], [...L(mid, 2.9), 0]); for (const p of glass) wp.push([...L(p, 0), 1]); wp.push([...L(gEnd, -1.6), 1], [...L(gEnd, 2.6), 0]);
+  if (D3) { wp.push([...L(D3, -19.5, 0), 0]); for (const w of D3.walls) { const v = (w.ok - 1) * 3.6; wp.push([...L(D3, w.u - 2.2, v), 0], [...L(D3, w.u + 1.6, v), 0]); } wp.push([...L(D3, 18.6), 0]); }
+  if (glass.length) { const j = cps.findIndex(i => i > glass[0].i), a = P[cps[j - 1]], b = P[cps[j]], e = a.w / 2 - 3.5; wp.push([...L(a, -2.4 - e), 1], [...L(a, 2.9 + e), 0]); for (const p of glass) wp.push([...L(p, 0), 1]); wp.push([...L(b, -1.6), 1], [...L(b, 2.6), 0]); }
+  W.mate = D3 || glass[0] || null; if (!W.mate) return W;
   let t = 0; W.walk = wp.map((q, i) => { if (i) { const a = wp[i - 1], d = Math.hypot(q[0] - a[0], q[2] - a[2]); t += q[3] ? .62 : d / 6; } const o = { t, q }; t += q[3] ? .28 : 0; return o; }); W.walkT = t + 1;
   return W;
 }
@@ -135,7 +247,7 @@ const dA = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), turn = (a, b,
 const place = (p, t) => { const m = p.mv, q = Math.sin(t * m.s + m.ph) * m.amp, x = p.x, y = p.y, z = p.z; p.x = p.x0 + (m.a == 'u' ? p.c * q : m.a == 'v' ? -p.n * q : 0); p.z = p.z0 + (m.a == 'u' ? p.n * q : m.a == 'v' ? p.c * q : 0); p.y = p.y0 + (m.a == 'y' ? q : 0); p.dx = p.x - x; p.dy = p.y - y; p.dz = p.z - z; };
 
 export function start(W, cp = 0) {
-  const s = { W, t: 0, time: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: null, coyote: 0, buf: 0, cp, yaw: 0, face: 0, ev: [], dead: 0, won: 0, falls: 0, lastY: 0, hold: 1, calm: 0, climb: 0, slide: null, safe: null, got: new Set(), zone: 0, hi: 0 };
+  const s = { W, t: 0, time: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: null, coyote: 0, buf: 0, cp, yaw: 0, face: 0, ev: [], dead: 0, won: 0, falls: 0, lastY: 0, hold: 1, calm: 0, climb: 0, slide: null, safe: null, from: null, dive: 0, prize: 0, got: new Set(), zone: 0, hi: 0 };
   for (const p of W.P) if (p.mv) place(p, 0); spawn(s); return s;
 }
 // Връща героя там, откъдето е паднал: на последната платформа, преди капана. В началото и при „Продължи“ е на чекпойнта
@@ -148,6 +260,12 @@ export function spawn(s) {
   Object.assign(s, { x: p.x + p.c * u - p.n * v, y: p.y, z: p.z + p.n * u + p.c * v, vx: 0, vy: 0, vz: 0, g: p, lastY: p.y, dead: 0, buf: 0, climb: 0, hold: 1, calm: 0, slide: null, zone: p.zone, hi: 0, safe: { p, u, v } });
   s.yaw = s.face = s.want = h; for (const q of s.W.P) if (q.kind == 'vanish') { q.on = 1; q.tt = 0; }
 }
+// Полет по дъга до друга платформа
+function flight(s, p, h) {
+  const a = [s.x, s.y, s.z], b = [p.x, p.y, p.z], m = Math.max(a[1], b[1]) + 5, k = t => a[0] + (b[0] - a[0]) * t, q = t => a[2] + (b[2] - a[2]) * t, d = a[1] > b[1];
+  const c = curve([a, [k(.08), a[1] + 4, q(.08)], [k(.45), d ? m - 2 : m * .8 + a[1] * .2, q(.45)], [k(.85), d ? b[1] + (a[1] - b[1]) * .4 + 4 : m, q(.85)], [b[0], b[1] + 3.5, b[2]], b], 0);
+  s.slide = { c, s: 0, v: 0, lat: 0, air: 3.2, h }; s.g = null;
+}
 const die = (s, fell) => { if (s.dead || s.won) return; s.dead = .6; s.falls++; s.g = null; s.climb = 0; if (!fell) s.vy = 8; s.vx = s.vz = 0; s.ev.push(fell ? 'fall' : 'die'); };
 
 // inp: mx (надясно), my (напред), jump (задържан), tap (натиснат току-що), cam (завъртане на камерата)
@@ -159,9 +277,9 @@ export function step(s, inp, dt) {
     if (p.mv) place(p, s.t);
     if (p.tt) { p.tt += dt; if (p.on && p.tt > (p.kind == 'glass' ? .05 : .5)) { p.on = 0; s.ev.push(p.kind == 'glass' ? 'break' : 'drop'); if (s.g == p) s.g = null; } if (!p.on && p.kind == 'vanish' && p.tt > 2.8) { p.on = 1; p.tt = 0; } }
   }
-  for (const w of W.doors.walls) { w.hit += dt; }
-  for (let k = 0; k < 2; k++) { const n = npc(W, s.t + k * W.walkT / 2), [u, v] = local(W.doors, n.x, n.z); for (const w of W.doors.walls) { const near = Math.abs(u - w.u) < 1.3 && Math.abs(n.y - W.doors.y) < 2; if (near) w.open = 1; } }
-  for (const w of W.doors.walls) w.open = Math.max(0, w.open - dt * 1.1);
+  const walls = W.doors ? W.doors.walls : []; for (const w of walls) w.hit += dt;
+  if (W.doors) for (let k = 0; k < 2; k++) { const n = npc(W, s.t + k * W.walkT / 2), [u, v] = local(W.doors, n.x, n.z); for (const w of W.doors.walls) { const near = Math.abs(u - w.u) < 1.3 && Math.abs(n.y - W.doors.y) < 2; if (near) w.open = 1; } }
+  for (const w of walls) w.open = Math.max(0, w.open - dt * 1.1);
   if (s.dead) { s.dead -= dt; s.vy -= G * dt; s.y += s.vy * dt; if (s.dead <= 0) { spawn(s); s.ev.push('spawn'); } return; }
   if (s.won) s.won += dt; else s.time += dt;
 
@@ -170,9 +288,11 @@ export function step(s, inp, dt) {
 
   // Пързалка: води сама, с пръст се накланяш наляво и надясно
   if (s.slide) {
-    const o = s.slide, c = o.c; o.v = Math.min(19, o.v + 16 * dt); o.s += o.v * dt; o.lat += (inp.mx * 1.15 - o.lat) * Math.min(1, dt * 5);
+    const o = s.slide, c = o.c; if (o.air) o.v = c.len / o.air * (.35 + 1.3 * Math.sin(Math.PI * Math.min(1, o.s / c.len + .02))); else o.v = Math.min(19, o.v + 16 * dt); o.s += o.v * dt; o.lat += (inp.mx * 1.15 - o.lat) * Math.min(1, dt * 5);
     const q = c.pos(o.s), d = c.dir(o.s), l = Math.hypot(d[0], d[2]) || 1, rx = -d[2] / l, rz = d[0] / l;
+    if (o.air) o.lat = 0;
     s.x = q[0] + rx * o.lat; s.z = q[2] + rz * o.lat; s.y = q[1] + .12 + o.lat * o.lat * .3; s.face = Math.atan2(d[2], d[0]); s.yaw = turn(s.yaw, s.face, 3.4 * dt); s.lastY = s.y; s.g = null; s.pitch = Math.asin(d[1]);
+    if (o.s >= c.len && o.air) { s.slide = null; s.vx = s.vz = 0; s.vy = -1; s.y += .25; s.lastY = s.y; s.calm = 1; s.want = s.yaw = s.face = o.h; s.ev.push('jump'); return; }
     if (o.s >= c.len) { s.slide = null; s.vx = d[0] * 9; s.vz = d[2] * 9; s.vy = 2.5; s.ev.push('jump'); }
     return;
   }
@@ -239,6 +359,10 @@ export function step(s, inp, dt) {
   } else if (!g && s.g) { s.g = null; s.vy = 0; }
   if (s.g && !(s.g.kind == 'glass' && !s.g.ok)) { const [u, v] = local(s.g, s.x, s.z); s.safe = { p: s.g, u, v }; }
   if (s.g && s.g.sl != null && s.g.cp == s.cp) { const c = W.slides[s.g.sl], q = c.pos(0); if (Math.hypot(q[0] - s.x, q[2] - s.z) < 1.5) { const d = c.dir(1); s.slide = { c, s: 0, v: 7, lat: 0 }; s.zone = 5; s.ev.push('slide'); } }
+  // Долният парк: надолу през синия кръг, нагоре по стълбата
+  if (s.g && s.g.kind == 'cp') { const d = W.dives.find(d => d.p == s.g && Math.hypot(d.x - s.x, d.z - s.z) < .85); s.dive = d ? s.dive + dt : 0; if (s.dive > .75) { s.from = s.g; s.dive = 0; flight(s, W.base, W.base.h); s.ev.push('dive'); } } else s.dive = 0;
+  if (s.g && s.g.kind == 'up') { const p = s.from || P[W.cps[s.cp]]; flight(s, p, p.dir == null ? p.h : p.dir); s.ev.push('back'); }
+  if (s.g && s.g.prize && !s.prize && Math.abs(s.x - s.g.x) + Math.abs(s.z - s.g.z) < 9) { s.prize = 1; s.ev.push('prize'); }
   if (s.g && s.g.kind == 'top' && !s.won && Math.hypot(s.x - s.g.x, s.z - s.g.z) < 2.6) { s.won = .001; s.ev.push('win'); }
-  if (!s.won && (s.y < s.lastY - FALL || s.y < 1.4)) die(s, 1);
+  if (!s.won && (s.y < s.lastY - FALL || s.y < .4)) die(s, 1);
 }
