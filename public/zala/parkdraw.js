@@ -35,12 +35,6 @@ export function parkDraw(W) {
     put(cx, (B.z1 + B.z2) / 2, 95, [M(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), flat('#12804a'), 0, .02, 0), M(boxes(L), glow('#4dff9d', .5)), M(boxes([[0, .04, 0, .14, .02, d]]), WHITE), M(ring(2.6, .07), WHITE, 0, .04, 0), goal(-1), goal(1)]); }
   // Повтори светлините
   const mm = K.memo.map((p, i) => { const m = glow(MEMO[i], .15), o = put(p.x, p.z, 80, [M(cyl(2.1, 2.1, .3, 40), m, 0, .15, 0), M(ring(2.1, .08), WHITE, 0, .28, 0)]); return m; });
-  // Въртележка
-  const top = new T.Group(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; top.add(M(new T.ConeGeometry(1.3, 2, 4), glow(SWEET[i], .4), Math.cos(a) * 6, 7.4, Math.sin(a) * 6)); } top.add(M(new T.ConeGeometry(9, 2.8, 24, 1, true), glow('#ff5fd2', .35), 0, 8.4, 0), M(ring(9, .12), WHITE, 0, 7, 0)); top.children[6].material.side = 2; const rods = new T.Group(); for (let i = 0; i < 6; i++) rods.add(M(cyl(.07, .07, 6, 8), WHITE, Math.cos(i / 6 * 6.283) * 7, 4, Math.sin(i / 6 * 6.283) * 7));
-  put(K.carousel.x, K.carousel.z, 110, [M(cyl(.7, 1, 7.4, 20), glow('#ffe14a', .35), 0, 3.7, 0), top, rods]);
-  // Виенско колело
-  const wh = at(new T.Group(), 0, K.wheel.y, 0); for (const z of [-2, 2]) { wh.add(M(new T.TorusGeometry(K.wheel.r, .13, 8, 60), flat('#5affea'), 0, 0, z), M(new T.TorusGeometry(K.wheel.r, .36, 8, 60), HALO, 0, 0, z)); for (let i = 0; i < 4; i++) { const b = M(cyl(.07, .07, K.wheel.r * 2, 6), WHITE, 0, 0, z); b.rotation.z = i * Math.PI / 4; wh.add(b); } } wh.add(M(cyl(.6, .6, 4.4, 20).rotateX(Math.PI / 2), glow('#ff5fd2', .5)));
-  { const f = [wh]; for (const z of [-2.5, 2.5]) for (const k of [-1, 1]) { const l = M(cyl(.18, .22, 9.4, 10), glow('#b07bff', .4), k * 2.2, 4.2, z); l.rotation.z = k * .5; f.push(l); } put(K.wheel.x, K.wheel.z, 120, f); }
   // Лабиринт
   { const L = K.walls; g.add(M(boxes(L.map(w => [w.x, w.h / 2, w.z, w.w, w.h, w.d])), glow('#ff6fb5', .3)), M(boxes(L.map(w => [w.x, w.h, w.z, w.w + .06, .12, w.d + .06])), WHITE), M(boxes(L.map(w => [w.x, w.h * .5, w.z, w.w + .04, .22, w.d + .04])), glow('#fff0c9', .3))); }
   // Влакче: релси, подпори и вагончета
@@ -67,7 +61,6 @@ export function parkDraw(W) {
     for (const [q, s] of sw) s.rotation.z = q.a;
     bm.position.set(B.x, B.y, B.z); bm.rotation.set(B.rx, 0, B.rz);
     const G = S && S.game; mm.forEach((m, i) => { const on = G && G.k == 'memo' && G.lit == i; m.emissiveIntensity = on ? 1.1 : G && G.k == 'memo' ? .1 : .3 + .15 * Math.sin(t * 2 + i); });
-    const ca = -ti * .45; top.rotation.y = rods.rotation.y = ca; wh.rotation.z = ti * K.wheel.s;
     const R = S && S.ride && S.ride.k == 'train' ? S.ride.s : 0; cars.forEach((o, i) => { let s = R + 1.2 - i * 2.35; if (s < 0) s = R ? 0 : s; const p = C.pos(Math.max(0, s)), d = C.dir(Math.max(.5, s)); o.position.set(p[0] + (s < 0 ? s : 0), p[1] + .45, p[2]); o.rotation.order = 'YZX'; o.rotation.y = -Math.atan2(d[2], d[0]); o.rotation.z = Math.asin(d[1]); });
     for (const [h, a, b] of ho) { const k = Math.min(1, h.open) * 1.75; a.rotation.z = k; b.rotation.z = -k; }
     const u = G && G.k == 'ginger' && G.up; gm.visible = !!u; if (u) { const k = Math.min(1, (G.t - u.t0) * 5, (G.off - G.t) * 5); gm.position.set(u.x, (k - 1) * 2.4, u.z); gm.rotation.y = Math.atan2(eye.x - u.x, eye.z - u.z) + Math.sin(t * 9) * .15; }
