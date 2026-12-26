@@ -11,11 +11,6 @@ export function park({ low, at, pad, arenas, curve, LOW }) {
   const slide = (pt, tube = 0) => K.sl.push(curve(pt, tube));
   const F = K.floor = box(17, 0, 11, 216, 168, { kind: 'floor' });
 
-  // Батути от маршмелоу
-  spot('Подскачащи маршмелоута', 'Скачай по тях и хващай бонбоните!', -72, 3, 11);
-  for (let i = 0; i < 9; i++) { const x = -77 + i % 3 * 5, z = -2 + (i / 3 | 0) * 5; box(x, .5, z, 3.4, 3.4, { kind: 'spring', round: 1, pow: i == 4 ? 25 : 17, hue: i % 2 ? '#ff9fe0' : '#ffffff', soft: 1 }); sweet(x, i == 4 ? 9 : 4.6, z); }
-  box(-63, 7, 3, 4.5, 4.5, { round: 1, hue: '#b0e6ff' }); sweet(-63, 8.2, 3); sweet(-62, 8.2, 4);
-
   // Люлки
   spot('Люлките', 'Качи се и скочи, когато летиш напред!', -40, 3, 11, -53);
   for (const z of [-4, 3, 10]) K.swings.push({ x: -47, y: 7.2, z, L: 6, a: 0, A: 0, t: 0 });
