@@ -21,22 +21,15 @@ export function parkDraw(W) {
     put(q.x, q.z, 80, [M(ring(q.r, .06), flat(q.hue), 0, .04, 0), M(ring(q.r, .22), HALO, 0, .04, 0)]); }
   // Неонови пързалки
   for (const c of K.sl) { g.add(slideMesh(c)); const p = c.pos(0); put(p[0], p[2], 70, [M(ring(1.1, .07), WHITE, 0, p[1] + .1, 0), M(ring(1.1, .25), HALO, 0, p[1] + .1, 0)]); }
-  // Подпори на планината, тройната пързалка и тортата
+  // Подпори на планината и тройната пързалка
   const post = (x, z, h, c) => put(x, z, 110, [M(cyl(.2, .26, h, 10), glow(c, .4), 0, h / 2, 0), M(cyl(.3, .3, .3, 10), WHITE, 0, h * .5, 0)]);
   for (const p of W.low) if (p.lad && p.free) for (const u of [-1, 1]) for (const v of [-1, 1]) post(p.x + u * (p.w / 2 - .3), p.z + v * (p.d / 2 - .3), p.y - .5, p.hue);
   { const s = cone('#ff9fe0', 1.5); s.position.y = 15; put(-61, 38.2, 120, s); }
-  put(78, 82, 100, [M(cyl(.22, .22, 1.7, 12), glow('#7fd0ff', .4), 0, 6.3, 0), M(new T.ConeGeometry(.24, .7, 12), flat('#ffb000'), 0, 7.5, 0), ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => M(ball(.42, 12, 9), glow('#fff6e8', .4), Math.cos(i / 12 * 6.283) * 8.2, 1.75, Math.sin(i / 12 * 6.283) * 8.2))]);
   // Люлки
   const sw = K.swings.map(q => { const s = at(new T.Group(), 0, q.y, 0); s.add(...[-.55, .55].map(z => M(cyl(.04, .04, q.L, 6), WHITE, 0, -q.L / 2, z)), M(new T.RoundedBoxGeometry(.8, .16, 1.5, 2, .06), glow('#ff5fd2', .5), 0, -q.L - .08, 0)); const f = [s, M(cyl(.12, .12, 3, 10).rotateX(Math.PI / 2), glow('#ffe14a', .5), 0, q.y, 0)]; for (const z of [-1.5, 1.5]) for (const k of [-1, 1]) { const l = M(cyl(.11, .11, 7.7, 8), glow('#45c8ff', .5), k * 1.35, q.y / 2, z); l.rotation.z = k * .37; f.push(l); } put(q.x, q.z, 90, f); return [q, s]; });
   for (let m = 4; m <= 20; m += 4) put(K.swings[0].x + m, 3, 60, [M(boxes([[0, .03, 0, .16, .03, 18]]), WHITE), Object.assign(M(new T.PlaneGeometry(2.2, 1.1).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), flat('#ffffff', { map: sign([[m + ' м', 170, 128]], '#7fd0ff', 512), transparent: true, depthWrite: false }), .9, .06, 8))]);
-  // Футбол
-  const B = K.ball, bm = new T.Group(), dots = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]; bm.add(M(ball(B.r, 28, 20), glow('#ff6fcf', .35)), ...dots.map(([x, y, z], i) => M(ball(.34, 14, 10), glow(['#ffe14a', '#5affea', '#ffffff'][i % 3], .4), x * .76, y * .76, z * .76))); g.add(bm);
-  { const w = B.x2 - B.x1, d = B.z2 - B.z1, cx = (B.x1 + B.x2) / 2, L = [[0, .25, -d / 2, w, .5, .25], [0, .25, d / 2, w, .5, .25]]; for (const s of [-1, 1]) for (const k of [-1, 1]) L.push([s * w / 2, .25, k * (d / 4 + 1.6), .25, .5, d / 2 - 3.2]); const goal = s => { const o = new T.Group(); o.add(M(boxes([[0, 1.5, -3.2, .22, 3, .22], [0, 1.5, 3.2, .22, 3, .22], [0, 3, 0, .22, .22, 6.6]]), WHITE)); const n = []; for (let i = -3; i <= 3; i++) n.push([s * 1.5, 1.4, i, .05, 2.8, .05]); for (let i = 0; i < 4; i++) n.push([s * 1.5, i * .9 + .1, 0, .05, .05, 6]); o.add(M(boxes(n), flat('#ffffff', { transparent: true, opacity: .55 }))); return at(o, s * w / 2, 0, 0); };
-    put(cx, (B.z1 + B.z2) / 2, 95, [M(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), flat('#12804a'), 0, .02, 0), M(boxes(L), glow('#4dff9d', .5)), M(boxes([[0, .04, 0, .14, .02, d]]), WHITE), M(ring(2.6, .07), WHITE, 0, .04, 0), goal(-1), goal(1)]); }
   // Повтори светлините
   const mm = K.memo.map((p, i) => { const m = glow(MEMO[i], .15), o = put(p.x, p.z, 80, [M(cyl(2.1, 2.1, .3, 40), m, 0, .15, 0), M(ring(2.1, .08), WHITE, 0, .28, 0)]); return m; });
-  // Лабиринт
-  { const L = K.walls; g.add(M(boxes(L.map(w => [w.x, w.h / 2, w.z, w.w, w.h, w.d])), glow('#ff6fb5', .3)), M(boxes(L.map(w => [w.x, w.h, w.z, w.w + .06, .12, w.d + .06])), WHITE), M(boxes(L.map(w => [w.x, w.h * .5, w.z, w.w + .04, .22, w.d + .04])), glow('#fff0c9', .3))); }
   // Влакче: релси, подпори и вагончета
   const rail = flat('#ffffff'), C = K.track; g.add(tube(C, .1, rail, -.7), tube(C, .1, rail, .7), tube(C, .24, glow('#7a4326', .35), 0));
   { const L = []; for (let s = 0; s < C.len; s += 14) { const p = C.pos(s); if (p[1] > 2.5) put(p[0], p[2], 120, [M(cyl(.18, .24, p[1], 8), glow('#8a4fd0', .4), 0, p[1] / 2, 0)]); } }
@@ -59,7 +52,6 @@ export function parkDraw(W) {
     for (const [o, x, z, r] of parts) o.visible = Math.hypot(x - eye.x, z - eye.z) < r * far;
     for (const [b, x, z] of face) b.rotation.y = Math.atan2(eye.x - x, eye.z - z);
     for (const [q, s] of sw) s.rotation.z = q.a;
-    bm.position.set(B.x, B.y, B.z); bm.rotation.set(B.rx, 0, B.rz);
     const G = S && S.game; mm.forEach((m, i) => { const on = G && G.k == 'memo' && G.lit == i; m.emissiveIntensity = on ? 1.1 : G && G.k == 'memo' ? .1 : .3 + .15 * Math.sin(t * 2 + i); });
     const R = S && S.ride && S.ride.k == 'train' ? S.ride.s : 0; cars.forEach((o, i) => { let s = R + 1.2 - i * 2.35; if (s < 0) s = R ? 0 : s; const p = C.pos(Math.max(0, s)), d = C.dir(Math.max(.5, s)); o.position.set(p[0] + (s < 0 ? s : 0), p[1] + .45, p[2]); o.rotation.order = 'YZX'; o.rotation.y = -Math.atan2(d[2], d[0]); o.rotation.z = Math.asin(d[1]); });
     for (const [h, a, b] of ho) { const k = Math.min(1, h.open) * 1.75; a.rotation.z = k; b.rotation.z = -k; }

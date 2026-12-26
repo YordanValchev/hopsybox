@@ -5,35 +5,27 @@ const TAU = Math.PI * 2, any = n => Math.random() * n | 0;
 
 export function park({ low, at, pad, arenas, curve, LOW }) {
   const box = (x, y, z, w, d, o = {}) => { at(x - w / 2, y, z, 0); return low(0, 0, w, d, 0, { th: .5, free: 1, ...o }); };
-  const K = { P: [], spots: [], sl: [], swings: [], hatches: [], walls: [], candy: [], keys: [], memo: [], floor: null };
+  const K = { P: [], spots: [], sl: [], swings: [], hatches: [], candy: [], memo: [], floor: null };
   const spot = (n, t, x, z, r, sx = x - r, sz = z) => K.spots.push({ n, t, x, z, r, sx, sz, hue: SWEET[K.spots.length % 6] });
   const sweet = (x, y, z) => K.candy.push({ i: K.candy.length, x, y, z, t: 0 });
   const slide = (pt, tube = 0) => K.sl.push(curve(pt, tube));
   const F = K.floor = box(17, 0, 11, 216, 168, { kind: 'floor' });
 
-  // 1. Батути от маршмелоу
+  // Батути от маршмелоу
   spot('Подскачащи маршмелоута', 'Скачай по тях и хващай бонбоните!', -72, 3, 11);
   for (let i = 0; i < 9; i++) { const x = -77 + i % 3 * 5, z = -2 + (i / 3 | 0) * 5; box(x, .5, z, 3.4, 3.4, { kind: 'spring', round: 1, pow: i == 4 ? 25 : 17, hue: i % 2 ? '#ff9fe0' : '#ffffff', soft: 1 }); sweet(x, i == 4 ? 9 : 4.6, z); }
   box(-63, 7, 3, 4.5, 4.5, { round: 1, hue: '#b0e6ff' }); sweet(-63, 8.2, 3); sweet(-62, 8.2, 4);
 
-  // 2. Люлки
+  // Люлки
   spot('Люлките', 'Качи се и скочи, когато летиш напред!', -40, 3, 11, -53);
   for (const z of [-4, 3, 10]) K.swings.push({ x: -47, y: 7.2, z, L: 6, a: 0, A: 0, t: 0 });
 
-  // 3. Пиано
-  spot('Пианото', 'Стъпвай по клавишите!', 0, 3, 13, -14.5, -3);
-  for (let i = 0; i < 14; i++) K.keys.push(box(-12.4 + i * 2.05, .35, 3, 1.95, 9, { kind: 'key', key: i, hue: `hsl(${i * 25},95%,64%)`, th: .35 }));
-
-  // 4. Футбол с гигантска дъвка
-  spot('Футбол', 'Избутай топката във вратата!', 40, 3, 14, 26.5, -7);
-  K.ball = { x: 38, z: 3, y: 1, r: 1, vx: 0, vz: 0, x0: 38, z0: 3, x1: 27, x2: 53, z1: -6, z2: 12, rx: 0, rz: 0, goals: 0, wait: 0 };
-
-  // 5. Повтори светлините
+  // Повтори светлините
   spot('Повтори светлините', 'Стъпи на „Старт“', 74, 3, 9, 64.5, -4);
   [[-3, -3], [3, -3], [3, 3], [-3, 3]].forEach(([u, v], i) => K.memo.push(box(74 + u, .3, 3 + v, 4.2, 4.2, { kind: 'own', memo: i, round: 1, th: .3 })));
   arenas.memo = { k: 'memo', ground: 1, x: 74, y: 0, z: 3, tiles: [] };
 
-  // 7. Планината: стълби, мрежа с лазер и три неонови пързалки
+  // Планината: стълби, мрежа с лазер и три неонови пързалки
   spot('Сладоледената планина', 'Изкатери се и избери пързалка!', -70, 36, 11, -83, 30);
   box(-76, 5, 36, 5.5, 5.5, { lad: 5, cw: .9, hue: '#ff9fe0' }); box(-69.75, 10, 36, 5.5, 6, { lad: 5, cw: 2.4, net: 1, zap: [[-1.1, 2.6]], hue: '#8fe8ff' }); box(-62.75, 15, 36, 7, 7, { lad: 5, cw: .9, hue: '#ffe48a' });
   sweet(-76, 6.2, 37.6); sweet(-69.7, 11.2, 37.8); for (const k of [-1.6, 0, 1.6]) sweet(-63.5 + k, 16.2, 34);
@@ -41,45 +33,27 @@ export function park({ low, at, pad, arenas, curve, LOW }) {
   slide([[-62.75, 15, 39.3], [-62.75, 14.6, 42], [-59, 11.6, 47], [-67, 8, 51], [-60, 4.4, 56], [-64, 1.4, 62], [-64, .4, 67]]);
   slide([[-69.75, 10, 33.2], [-69.75, 9.6, 31], [-74, 6.6, 27], [-67, 3.4, 23.5], [-70, .9, 18.5], [-70, .4, 15.5]]);
 
-  // 8. Дъжд от бонбони
+  // Дъжд от бонбони
   spot('Дъжд от бонбони', 'Стъпи на „Старт“', -28, 36, 10, -39.5, 30);
   arenas.rain = { k: 'rain', ground: 1, x: -28, y: 0, z: 36, tiles: [] };
-  // 9. Курабийките
+  // Курабийките
   spot('Хвани курабийката', 'Стъпи на „Старт“', 6, 36, 10, -6, 30);
   K.holes = [[0, 0], [5, 0], [-5, 0], [2.6, 5], [-2.6, 5], [2.6, -5], [-2.6, -5]].map(([u, v]) => [6 + u, 36 + v]);
   arenas.ginger = { k: 'ginger', ground: 1, x: 6, y: 0, z: 36, tiles: [] };
 
-  // 10. Лабиринт
-  spot('Бонбоненият лабиринт', 'Съкровището е в средата!', 42, 36, 14, 27, 30.5);
-  { const N = 7, S = 3.7, X = 42 - N * S / 2, Z = 36 - N * S / 2, open = new Set(), seen = new Set(['0,3']), st = [[0, 3]]; let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-    while (st.length) { const [i, j] = st[st.length - 1], o = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i + a, j + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && !seen.has(a + ',' + b)); if (!o.length) { st.pop(); continue; } const q = o[r() * o.length | 0]; seen.add(q + ''); open.add([[i, j], q].map(String).sort().join('|')); st.push(q); }
-    open.add('2,3|3,3').add('4,3|5,3');   // малко по-лесно
-    const w = (x, z, a, b) => K.walls.push({ x, z, w: a, d: b, h: 1.9 });
-    for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) {
-      if (!(i == 0 && j == 3) && (i == 0 || i == N || !open.has([[i - 1, j], [i, j]].map(String).sort().join('|')))) w(X + i * S, Z + (j + .5) * S, .4, S + .4);
-      if (i == 0 || i == N || !open.has([[j, i - 1], [j, i]].map(String).sort().join('|'))) w(X + (j + .5) * S, Z + i * S, S + .4, .4);
-    }
-    for (const [u, v] of [[0, 0], [.9, .5], [-.9, .5], [0, -.9]]) sweet(42 + u, 1, 36 + v); sweet(X + S * .5, 1, Z + S * .5); sweet(X + S * 6.5, 1, Z + S * 6.5); sweet(X + S * 6.5, 1, Z + S * .5); }
-
-  // 11. Тройната пързалка
+  // Тройната пързалка
   spot('Тройната пързалка', 'Коя е най-бърза?', 100, 36, 13, 82, 27);
   box(88, 9, 36, 5.5, 15, { lad: 9, cw: .9, hue: '#c9a6ff' }); sweet(88, 10.2, 31); sweet(88, 10.2, 41);
   slide([[90.5, 9, 30.5], [93, 8.6, 30.5], [97, 5.4, 30.5], [101, 5.8, 30.5], [105, 2.4, 30.5], [109, 2.5, 30.5], [113, .5, 30.5], [116, .4, 30.5]]);
   slide([[90.5, 9, 36], [93, 8.6, 36], [98, 6.4, 38], [103, 4, 34], [108, 1.7, 37.5], [113, .5, 36], [116, .4, 36]], 1);
   slide([[90.5, 9, 41.5], [93, 8.6, 41.5], [100, 7, 42], [106, 5.6, 47], [101, 4.2, 52], [95, 2.8, 47], [101, 1.4, 42.8], [110, .5, 43], [114, .4, 43]]);
 
-  // 13. Лазерната писта
+  // Лазерната писта
   spot('Лазерната писта', 'Мини докрай, без да те хване лазер!', 82, -56, 22, 57, -62);
   box(82, .3, -56, 46, 6, { hue: '#4a3aa8', th: .3, laser: 1, haz: [{ k: 'gate', u: -17, s: .24, ph: 0 }, { k: 'line', u: -13 }, { k: 'line', u: -6.5 }, { k: 'prop', u: 0, s: 1.5, ph: 0 }, { k: 'gate', u: 5, s: .3, ph: .4 }, { k: 'line', u: 10 }, { k: 'swing', u: 14.5, s: 1.6, ph: 1 }, { k: 'gate', u: 19, s: .3, ph: .8 }] });
   for (const v of [-2, -1, 0, 1, 2]) sweet(107.5, 1, -56 + v * 1.3); sweet(72, 1.5, -56); sweet(89, 1.5, -56);
 
-  // 14. Тортата: скачаш от етаж на етаж и се пускаш
-  spot('Тортата', 'Качи се до свещичката!', 78, 82, 10, 67, 78);
-  [[8.5, 1.7, '#ffb3d9'], [5.8, 3.6, '#fff0c9'], [3.2, 5.5, '#b98cff']].forEach(([r, y, hue]) => box(78, y, 82, r * 2, r * 2, { round: 1, hue, th: 1.9 })); K.cake = { x: 78, z: 82 };
-  for (let i = 0; i < 5; i++) sweet(78 + Math.cos(i * 1.257) * 7, 2.9, 82 + Math.sin(i * 1.257) * 7); sweet(78, 6.7, 80); 
-  slide([[80.6, 5.5, 82], [82.5, 5.2, 82], [87, 3.6, 80], [92, 2, 83], [97, .6, 81], [100, .4, 81]]);
-
-  // 15. Шоколадовото влакче: обикаля целия парк
+  // Шоколадовото влакче: обикаля целия парк
   spot('Шоколадовото влакче', 'Стъпи до вагончето и се дръж!', -2, 62, 7, -9, 66);
   K.track = curve([[-2, .9, 60], [8, .9, 60], [20, 2.4, 61], [32, 6.5, 65], [50, 11, 68], [70, 13, 68], [90, 9.5, 68], [106, 5, 66], [117, 7, 56], [120, 12, 38], [116, 14.5, 22], [100, 10, 18.5], [82, 4.5, 19], [62, 9, 19.5], [44, 13, 19], [24, 6, 19.5], [4, 3.4, 18.5], [-16, 9, 19], [-40, 14, 19.5], [-64, 10, 15], [-82, 6, 20], [-87, 9, 36], [-85, 13, 54], [-74, 14, 72], [-60, 12, 80], [-48, 9.5, 74], [-54, 7.5, 64], [-64, 6, 72], [-54, 4.6, 82], [-38, 3, 78], [-24, 1.6, 66], [-12, .9, 60.5], [-2, .9, 60]], 0);
   K.station = { x: -2, z: 62.6 };
@@ -95,27 +69,16 @@ export function park({ low, at, pad, arenas, curve, LOW }) {
 
 const local = (p, x, z) => { const dx = x - p.x, dz = z - p.z; return [dx * p.c + dz * p.n, dz * p.c - dx * p.n]; };
 export function parkStep(s, inp, dt) {
-  const W = s.W, K = W.park, t = s.t; s.warp = Math.max(0, (s.warp || 0) - dt);
+  const W = s.W, K = W.park; s.warp = Math.max(0, (s.warp || 0) - dt);
   for (const c of K.candy) { if (c.t > 0) { c.t -= dt; continue; } if (!s.dead && Math.hypot(c.x - s.x, (c.y - s.y - .8) * .8, c.z - s.z) < 1.3) { c.t = 25; s.candy = (s.candy || 0) + 1; s.gem = [c.x, c.y, c.z]; s.ev.push('candy'); } }
   for (const h of K.hatches) h.open = Math.max(0, h.open - dt * 1.6);
   for (const q of K.swings) if (!(s.ride && s.ride.q == q)) { q.t += dt; q.A = Math.max(0, q.A - dt * .25); q.a = Math.sin(q.t * 1.95) * q.A; }
-  // Топката
-  { const b = K.ball, d = Math.hypot(b.x - s.x, b.z - s.z); if (b.wait > 0 && (b.wait -= dt) <= 0) Object.assign(b, { x: b.x0, z: b.z0, vx: 0, vz: 0 });
-    if (!s.ride && !s.slide && d < b.r + .45 && s.y < 1.9) { const nx = (b.x - s.x) / (d || 1), nz = (b.z - s.z) / (d || 1), v = Math.max(8, Math.hypot(s.vx, s.vz) * 1.9); if (b.vx * nx + b.vz * nz < v) { b.vx = nx * v; b.vz = nz * v; if (!b.kick || t - b.kick > .3) s.ev.push('kick'); b.kick = t; } }
-    const f = Math.exp(-dt * .9); b.vx *= f; b.vz *= f; b.x += b.vx * dt; b.z += b.vz * dt; b.rx += b.vz * dt; b.rz -= b.vx * dt;
-    const goal = Math.abs(b.z - 3) < 3.2; if (b.z < b.z1 + b.r) { b.z = b.z1 + b.r; b.vz = Math.abs(b.vz) * .8; } if (b.z > b.z2 - b.r) { b.z = b.z2 - b.r; b.vz = -Math.abs(b.vz) * .8; }
-    if (!b.wait && goal && (b.x > b.x2 || b.x < b.x1)) { b.goals++; b.wait = 1.6; s.goals = b.goals; s.gem = [b.x, 1.5, b.z]; s.ev.push('goal'); }
-    if (!goal && !b.wait) { if (b.x < b.x1 + b.r) { b.x = b.x1 + b.r; b.vx = Math.abs(b.vx) * .8; } if (b.x > b.x2 - b.r) { b.x = b.x2 - b.r; b.vx = -Math.abs(b.vx) * .8; } }
-    if (b.x < b.x1 - 1.5) { b.x = b.x1 - 1.5; b.vx = 0; } if (b.x > b.x2 + 1.5) { b.x = b.x2 + 1.5; b.vx = 0; } }
   if (s.dead || s.slide || s.ride) return;
-  // Граници и стени
+  // Граници
   s.x = Math.max(-90, Math.min(124, s.x)); s.z = Math.max(-72, Math.min(94, s.z));
-  s.hi2 = 0;
-  if (s.y < 1.8) for (const w of K.walls) { const dx = s.x - w.x, dz = s.z - w.z, a = w.w / 2 + .42 - Math.abs(dx), b = w.d / 2 + .42 - Math.abs(dz); if (a > 0 && b > 0) { if (a < b) s.x += Math.sign(dx) * a; else s.z += Math.sign(dz) * b; } }
-  if (Math.abs(s.x - 42) < 13.4 && Math.abs(s.z - 36) < 13.4) s.hi2 = 1;
   // Ниските неща се качват сами, без скок
   if (s.g) for (const p of W.low) if (p != s.g && p.on && p.y > s.y + .01 && p.y <= s.y + .55 && p.kind != 'spring') { const [u, v] = local(p, s.x, s.z); if (p.round ? Math.hypot(u, v) < p.w / 2 : Math.abs(u) < p.w / 2 && Math.abs(v) < p.d / 2) { s.g = p; s.y = s.lastY = p.y; break; } }
-  if (s.g != s.pg) { if (s.g && s.g.kind == 'key') { s.note = s.g.key; s.g.hit = t; s.ev.push('note'); } if (s.g && s.sw != null) { const m = Math.round(Math.abs(s.x - s.sw)); s.sw = null; if (m > 2) { s.res = { k: 'swing', score: m }; s.ev.push('gend'); } } s.pg = s.g; }
+  if (s.g != s.pg) { if (s.g && s.sw != null) { const m = Math.round(Math.abs(s.x - s.sw)); s.sw = null; if (m > 2) { s.res = { k: 'swing', score: m }; s.ev.push('gend'); } } s.pg = s.g; }
   // Къде сме
   const sp = K.spots.find(q => Math.hypot(q.x - s.x, q.z - s.z) < q.r); if (sp && sp != s.spot && !s.game) { s.spot = sp; s.ev.push('spot'); }
   if (!s.g && s.vy > 0) return;
