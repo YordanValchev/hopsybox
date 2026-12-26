@@ -95,8 +95,8 @@ export function parkRide(s, inp, dt) {
     s.x = q.x + Math.sin(q.a) * q.L; s.y = q.y - Math.cos(q.a) * q.L; s.z = q.z; s.lastY = s.y; s.face = 0; s.yaw = turn(s.yaw, 0, 2.5 * dt); s.pitch = q.a;
     if (inp.tap && r.t > .5) { const v = Math.cos(q.t * w) * q.A * w * q.L; s.ride = null; s.vx = Math.cos(q.a) * v * 1.35; s.vy = 8 + Math.max(0, Math.sin(q.a) * v); s.fly = 1; s.sw = q.x; s.warp = 1.2; s.ev.push('cannon'); }
   } else {
-    const c = K.track, d = c.dir(r.s); r.v = Math.max(8, Math.min(27, r.v + (-d[1] * 24 + (14 - r.v) * .7) * dt)); r.s += r.v * dt; const p = c.pos(r.s);
-    s.x = p[0]; s.y = p[1] + .55; s.z = p[2]; s.lastY = s.y; s.face = Math.atan2(d[2], d[0]); s.yaw = turn(s.yaw, s.face, 3.2 * dt); s.pitch = Math.asin(d[1]);
+    const c = K.track, d = c.dir(r.s); r.v = Math.max(15, Math.min(38, r.v + (-d[1] * 30 + (23 - r.v) * .8) * dt)); r.s += r.v * dt; const p = c.pos(r.s);
+    s.x = p[0]; s.y = p[1] + .55; s.z = p[2]; s.lastY = s.y; s.face = Math.atan2(d[2], d[0]); s.yaw = turn(s.yaw, s.face, 5 * dt); s.pitch = Math.asin(d[1]);
     if (r.s >= c.len - .5) { s.ride = null; s.x = K.station.x + 1; s.z = K.station.z + 2.2; s.y = .6; s.lastY = 0; s.warp = 1.5; s.ev.push('cp0'); }
   }
 }
