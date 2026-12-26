@@ -202,9 +202,9 @@ function size() { const r = $('stage').getBoundingClientRect(), w = Math.round(r
 const ro = new ResizeObserver(size); ro.observe($('stage'));
 const FIRE = ['#ffe14a', '#ff9d2e', '#ff5a2e'].map(c => new T.Color(c)), SPARK = ['#ffffff', '#7ff6ff'].map(c => new T.Color(c));
 // Какво пише на екрана по време на малка игра
-let gs = ''; const gText = (k, n) => k == 'rain' ? word(n, 'бонбон', 'бонбона') : k == 'ginger' ? word(n, 'курабийка', 'курабийки') : k == 'swing' ? 'Скочи ' + word(n, 'метър', 'метра') : k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : word(n, 'кръг', 'кръга');
+let gs = ''; const gText = (k, n) => k == 'rain' ? word(n, 'бонбон', 'бонбона') : k == 'swing' ? 'Скочи ' + word(n, 'метър', 'метра') : k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : word(n, 'кръг', 'кръга');
 function gameTip() {
-  const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'orbs' ? `Светлинки: ${n}\n${Math.ceil(30 - G.t)} сек` : G.k == 'rain' || G.k == 'ginger' ? `${gText(G.k, n)}\n${Math.max(0, Math.ceil(30 - G.t))} сек` : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
+  const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'orbs' ? `Светлинки: ${n}\n${Math.ceil(30 - G.t)} сек` : G.k == 'rain' ? `${gText(G.k, n)}\n${Math.max(0, Math.ceil(30 - G.t))} сек` : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
   if (x != gs) { gs = x; tip(x, 60, G.k == 'tiles' && G.t > 0 ? TILE[G.col || 0][1] : ''); }
 }
 function events() {

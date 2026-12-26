@@ -31,11 +31,6 @@ export function park({ low, at, pad, arenas, curve, LOW }) {
   // Дъжд от бонбони
   spot('Дъжд от бонбони', 'Стъпи на „Старт“', -28, 36, 10, -39.5, 30);
   arenas.rain = { k: 'rain', ground: 1, x: -28, y: 0, z: 36, tiles: [] };
-  // Курабийките
-  spot('Хвани курабийката', 'Стъпи на „Старт“', 6, 36, 10, -6, 30);
-  K.holes = [[0, 0], [5, 0], [-5, 0], [2.6, 5], [-2.6, 5], [2.6, -5], [-2.6, -5]].map(([u, v]) => [6 + u, 36 + v]);
-  arenas.ginger = { k: 'ginger', ground: 1, x: 6, y: 0, z: 36, tiles: [] };
-
   // Тройната пързалка
   spot('Тройната пързалка', 'Коя е най-бърза?', 100, 36, 13, 82, 27);
   box(88, 9, 36, 5.5, 15, { lad: 9, cw: .9, hue: '#c9a6ff' }); sweet(88, 10.2, 31); sweet(88, 10.2, 41);
@@ -57,7 +52,7 @@ export function park({ low, at, pad, arenas, curve, LOW }) {
   for (const [x, z] of [[-55, 19.5], [-20, 14], [21, 15], [58, 14], [90, 13], [-48, 52], [22, 54], [62, 56], [112, 56], [-84, -8], [44, -40], [116, -30], [-26, 84], [8, 84]]) K.hatches.push({ x, z, open: 0 });
   // Пътечки с бонбони и начало на игрите
   for (let i = 0; i < 26; i++) sweet(-62 + i * 6.4, 1, i % 2 ? -9.5 : -11); for (let i = 0; i < 12; i++) sweet(-20 + i * 2.6, 1, 50 + Math.sin(i * .8) * 1.5); for (let i = 0; i < 9; i++) sweet(Math.cos(i / 9 * TAU) * 4 + 8, 1, 74 + Math.sin(i / 9 * TAU) * 4);
-  pad(F, -39 - 17, 36 - 11, { act: 'play', to: arenas.rain, hue: '#2fdc6a', name: 'Старт' }); pad(F, -5.5 - 17, 36 - 11, { act: 'play', to: arenas.ginger, hue: '#2fdc6a', name: 'Старт' }); pad(F, 66 - 17, 3 - 11, { act: 'play', to: arenas.memo, hue: '#2fdc6a', name: 'Старт' });
+  pad(F, -39 - 17, 36 - 11, { act: 'play', to: arenas.rain, hue: '#2fdc6a', name: 'Старт' }); pad(F, 66 - 17, 3 - 11, { act: 'play', to: arenas.memo, hue: '#2fdc6a', name: 'Старт' });
   for (const [x, z] of [[-86, -22], [8, 68], [60, 62], [96, -14], [20, -38]]) pad(F, x - 17, z - 11, { act: 'up', hue: '#3f8bff', name: 'Нагоре' });
   return K;
 }
@@ -107,10 +102,6 @@ export function parkPlay(s, dt, finish) {
     G.next = (G.next || 0) - dt; if (G.next <= 0 && G.t < 28.5) { G.next = Math.max(.28, .55 - G.t * .008); const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 9; G.orbs.push({ x: A.x + Math.cos(a) * r, y: 13, z: A.z + Math.sin(a) * r, v: 5 + Math.random() * 2.5, bad: Math.random() < .2, c: any(6) }); }
     G.orbs = G.orbs.filter(o => { o.y -= o.v * dt; if (Math.hypot(o.x - s.x, o.z - s.z) < 1.25 && o.y < s.y + 2 && o.y > s.y - .5) { G.score = Math.max(0, G.score + (o.bad ? -2 : 1)); s.gem = [o.x, o.y, o.z]; s.ev.push(o.bad ? 'yuck' : 'gorb'); return 0; } return o.y > .2; });
     if (G.t > 30) finish(s, 1);
-  } else if (G.k == 'ginger') {
-    if (!G.up || G.t > G.off) { let i; do i = any(K.holes.length); while (G.up && G.up.i == i); G.up = { i, t0: G.t, x: K.holes[i][0], z: K.holes[i][1] }; G.off = G.t + Math.max(1.1, 2.1 - G.score * .045); }
-    if (Math.hypot(G.up.x - s.x, G.up.z - s.z) < 1.4 && s.y < 2) { G.score++; s.gem = [G.up.x, 1.2, G.up.z]; s.ev.push('gorb'); G.off = G.t; }
-    if (G.t > 30) { G.up = null; finish(s, 1); }
   } else {
     // Първо показва реда, после чака същия ред от играча
     if (!G.seq) { G.seq = [any(4)]; G.mode = 0; G.at = G.t + .4; G.i = 0; }
