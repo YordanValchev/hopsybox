@@ -109,7 +109,7 @@ export function build(seed = 1, lv = null) {
       vanishz() { for (let i = 0; i < n + 4; i++) { const p = van(g * .72, 2.9, Math.sin(i * .9) * 2.2, .1); if (i == 5) gem(p); } },
       doors() { D3 = doors(40, [-12, 0, 12]); },
       glass() { glasses(6 + (lv.i > 14 ? 4 : 0)); },
-      slide() { ride([[2.6, 0, 0], [6, -.3, 0], [13, -2.6, -2.5], [22, -6, 2], [29, -7.8, 0], [34, -8, 0]], 0); },
+      slide() { ride([[2.6, 0, 0], [6, -.3, 0], [13, -2.8, 0], [21, -6, 0], [28, -7.8, 0], [34, -8, 0]], 0); },
       spiral() { const t = [[3.4, 0, 0], [7.4, -.4, 0]]; for (let i = 0; i <= 8; i++) t.push([15.4 + Math.sin(i * PI / 4) * 8.5, -1.4 - i * .92, 8 - Math.cos(i * PI / 4) * 8.5]); t.push([22, -9.8, 0], [28, -10.3, 0], [33, -10.4, 0]); ride(t, 1); },
       beam() { beam(10); add(.4, 0, 3.6, 3.6); gem(beam(12, 0, { haz: [{ k: 'swing', u: 1, s: 1.5 * k, ph: 0 }] }), 4); add(.4, 0, 3.6, 3.6); },
       balls() { for (let i = 0; i < n; i++) { const p = ball(g * .9, 2.8, Math.sin(i * 1.3) * 1.2, .15); if (i == 2) gem(p); } },
@@ -238,16 +238,18 @@ for (let i = 0; i < 6; i++) { at(q[0] - 21.5 + i, .5 + i * .5, q[1], 0); low(0, 
   const PK = park({ P, low, at, haz: 1, pad, arenas, spin, curve, LOW });
   { const l = P[cps[cps.length - 1]]; pad(l, 0, 0, { act: 'star', to: fin.p, hue: '#ffcf1f', name: 'Към звездата' }); }
   const dives = pads, high = P.filter(p => p.zone != LOW), taken = [];
-  // Пързалка надолу има от началото, а после само там, където под нея и около нея е свободно
-  const room = p => { const a = p.dir == null ? p.h : p.dir, c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, X = p.x + c * u + n * u + n * 5.6 - c * 4, Z = p.z + n * u - c * u - c * 5.6 - n * 4;
-    return p.sl == null && p.cp < cps.length - 1 && X > -82 && X < 116 && Z > -64 && Z < 86 && freeAt(X, Z, 7) && taken.every(q => Math.hypot(q[0] - X, q[1] - Z) > 22) && !high.some(o => o != p && o.y < p.y + 2 && Math.hypot(o.x - X, o.z - Z) < 8 + Math.max(o.w, o.d) / 2) && !slides.some(s => [...Array(50).keys()].some(i => { const q = s.pos(i / 49 * s.len); return q[1] < p.y + 3 && Math.hypot(q[0] - X, q[2] - Z) < 11; })) && taken.push([X, Z]); };
+  // Стълба до пода има от началото на нивото, а после само там, където под нея е свободно. Синият кръг е до горния ѝ край
+  const ladder = (p, must) => {
+    const a = p.dir == null ? p.h : p.dir, c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 2; if (p.sl != null || p.cp == cps.length - 1) return 0;
+    for (const k of [-1, 1]) {
+      const e = p.d / 2, on = v => [p.x + c * u - n * v * k, p.z + n * u + c * v * k], [X, Z] = on(e + .8);
+      if (!must && (X < -88 || X > 122 || Z < -70 || Z > 92 || !freeAt(X, Z, 2.5) || PK.hatches.concat(dives.filter(q => q.p.kind == 'floor')).some(q => Math.hypot(q.x - X, q.z - Z) < 6) || taken.some(q => Math.hypot(q[0] - X, q[1] - Z) < 20) || high.some(o => o != p && o.y < p.y + 3 && Math.hypot(o.x - X, o.z - Z) < 2.4 + Math.max(o.w, o.d) / 2) || slides.some(s => [...Array(50).keys()].some(i => { const q = s.pos(i / 49 * s.len); return q[1] < p.y + 3 && Math.hypot(q[0] - X, q[2] - Z) < 4; })))) continue;
+      const h = Math.atan2(-c * k, n * k), m = on(e), z0 = zone; zone = LOW; at(m[0], p.y - .03, m[1], h); const l = low(0, 0, 4, 3, 0, { kind: 'link', lad: p.y - .03, cw: .9, th: .5, free: 1, to: p }), r = on(e - 1.25); zone = z0;
+      taken.push([X, Z]); dives.push({ p, x: r[0], y: p.y, z: r[1], ladder: l }); return 1;
+    }
+  };
   const half = cps.slice(cps.length >> 1).map(i => P[i]);
-  for (const p of [P[cps[0]], ...(lv ? [half.find(room)] : [1, 2, 3, 4, 5, 6].map(k => cps.map(i => P[i]).filter(p => p.zone == k).find(room)))].filter(Boolean)) { const a = (p.dir == null ? p.h : p.dir), c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, v = -p.d / 2 + 1.25; const d = { p, x: p.x + c * u - n * v, y: p.y, z: p.z + n * u + c * v }, R = 5.6, N = Math.max(6, Math.round((p.y - 3) / 18 * 8)) / 8, ox = Math.max(-84, Math.min(118, d.x + n * R - c * 4)), oz = Math.max(-66, Math.min(88, d.z - c * R - n * 4)), b0 = Math.atan2(d.z - n * 4 - oz, d.x - c * 4 - ox), pt = [[d.x, d.y, d.z], [d.x - c * 2, d.y - .05, d.z - n * 2]];
-    // Истинска пързалка от синия кръг чак до пода
-    for (let i = 1; i <= N * 8; i++) { const w = b0 + i * Math.PI / 4, k = i / (N * 8), r = R + .8; pt.push([ox + Math.cos(w) * r, .5 + (d.y - .5) * Math.pow(1 - k, 1.05), oz + Math.sin(w) * r]); }
-    d.sl = curve(pt, 0); d.sl.from = 2.1; dives.push(d); }
-  // Стълба от пода до началото
-  { const p = P[cps[0]]; zone = LOW; at(p.x - p.w / 2, p.y - .03, p.z, 0); low(0, 0, 5.5, 5, 0, { kind: 'link', lad: p.y - .03, cw: .9, th: .5, free: 1 }); }
+  ladder(P[cps[0]], 1); if (lv) half.some(p => ladder(p)); else for (let k = 1; k < 7; k++) cps.map(i => P[i]).filter(p => p.zone == k).some(p => ladder(p));
 
   for (const p of P) if (p.main == null) p.main = 1;
   const W = { lv, P, gems, spins, slides, cps, glass, doors: D3, top, seed, dives, base, lend, low: P.filter(p => p.zone == LOW), high: P.filter(p => p.zone != LOW), arenas, park: PK, fin };
@@ -352,13 +354,12 @@ export function step(s, inp, dt) {
   if (s.ride) return parkRide(s, inp, dt);
   // Пързалка: води сама, с пръст се накланяш наляво и надясно
   if (s.slide) {
-    const o = s.slide, c = o.c; if (o.air) o.v = c.len / o.air * (.35 + 1.3 * Math.sin(Math.PI * Math.min(1, o.s / c.len + .02))); else o.v = Math.min(o.down ? 12 : 19, o.v + 16 * dt); o.s += o.v * dt; o.lat += (inp.mx * 1.15 - o.lat) * Math.min(1, dt * 5);
+    const o = s.slide, c = o.c; if (o.air) o.v = c.len / o.air * (.35 + 1.3 * Math.sin(Math.PI * Math.min(1, o.s / c.len + .02))); else o.v = Math.min(19, o.v + 16 * dt); o.s += o.v * dt; o.lat += (inp.mx * 1.15 - o.lat) * Math.min(1, dt * 5);
     const q = c.pos(o.s), d = c.dir(o.s), l = Math.hypot(d[0], d[2]) || 1, rx = -d[2] / l, rz = d[0] / l;
     if (o.air) o.lat = 0;
     s.x = q[0] + rx * o.lat; s.z = q[2] + rz * o.lat; s.y = q[1] + .12 + o.lat * o.lat * .3; s.face = Math.atan2(d[2], d[0]); s.yaw = turn(s.yaw, s.face, 5 * dt); s.lastY = s.y; s.g = null; s.pitch = Math.asin(d[1]);
     if (o.s >= c.len && o.air) { s.slide = null; s.zone = o.zone; s.open = 0; s.vx = s.vz = 0; s.vy = -1; s.y += .25; s.lastY = s.y; s.calm = 1; s.want = s.yaw = s.face = o.h; s.ev.push('jump'); return; }
     if (o.s >= c.len && c.fin) { s.slide = null; s.g = W.top; s.y = s.lastY = W.top.y; s.zone = W.top.zone; s.vx = s.vz = 0; s.won = .001; s.ev.push('win'); return; }
-    if (o.s >= c.len && o.down) { s.zone = LOW; s.open = 1; s.want = s.yaw; s.calm = 1.5; s.warp = 1.5; }
     if (o.s >= c.len) { s.slide = null; s.vx = d[0] * 9; s.vz = d[2] * 9; s.vy = 2.5; s.ev.push('jump'); }
     return;
   }
@@ -376,6 +377,7 @@ export function step(s, inp, dt) {
   s.climb = 0;
   for (const p of P) if (p.lad && s.y < p.y - .02 && s.y > p.y - p.lad - .6) {
     const [u, v] = local(p, s.x, s.z), e = -p.w / 2; if (Math.abs(v) > p.cw + .5 || u < e - .95 || u > e + .5) continue;
+    if (p.to && p.to.cp > s.cp) { if (s.g && !(s.lock > s.t)) { s.lock = s.t + 5; s.ev.push('lock'); } continue; }   // дотам първо се стига по трасето
     const push = wx * p.c + wz * p.n, lat = wz * p.c - wx * p.n; if (s.g && push < 1) break;
     if (p.zap && !calm) for (const [zv, zy] of p.zap) if (Math.abs(v - zv) < .95 && s.y + .8 > p.y - p.lad + zy - .75 && s.y + .8 < p.y - p.lad + zy + .75) return die(s);
     s.climb = push > 1 ? 1 : push < -1 ? -1 : .01; s.g = null; s.vy = 0; s.coyote = 0; s.y += (push > 1 ? 5.4 : push < -1 ? -4 : 0) * dt; s.lastY = s.y;
@@ -434,10 +436,10 @@ export function step(s, inp, dt) {
     if (pd.act == 'star') { flight(s, pd.to, pd.to.h, 2.6); s.ev.push('dive'); }
     else if (pd.act == 'up') { const p = s.from || P0(W, s); flight(s, p, p.dir == null ? p.h : p.dir); s.ev.push('back'); }
     else if (pd.act == 'play' && A.ground) { s.game = { A, k: A.k, t: -3.3, score: 0, orbs: [], n: 0 }; s.ev.push('gstart'); }
-    else if (!pd.act) { s.from = s.g; s.slide = { c: pd.sl, s: 0, v: 7, lat: 0, down: 1 }; s.g = null; s.ev.push('slide'); }
+    else if (!pd.act) { s.from = s.g; s.ride = { k: 'ladder', p: pd.ladder }; s.zone = LOW; s.g = null; s.ev.push('ladder'); }
     else { flight(s, A.spin ? { x: A.x - 5, y: A.y, z: A.z } : A, 0, 1.3); s.game = { A, k: A.k, t: -3.3, score: 0, orbs: [], n: 0 }; D.on = 0; for (const t of A.tiles) t.on = 1; s.ev.push('gstart'); }
   }
-  if (s.g && s.g.kind == 'link') { const p = W.P[W.cps[0]]; s.g = p; s.zone = p.zone; s.open = 0; s.y = s.lastY = p.y; s.want = p.h; s.safe = null; }
+  if (s.g && s.g.kind == 'link') { const l = s.g, p = l.to; s.x = l.x + l.c; s.z = l.z + l.n; s.vx = s.vz = 0; s.g = p; s.zone = p.zone; s.open = 0; s.y = s.lastY = p.y; s.want = p.h; s.safe = null; }
   if (s.g && s.g.kind == 'up') { const p = s.from || P0(W, s); flight(s, p, p.dir == null ? p.h : p.dir); s.ev.push('back'); }
   if (s.g && s.g.prize && !s.prize && Math.abs(s.x - s.g.x) + Math.abs(s.z - s.g.z) < 9) { s.prize = 1; s.ev.push('prize'); }
   if (s.g && s.g.kind == 'top' && !s.won && Math.hypot(s.x - s.g.x, s.z - s.g.z) < 2.6) { s.won = .001; s.ev.push('win'); }

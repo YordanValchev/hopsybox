@@ -1,6 +1,6 @@
 // До върха: правилата на играта (без рисуване). Кулата, платформите и физиката.
 import { curve } from '../zala/hall.js';
-import { spiral } from '../zala/star.js';
+import { chute } from '../zala/star.js';
 export const R = 14;          // колко далеч от центъра се вие пътят
 export const COL = 6;         // дебелина на кулата в средата
 export const PH = 1.6;        // височина на героя
@@ -110,11 +110,11 @@ export function build(T) {
   };
   cp(0, 0);
   T.plan.forEach((k, i) => { make[k](); if (i < T.plan.length - 1) cp(); });
-  // Краят: златният кръг те изстрелва високо, а оттам дълга пързалка се вие до звездата на върха
+  // Краят: златният кръг те изстрелва високо, а оттам дълга пързалка се спуска до звездата на върха
   const last = T.plan.length - 1;
   cp(1);
   const a = th;
-  const fin = spiral([0, y, 0], a, curve); P[P.length - 1].star = 1;
+  const fin = chute([0, y, 0], a, curve); P[P.length - 1].star = 1;
   P.push({ i: P.length, th: Math.atan2(fin.z, fin.x), r: Math.hypot(fin.x, fin.z), y: fin.y, w: 5.6, d: 5.6, h: .6, round: 1, kind: 'launch', stage: last, haz: [], fin: 1 }); const pad = P[P.length - 1];
   P.push({ i: P.length, th: a, r: 0, y, w: 15, d: 15, h: 1, round: 1, kind: 'top', stage: last, haz: [], fin: 1 });
   for (const p of P) Object.assign(p, { x: 0, py: p.y, z: 0, dx: 0, dy: 0, dz: 0, on: 1, tt: 0, sh: 0 });

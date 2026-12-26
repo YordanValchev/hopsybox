@@ -221,6 +221,8 @@ function events() {
     if (e == 'goal') { SND.win(); puff(...S.gem, 60, 8, 1.3); tip(`ГОЛ!\n${word(S.goals, 'гол', 'гола')}`, 2.4); }
     if (e == 'yuck') puff(...S.gem, 8, 3, .6, new T.Color('#ff2040'));
     if (e == 'pop') { snap = 1; trail = []; puff(S.x, .5, S.z, 24, 6, .8); }
+    if (e == 'ladder') tip('Слизаш по стълбата.\nНапред: пак нагоре', 2.6);
+    if (e == 'lock') tip('До тук първо се стига по трасето!\nИзползвай „Нагоре“', 3);
     if (e == 'cp0') { snap = 1; trail = []; }
     if (e == 'spring' && S.ride && S.ride.k == 'swing') tip('Люлей се!\nСкочи, когато летиш напред', 3.4);
     if (e == 'spot') tip(`${S.spot.n}\n${S.spot.t}`, 3);

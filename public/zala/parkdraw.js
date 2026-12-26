@@ -40,12 +40,12 @@ export function parkDraw(W) {
   // Бонбони за събиране
   const n = K.candy.length, im = [new T.InstancedMesh(ball(.34, 14, 10), new T.MeshLambertMaterial({ color: '#ffffff', emissive: '#555555' }), n), new T.InstancedMesh(new T.ConeGeometry(.24, .34, 8).rotateZ(Math.PI / 2), WHITE, n), new T.InstancedMesh(new T.ConeGeometry(.24, .34, 8).rotateZ(-Math.PI / 2), WHITE, n)], ob = new T.Object3D(), co = new T.Color(); im.forEach(m => { m.frustumCulled = false; g.add(m); }); K.candy.forEach((c, i) => im[0].setColorAt(i, co.set(SWEET[i % 6])));
   // Украса
-  [[-88, 12], [-70, 2], [-52, 6], [-52, -9], [-6, 6], [20, 8], [8, 22], [22, 20], [56, 18], [66, -8], [62, 28], [70, 46], [112, 22], [118, -8], [120, 50], [-30, 24], [-30, 52], [-8, 50], [34, 40], [42, 26], [-84, -40], [36, -46], [48, -66], [118, -66], [118, -44], [94, -36], [106, -30], [-60, 75], [-40, 74], [-18, 75], [2, 74], [30, 75], [50, 74], [72, 75], [92, 75]].filter(([x, z]) => freeAt(x, z, 1.5) || z > 69 && z < 81 && x > -72 && x < 108).forEach(([x, z], i) => { const k = 1 + i % 3 * .35, c = SWEET[i * 5 % 6], o = i % 3 == 0 ? lolly(c, k * 1.15) : i % 3 == 1 ? cane(i % 2 ? '#ff3b5e' : c, k * 1.1) : cone(c, k * .9); o.rotation.y = i * 1.7; put(x, z, 85, o); });
+  [[-88, 12], [-70, 1], [-52, 5], [-52, -9], [20, 12], [-8, 13], [22, -9], [58, -11], [98, 10], [97, -9], [118, 10], [120, -10], [-88, 44], [-84, -40], [36, -46], [48, -66], [118, -66], [118, -44], [94, -36], [106, -30], [-18, -42], [-6, 38], [12, 37], [30, 39], [66, 38], [84, 37], [102, 39]].filter(([x, z]) => freeAt(x, z, 1.5) || z > 34 && z < 42 && x > -12 && x < 105).forEach(([x, z], i) => { const k = 1 + i % 3 * .35, c = SWEET[i * 5 % 6], o = i % 3 == 0 ? lolly(c, k * 1.15) : i % 3 == 1 ? cane(i % 2 ? '#ff3b5e' : c, k * 1.1) : cone(c, k * .9); o.rotation.y = i * 1.7; put(x, z, 85, o).near = 4.5; });
 
   g.userData.tick = (t, ti, S, eye) => {
     g.visible = eye.y < 62; if (!g.visible) return;
     const far = S && S.zone == 7 ? 1 : .6;   // отгоре се рисува само близкото, за да върви леко
-    for (const [o, x, z, r] of parts) o.visible = Math.hypot(x - eye.x, z - eye.z) < r * far;
+    for (const [o, x, z, r] of parts) { const q = Math.hypot(x - eye.x, z - eye.z); o.visible = q < r * far && !(q < o.near && eye.y < 9); }
     for (const [b, x, z] of face) b.rotation.y = Math.atan2(eye.x - x, eye.z - z);
     for (const [q, s] of sw) s.rotation.z = q.a;
     const G = S && S.game; mm.forEach((m, i) => { const on = G && G.k == 'memo' && G.lit == i; m.emissiveIntensity = on ? 1.1 : G && G.k == 'memo' ? .1 : .3 + .15 * Math.sin(t * 2 + i); });
