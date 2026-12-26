@@ -2,8 +2,9 @@
 export const SWEET = ['#ff5fd2', '#45c8ff', '#ffe14a', '#4dff9d', '#ff9d2e', '#b07bff'];
 // Мястото на всяка атракция [x0, x1, z0, z1]. Нищо друго не се слага вътре
 export const PLOTS = [[-68, -26, -69, -43], [-10, 31, -69, -43], [54, 112, -63, -49], [-68, 86, -37, -14], [28, 52, -8, 16], [66, 93, -9, 17], [-28, 121, 18, 55], [-91, -72, -26, 6],
-  [-91, 125, 57, 95]];   // цялата дясна страна е празна нарочно
+  [-91, 125, 57, 95]];   // до дясната стена са четирите игри с картините. Стълбите от чекпойнтите стъпват между тях
 export const freeAt = (x, z, m = 0) => PLOTS.every(([a, b, c, d]) => x < a - m || x > b + m || z < c - m || z > d + m);
+export const FOOD = ['домат', 'сирене', 'гъба', 'маслина', 'чушка', 'царевица'];
 export const MEMO = ['#ff4d6d', '#2f9bff', '#ffd21f', '#2fdc6a'];
 const TAU = Math.PI * 2, any = n => Math.random() * n | 0;
 
@@ -12,7 +13,6 @@ export function park({ low, at, pad, arenas, curve, LOW }) {
   const K = { P: [], spots: [], memo: [], floor: null };
   const spot = (n, t, x, z, r, sx = x - r, sz = z) => K.spots.push({ n, t, x, z, r, sx, sz, hue: SWEET[K.spots.length % 6] });
   const F = K.floor = box(17, 0, 11, 216, 168, { kind: 'floor' });
-
 
   // Повтори светлините
   spot('Повтори светлините', 'Стъпи на „Старт“', 40, 4, 9, 30.5, -3);
@@ -32,6 +32,15 @@ export function park({ low, at, pad, arenas, curve, LOW }) {
   K.track = curve([[10, .9, 25], [24, .9, 25], [40, 4, 25], [58, 9, 26], [78, 13, 25], [97, 8, 26], [111, 5, 30], [116, 8, 38], [110, 11, 47], [94, 13, 50], [74, 8, 49], [54, 4, 50], [34, 9, 49], [14, 13, 50], [-6, 8, 49], [-19, 6, 45], [-23, 5, 37], [-18, 3.4, 29], [-6, 1.6, 25], [2, .9, 25], [10, .9, 25]], 0);
   K.station = { x: 10, z: 21.6 };
 
+  // До дясната стена: четири игри, всяка с картина над нея
+  const wall = (k, n, t, x) => { K.spots.push({ n, t, x, z: 82, r: 10, sx: x, sz: 82, hue: SWEET[K.spots.length % 6], pic: k }); arenas[k] = { k, ground: 1, x, y: 0, z: 82, tiles: [] }; pad(F, x - 17, 70.5 - 11, { act: 'play', to: arenas[k], hue: '#2fdc6a', name: 'Старт' }); };
+  wall('lava', 'Бягай от лавата', 'Стъпи на „Старт“', -72); wall('hide', 'Криеница', 'Стъпи на „Старт“', -35); wall('pizza', 'Моята пицария', 'Стъпи на „Старт“', 2); wall('tower', 'Кула с препятствия', 'Стъпи на „Старт“', 52);
+  K.lava = [[-5.5, -4], [0, -5], [5.5, -4], [-5.5, 4], [0, 5], [5.5, 4], [0, 0]].map(([u, v], i) => box(-72 + u, 1.2, 82 + v, 3, 3, { kind: 'own', lava: i, th: 1.2 }));
+  K.hide = [...Array(6).keys()].map(i => { const a = i / 6 * TAU + TAU / 12; return { a, x: -35 + Math.cos(a) * 5.6, z: 82 + Math.sin(a) * 5.6, up: 1, on: 1 }; });
+  K.food = FOOD.map((f, i) => { const a = i / 6 * TAU; return { x: 2 + Math.cos(a) * 7, z: 82 + Math.sin(a) * 7 }; });
+  // Кулата се вие нагоре около стълб
+  for (let i = 0; i < 9; i++) { const a = 2.6 + i * .72, w = i % 3 == 2 ? 2.2 : 2.8; box(52 + Math.cos(a) * 6, 1.3 + i * 1.35, 82 + Math.sin(a) * 6, w, w, { hue: SWEET[i % 6], round: i % 3 == 1 ? 1 : 0 }); }
+  K.goal = box(52, 13.2, 82, 6, 6, { hue: '#ffcf1f', round: 1 });
   // Начало на игрите
   pad(F, 69 - 17, 4 - 11, { act: 'play', to: arenas.rain, hue: '#2fdc6a', name: 'Старт' }); pad(F, 32 - 17, 4 - 11, { act: 'play', to: arenas.memo, hue: '#2fdc6a', name: 'Старт' });
   for (const [x, z] of [[-68, 9], [6, 12], [110, 8], [100, -20], [42, -58], [-18, -50]]) pad(F, x - 17, z - 11, { act: 'up', hue: '#3f8bff', name: 'Нагоре' });
@@ -46,6 +55,9 @@ export function parkStep(s, inp, dt) {
   s.x = Math.max(-90, Math.min(124, s.x)); s.z = Math.max(-72, Math.min(94, s.z));
   // Ниските неща се качват сами, без скок
   if (s.g) for (const p of W.low) if (p != s.g && p.on && p.y > s.y + .01 && p.y <= s.y + .55 && p.kind != 'spring') { const [u, v] = local(p, s.x, s.z); if (p.round ? Math.hypot(u, v) < p.w / 2 : Math.abs(u) < p.w / 2 && Math.abs(v) < p.d / 2) { s.g = p; s.y = s.lastY = p.y; break; } }
+  // Стените в криеницата са плътни
+  for (const q of K.hide) if (q.on && s.y < 2.4) { const c = Math.cos(q.a), n = Math.sin(q.a), dx = s.x - q.x, dz = s.z - q.z, u = dx * c + dz * n, v = dz * c - dx * n; if (Math.abs(u) < .75 && Math.abs(v) < 2.1) { const m = (u < 0 ? -.75 : .75) - u; s.x += c * m; s.z += n * m; } }
+  for (const p of K.lava) if (s.y < 1.1 && s.g != p) { const dx = s.x - p.x, dz = s.z - p.z, r = p.w / 2 + .3; if (Math.abs(dx) < r && Math.abs(dz) < r) { if (Math.abs(dx) > Math.abs(dz)) s.x = p.x + Math.sign(dx) * r; else s.z = p.z + Math.sign(dz || 1) * r; } }
   // Къде сме
   const sp = K.spots.find(q => Math.hypot(q.x - s.x, q.z - s.z) < q.r); if (sp && sp != s.spot && !s.game) { s.spot = sp; s.ev.push('spot'); }
   if (!s.g && s.vy > 0) return;
@@ -69,11 +81,34 @@ export function parkRide(s, inp, dt) {
 }
 // Игрите, които започват от зелен кръг направо на пода
 export function parkPlay(s, dt, finish) {
-  const G = s.game, A = G.A, K = s.W.park; if (Math.hypot(s.x - A.x, s.z - A.z) > 17) return finish(s, 0);
+  const G = s.game, A = G.A, K = s.W.park; if (Math.hypot(s.x - A.x, s.z - A.z) > 17) { if (G.k == 'hide') K.hide.forEach(q => q.on = 1); return finish(s, 0); }
   if (G.k == 'rain') {
     G.next = (G.next || 0) - dt; if (G.next <= 0 && G.t < 28.5) { G.next = Math.max(.28, .55 - G.t * .008); const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 9; G.orbs.push({ x: A.x + Math.cos(a) * r, y: 13, z: A.z + Math.sin(a) * r, v: 5 + Math.random() * 2.5, bad: Math.random() < .2, c: any(6) }); }
     G.orbs = G.orbs.filter(o => { o.y -= o.v * dt; if (Math.hypot(o.x - s.x, o.z - s.z) < 1.25 && o.y < s.y + 2 && o.y > s.y - .5) { G.score = Math.max(0, G.score + (o.bad ? -2 : 1)); s.gem = [o.x, o.y, o.z]; s.ev.push(o.bad ? 'yuck' : 'gorb'); return 0; } return o.y > .2; });
     if (G.t > 30) finish(s, 1);
+  } else if (G.k == 'lava') {
+    // Кръг: светват сигурните блокове, после лавата залива всичко друго
+    if (!G.ph) { const n = G.score < 3 ? 3 : G.score < 7 ? 2 : 1; let a; do a = K.lava.map((_, i) => i).sort(() => Math.random() - .5).slice(0, n); while (G.ok && n == 1 && a[0] == G.ok[0]); G.ok = a; G.ph = 1; G.at = G.t; G.end = G.t + Math.max(2.3, 5 - G.score * .22); s.note = 4; s.ev.push('note'); }
+    else if (G.ph == 1 && G.t > G.end) { G.ph = 2; G.end = G.t + 1.5; s.ev.push('alarm'); }
+    else if (G.ph == 2) {
+      const safe = G.ok.some(i => { const p = K.lava[i]; return s.y > .7 && Math.abs(s.x - p.x) < p.w / 2 + .35 && Math.abs(s.z - p.z) < p.d / 2 + .35; }); if (!safe) return finish(s, 0);
+      if (G.t > G.end) { G.score++; G.ph = 0; s.gem = [s.x, s.y + 1.5, s.z]; s.ev.push('gorb'); }
+    }
+  } else if (G.k == 'hide') {
+    // Кръг: част от стените потъват, роботът брои и после поглежда навсякъде
+    if (!G.ph) { const n = G.score < 3 ? 3 : G.score < 7 ? 2 : 1, a = K.hide.map((_, i) => i).sort(() => Math.random() - .5); let up = a.slice(0, n); if (n == 1 && K.hide[up[0]].on && G.score) up = [a[1]]; K.hide.forEach((q, i) => q.on = up.includes(i) ? 1 : 0); G.ph = 1; G.at = G.t; G.end = G.t + Math.max(2.6, 5 - G.score * .2); s.note = 2; s.ev.push('note'); }
+    else if (G.ph == 1 && G.t > G.end) { G.ph = 2; G.end = G.t + 1.4; s.ev.push('alarm'); }
+    else if (G.ph == 2) {
+      const d = Math.hypot(s.x - A.x, s.z - A.z), a = Math.atan2(s.z - A.z, s.x - A.x), hid = d > 6 && d < 12.5 && s.y < 1 && K.hide.some(q => q.on && Math.abs(Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a))) < .34);
+      if (!hid) { K.hide.forEach(q => q.on = 1); return finish(s, 0); }
+      if (G.t > G.end) { G.score++; G.ph = 0; s.gem = [s.x, s.y + 1.5, s.z]; s.ev.push('gorb'); }
+    }
+  } else if (G.k == 'pizza') {
+    if (G.want == null) G.want = any(6); const f = K.food[G.want];
+    if (Math.hypot(f.x - s.x, f.z - s.z) < 1.6) { G.score++; (G.put = G.put || []).push(G.want); if (G.put.length > 6) G.put = []; let n; do n = any(6); while (n == G.want); G.want = n; s.gem = [s.x, s.y + 1.5, s.z]; s.ev.push('gorb'); }
+    if (G.t > 40) finish(s, 1);
+  } else if (G.k == 'tower') {
+    G.score = Math.max(0, 60 - G.t); if (s.g == K.goal) { G.score = Math.max(1, G.score); return finish(s, 1); } if (G.t > 60) finish(s, 0);
   } else {
     // Първо показва реда, после чака същия ред от играча
     if (!G.seq) { G.seq = [any(4)]; G.mode = 0; G.at = G.t + .4; G.i = 0; }

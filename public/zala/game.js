@@ -1,5 +1,6 @@
 // Неонова зала: управление, екрани и кадър. Героят и дрехите са общи с Кулата
 import * as T from '../varh/three.js';
+import { FOOD } from './park.js';
 import { build, start, step, npc, local, inside, ZONES, GIFT, LOW, LEVELS, GROUPS, GAMES, TILE, toFloor } from './hall.js';
 import { hall, course, at, HUE, HALO, ring, flat } from './draw.js';
 import { PARTS, TABS as ALLTABS, LOCK, REW, makeHero, makePet } from '../varh/hero.js';
@@ -202,9 +203,9 @@ function size() { const r = $('stage').getBoundingClientRect(), w = Math.round(r
 const ro = new ResizeObserver(size); ro.observe($('stage'));
 const FIRE = ['#ffe14a', '#ff9d2e', '#ff5a2e'].map(c => new T.Color(c)), SPARK = ['#ffffff', '#7ff6ff'].map(c => new T.Color(c));
 // Какво пише на екрана по време на малка игра
-let gs = ''; const gText = (k, n) => k == 'rain' ? word(n, 'бонбон', 'бонбона') : k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : word(n, 'кръг', 'кръга');
+let gs = ''; const gText = (k, n) => k == 'rain' ? word(n, 'бонбон', 'бонбона') : k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : k == 'pizza' ? word(n, 'продукт', 'продукта') : k == 'tower' ? (n ? `На върха! Останаха ${word(n, 'секунда', 'секунди')}` : 'Времето свърши') : word(n, 'кръг', 'кръга');
 function gameTip() {
-  const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'orbs' ? `Светлинки: ${n}\n${Math.ceil(30 - G.t)} сек` : G.k == 'rain' ? `${gText(G.k, n)}\n${Math.max(0, Math.ceil(30 - G.t))} сек` : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
+  const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'lava' ? (G.ph == 2 ? 'Лава!' : `Качи се на зеленото!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'hide' ? (G.ph == 2 ? 'Не мърдай!' : `Скрий се!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'pizza' ? `Сложи ${FOOD[G.want || 0]}!\n${n} | ${Math.max(0, Math.ceil(40 - G.t))} сек` : G.k == 'tower' ? `Нагоре!\n${n} сек` : G.k == 'orbs' ? `Светлинки: ${n}\n${Math.ceil(30 - G.t)} сек` : G.k == 'rain' ? `${gText(G.k, n)}\n${Math.max(0, Math.ceil(30 - G.t))} сек` : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
   if (x != gs) { gs = x; tip(x, 60, G.k == 'tiles' && G.t > 0 ? TILE[G.col || 0][1] : ''); }
 }
 function events() {
@@ -218,6 +219,7 @@ function events() {
     if (e == 'gorb') { SND.gem(); puff(...S.gem, 14, 4, .7, SPARK[1]); }
     if (e == 'gcall') SND.cp();
     if (e == 'goal') { SND.win(); puff(...S.gem, 60, 8, 1.3); tip(`ГОЛ!\n${word(S.goals, 'гол', 'гола')}`, 2.4); }
+    if (e == 'alarm') SND.yuck();
     if (e == 'yuck') puff(...S.gem, 8, 3, .6, new T.Color('#ff2040'));
     if (e == 'pop') { snap = 1; trail = []; puff(S.x, .5, S.z, 24, 6, .8); }
     if (e == 'ladder') tip('Слизаш по стълбата', 2);
