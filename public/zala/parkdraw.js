@@ -1,7 +1,7 @@
 // Сладкият парк: рисуване на атракционите на пода
 import * as T from '../varh/three.js';
 import { at, glow, flat, boxes, ring, WHITE, HALO, RED, slideMesh, sign, HUE } from './draw.js';
-import { MEMO, SWEET } from './park.js';
+import { MEMO, SWEET, freeAt } from './park.js';
 
 const M = (g, m, x = 0, y = 0, z = 0) => at(new T.Mesh(g, m), x, y, z), cyl = (r, R, h, n = 20) => new T.CylinderGeometry(r, R, h, n), ball = (r, a = 18, b = 12) => new T.SphereGeometry(r, a, b);
 // Тръба по крива
@@ -20,10 +20,9 @@ export function parkDraw(W) {
     put(q.x, q.z, 80, [M(ring(q.r, .06), flat(q.hue), 0, .04, 0), M(ring(q.r, .22), HALO, 0, .04, 0)]); }
   // Неонови пързалки
   for (const c of K.sl) { g.add(slideMesh(c)); const p = c.pos(0); put(p[0], p[2], 70, [M(ring(1.1, .07), WHITE, 0, p[1] + .1, 0), M(ring(1.1, .25), HALO, 0, p[1] + .1, 0)]); }
-  // Подпори на планината и тройната пързалка
+  // Подпори на планината
   const post = (x, z, h, c) => put(x, z, 110, [M(cyl(.2, .26, h, 10), glow(c, .4), 0, h / 2, 0), M(cyl(.3, .3, .3, 10), WHITE, 0, h * .5, 0)]);
   for (const p of W.low) if (p.lad && p.free) for (const u of [-1, 1]) for (const v of [-1, 1]) post(p.x + u * (p.w / 2 - .3), p.z + v * (p.d / 2 - .3), p.y - .5, p.hue);
-  { const s = cone('#ff9fe0', 1.5); s.position.y = 15; put(-61, 38.2, 120, s); }
   // Люлки
   const sw = K.swings.map(q => { const s = at(new T.Group(), 0, q.y, 0); s.add(...[-.55, .55].map(z => M(cyl(.04, .04, q.L, 6), WHITE, 0, -q.L / 2, z)), M(new T.RoundedBoxGeometry(.8, .16, 1.5, 2, .06), glow('#ff5fd2', .5), 0, -q.L - .08, 0)); const f = [s, M(cyl(.12, .12, 3, 10).rotateX(Math.PI / 2), glow('#ffe14a', .5), 0, q.y, 0)]; for (const z of [-1.5, 1.5]) for (const k of [-1, 1]) { const l = M(cyl(.11, .11, 7.7, 8), glow('#45c8ff', .5), k * 1.35, q.y / 2, z); l.rotation.z = k * .37; f.push(l); } put(q.x, q.z, 90, f); return [q, s]; });
   for (let m = 4; m <= 20; m += 4) put(K.swings[0].x + m, 3, 60, [M(boxes([[0, .03, 0, .16, .03, 18]]), WHITE), Object.assign(M(new T.PlaneGeometry(2.2, 1.1).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), flat('#ffffff', { map: sign([[m + ' м', 170, 128]], '#7fd0ff', 512), transparent: true, depthWrite: false }), .9, .06, 8))]);
@@ -41,7 +40,7 @@ export function parkDraw(W) {
   // Бонбони за събиране
   const n = K.candy.length, im = [new T.InstancedMesh(ball(.34, 14, 10), new T.MeshLambertMaterial({ color: '#ffffff', emissive: '#555555' }), n), new T.InstancedMesh(new T.ConeGeometry(.24, .34, 8).rotateZ(Math.PI / 2), WHITE, n), new T.InstancedMesh(new T.ConeGeometry(.24, .34, 8).rotateZ(-Math.PI / 2), WHITE, n)], ob = new T.Object3D(), co = new T.Color(); im.forEach(m => { m.frustumCulled = false; g.add(m); }); K.candy.forEach((c, i) => im[0].setColorAt(i, co.set(SWEET[i % 6])));
   // Украса
-  [[-88, -14], [-64, -10], [-52, -9], [-22, 12], [-14, -10], [22, -9], [58, 9], [62, -10], [90, -8], [120, -8], [-86, 26], [-46, 24], [-16, 27], [-14, 48], [20, 26], [26, 52], [60, 28], [78, 26], [80, 48], [118, 50], [-88, 88], [-34, 64], [-20, 74], [22, 90], [50, 88], [62, 90], [96, 74], [112, 86], [-86, 70], [-44, 90], [52, -34], [82, -34], [108, -42], [118, -66], [40, -66]].forEach(([x, z], i) => { const k = 1 + i % 3 * .35, c = SWEET[i * 5 % 6], o = i % 3 == 0 ? lolly(c, k * 1.15) : i % 3 == 1 ? cane(i % 2 ? '#ff3b5e' : c, k * 1.1) : cone(c, k * .9); o.rotation.y = i * 1.7; put(x, z, 85, o); });
+  [[-88, 12], [-70, 2], [-52, 6], [-52, -9], [-6, 6], [20, 8], [8, 22], [22, 20], [56, 18], [66, -8], [62, 28], [70, 46], [112, 22], [118, -8], [120, 50], [-30, 24], [-30, 52], [-8, 50], [34, 40], [42, 26], [-84, -40], [36, -46], [48, -66], [118, -66], [118, -44], [94, -36], [106, -30], [-60, 75], [-40, 74], [-18, 75], [2, 74], [30, 75], [50, 74], [72, 75], [92, 75]].filter(([x, z]) => freeAt(x, z, 1.5) || z > 69 && z < 81 && x > -72 && x < 108).forEach(([x, z], i) => { const k = 1 + i % 3 * .35, c = SWEET[i * 5 % 6], o = i % 3 == 0 ? lolly(c, k * 1.15) : i % 3 == 1 ? cane(i % 2 ? '#ff3b5e' : c, k * 1.1) : cone(c, k * .9); o.rotation.y = i * 1.7; put(x, z, 85, o); });
 
   g.userData.tick = (t, ti, S, eye) => {
     g.visible = eye.y < 62; if (!g.visible) return;

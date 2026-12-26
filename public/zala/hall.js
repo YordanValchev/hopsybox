@@ -1,5 +1,5 @@
 // Неонова зала: правилата на играта (без рисуване). Трасето, препятствията и физиката. Сладкият парк на пода е в park.js
-import { park, parkStep, parkRide, parkPlay } from './park.js';
+import { freeAt, park, parkStep, parkRide, parkPlay } from './park.js';
 import { starSlide } from './star.js';
 export const PH = 1.6, G = 32, JUMP = 12.4, SPEED = 7.6, SPRING = 19.5, FALL = 9;
 export const HALL = { cx: 17, cz: 11, x: 108, z: 84, y: 84 };   // среда, половин дължина, половин ширина, височина
@@ -224,7 +224,7 @@ export function build(seed = 1, lv = null) {
   // Синият кръг стои в задния ъгъл на първия чекпойнт на всяка зона
   const lowP = P.slice(L0), arenas = {}, pads = [], pad = (p, u, v, o) => pads.push({ p, x: p.x + p.c * u - p.n * v, y: p.y, z: p.z + p.n * u + p.c * v, ...o });
   {
-    const spots = { orbs: [-54, -56], rope: [18, -56] };
+    const spots = { orbs: [-44, -56], rope: [14, -56] };
     for (const k in spots) {
       const q = spots[k]; zone = LOW; at(q[0] - 15.5, 3, q[1], 0);
       const deck = low(0, 0, 8, 9, 0, { kind: 'base', free: 1, th: 1, title: GAMES[k][0], hue: GAMES[k][1] }), A = arenas[k] = { k, deck, x: q[0] + 4.5, y: 3, z: q[1], tiles: [] };
@@ -237,7 +237,12 @@ for (let i = 0; i < 6; i++) { at(q[0] - 21.5 + i, .5 + i * .5, q[1], 0); low(0, 
   }
   const PK = park({ P, low, at, haz: 1, pad, arenas, spin, curve, LOW });
   { const l = P[cps[cps.length - 1]]; pad(l, 0, 0, { act: 'star', to: fin.p, hue: '#ffcf1f', name: 'Към звездата' }); }
-  const dives = pads; for (const p of lv ? [P[cps[0]], P[cps.slice(cps.length >> 1).find(i => P[i].sl == null)]] : [...Array(LOW).keys()].map(k => P[cps.find(i => P[i].zone == k)])) { const a = (p.dir == null ? p.h : p.dir), c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, v = -p.d / 2 + 1.25; const d = { p, x: p.x + c * u - n * v, y: p.y, z: p.z + n * u + c * v }, R = 5.6, N = Math.max(6, Math.round((p.y - 3) / 18 * 8)) / 8, ox = Math.max(-84, Math.min(118, d.x + n * R - c * 4)), oz = Math.max(-66, Math.min(88, d.z - c * R - n * 4)), b0 = Math.atan2(d.z - n * 4 - oz, d.x - c * 4 - ox), pt = [[d.x, d.y, d.z], [d.x - c * 2, d.y - .05, d.z - n * 2]];
+  const dives = pads, high = P.filter(p => p.zone != LOW), taken = [];
+  // Пързалка надолу има от началото, а после само там, където под нея и около нея е свободно
+  const room = p => { const a = p.dir == null ? p.h : p.dir, c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, X = p.x + c * u + n * u + n * 5.6 - c * 4, Z = p.z + n * u - c * u - c * 5.6 - n * 4;
+    return p.sl == null && p.cp < cps.length - 1 && X > -82 && X < 116 && Z > -64 && Z < 86 && freeAt(X, Z, 7) && taken.every(q => Math.hypot(q[0] - X, q[1] - Z) > 22) && !high.some(o => o != p && o.y < p.y + 2 && Math.hypot(o.x - X, o.z - Z) < 8 + Math.max(o.w, o.d) / 2) && !slides.some(s => [...Array(50).keys()].some(i => { const q = s.pos(i / 49 * s.len); return q[1] < p.y + 3 && Math.hypot(q[0] - X, q[2] - Z) < 11; })) && taken.push([X, Z]); };
+  const half = cps.slice(cps.length >> 1).map(i => P[i]);
+  for (const p of [P[cps[0]], ...(lv ? [half.find(room)] : [1, 2, 3, 4, 5, 6].map(k => cps.map(i => P[i]).filter(p => p.zone == k).find(room)))].filter(Boolean)) { const a = (p.dir == null ? p.h : p.dir), c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, v = -p.d / 2 + 1.25; const d = { p, x: p.x + c * u - n * v, y: p.y, z: p.z + n * u + c * v }, R = 5.6, N = Math.max(6, Math.round((p.y - 3) / 18 * 8)) / 8, ox = Math.max(-84, Math.min(118, d.x + n * R - c * 4)), oz = Math.max(-66, Math.min(88, d.z - c * R - n * 4)), b0 = Math.atan2(d.z - n * 4 - oz, d.x - c * 4 - ox), pt = [[d.x, d.y, d.z], [d.x - c * 2, d.y - .05, d.z - n * 2]];
     // Истинска пързалка от синия кръг чак до пода
     for (let i = 1; i <= N * 8; i++) { const w = b0 + i * Math.PI / 4, k = i / (N * 8), r = R + .8; pt.push([ox + Math.cos(w) * r, .5 + (d.y - .5) * Math.pow(1 - k, 1.05), oz + Math.sin(w) * r]); }
     d.sl = curve(pt, 0); d.sl.from = 2.1; dives.push(d); }
