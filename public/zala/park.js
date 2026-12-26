@@ -84,9 +84,9 @@ export function parkRide(s, inp, dt) {
     s.x += (r.h.x - s.x) * Math.min(1, dt * 14); s.z += (r.h.z - s.z) * Math.min(1, dt * 14); s.y = -6 * r.t * r.t * 2; r.h.open = 1;
     if (r.t > .55) { let o; do o = K.hatches[any(K.hatches.length)]; while (o == r.h); o.open = 1.6; s.ride = null; s.x = o.x; s.z = o.z; s.y = .1; s.lastY = 0; s.vy = 15.5; s.warp = 1.8; const f = s.face; s.vx = Math.cos(f) * 3; s.vz = Math.sin(f) * 3; s.ev.push('pop'); }
   } else if (r.k == 'ladder') {
-    // По стълбата слизаш сам, а с „напред“ се качваш обратно
-    const p = r.p, e = p.w / 2 + .5, up = inp.my > .3; s.x += (p.x - p.c * e - s.x) * Math.min(1, dt * 12); s.z += (p.z - p.n * e - s.z) * Math.min(1, dt * 12); s.y += (up ? 5.4 : inp.my < -.3 ? -11 : -8) * dt; s.lastY = s.y; s.face = p.h; s.yaw = turn(s.yaw, p.h, 4 * dt); s.climb = up ? 1 : -1;
-    if (s.y >= p.y) { s.ride = null; s.climb = 0; s.g = p; s.y = p.y; } else if (s.y <= 0) { s.ride = null; s.climb = 0; s.g = K.floor; s.y = s.lastY = 0; s.x -= p.c * 1.4; s.z -= p.n * 1.4; { const q = p.h + Math.PI / 2; s.yaw = s.want = s.face = Math.cos(q) * (17 - s.x) + Math.sin(q) * (36 - s.z) > 0 ? q : q + Math.PI; }   // с лице към парка, а стълбата остава отстрани
+    // По стълбата само се слиза
+    const p = r.p, e = p.w / 2 + .5, fast = inp.my < -.3; s.x += (p.x - p.c * e - s.x) * Math.min(1, dt * 12); s.z += (p.z - p.n * e - s.z) * Math.min(1, dt * 12); s.y += (fast ? -11 : -8) * dt; s.lastY = s.y; s.face = p.h; s.yaw = turn(s.yaw, p.h, 4 * dt); s.climb = -1;
+    if (s.y <= 0) { s.ride = null; s.climb = 0; s.g = K.floor; s.y = s.lastY = 0; s.x -= p.c * 1.4; s.z -= p.n * 1.4; { const q = p.h + Math.PI / 2; s.yaw = s.want = s.face = Math.cos(q) * (17 - s.x) + Math.sin(q) * (36 - s.z) > 0 ? q : q + Math.PI; }   // с лице към парка, а стълбата остава отстрани
       s.warp = 1; s.ev.push('cp0'); }
   } else if (r.k == 'swing') {
     const q = r.q, w = 1.95; q.t += dt; q.A = Math.min(1.12, q.A + dt * .13); q.a = Math.sin(q.t * w) * q.A;

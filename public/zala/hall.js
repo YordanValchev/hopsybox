@@ -400,6 +400,7 @@ export function step(s, inp, dt) {
   for (const p of P) if (p.lad && s.y < p.y - .02 && s.y > p.y - p.lad - .6) {
     const [u, v] = local(p, s.x, s.z), e = -p.w / 2; if (Math.abs(v) > p.cw + .5 || u < e - .95 || u > e + .5) continue;
     const push = wx * p.c + wz * p.n, lat = wz * p.c - wx * p.n; if (s.g && push < 1) break;
+    if (p.to) { if (!((s.lock || 0) > s.t)) { s.lock = s.t + 4; s.ev.push('lock'); } continue; }   // от чекпойнтите само се слиза
     if (p.zap && !calm) for (const [zv, zy] of p.zap) if (Math.abs(v - zv) < .95 && s.y + .8 > p.y - p.lad + zy - .75 && s.y + .8 < p.y - p.lad + zy + .75) return die(s);
     s.climb = push > 1 ? 1 : push < -1 ? -1 : .01; s.g = null; s.vy = 0; s.coyote = 0; s.y += (push > 1 ? 5.4 : push < -1 ? -4 : 0) * dt; s.lastY = s.y;
     const back = u - (e - .5), l = p.net ? lat * .55 : -v * 4; s.x -= p.c * back; s.z -= p.n * back; s.vx = -p.n * l; s.vz = p.c * l;
@@ -450,18 +451,17 @@ export function step(s, inp, dt) {
   } else if (!g && s.g) { s.g = null; s.vy = 0; }
   if (s.g && !(s.g.kind == 'glass' && !s.g.ok)) { const [u, v] = local(s.g, s.x, s.z); s.safe = { p: s.g, u, v, yaw: s.yaw }; }
   if (s.g && s.g.sl != null && (s.g.cp == s.cp || s.g.kind == 'launch')) { const c = W.slides[s.g.sl], q = c.pos(0); if (Math.hypot(q[0] - s.x, q[2] - s.z) < (s.g.kind == 'launch' ? 3 : 1.5)) { const d = c.dir(1); s.slide = { c, s: 0, v: 7, lat: 0 }; if (s.g.kind != 'launch') s.zone = 5; s.ev.push('slide'); s.g = null; return; } }
-  // Долният парк: надолу през синия кръг, нагоре по стълбата
+  // Долният парк: надолу през синия кръг, нагоре през „Нагоре“
   const pd = s.g && !s.game && W.dives.find(d => d.p == s.g && Math.hypot(d.x - s.x, d.z - s.z) < .85); s.pad = pd || null; s.dive = pd ? s.dive + dt : 0;
   if (s.dive > .75) {
     s.dive = 0; s.pad = null; const A = pd.to, D = A && A.deck;
     if (pd.act == 'star') { flight(s, pd.to, pd.to.h, 2.6); s.ev.push('dive'); }
     else if (pd.act == 'up') { const p = s.from || P0(W, s); flight(s, p, p.dir == null ? p.h : p.dir); s.ev.push('back'); }
     else if (pd.act == 'play' && A.ground) { s.game = { A, k: A.k, t: -3.3, score: 0, orbs: [], n: 0 }; s.ev.push('gstart'); }
-    else if (!pd.act) { s.from = s.g; s.ride = { k: 'ladder', p: pd.ladder }; s.zone = LOW; s.g = null; s.ev.push('ladder'); }
+    else if (!pd.act) { s.from = s.g.cp == null ? s.g : W.P[W.cps[s.g.cp]]; s.ride = { k: 'ladder', p: pd.ladder }; s.zone = LOW; s.g = null; s.ev.push('ladder'); }
     else { flight(s, A.spin ? { x: A.x - 5, y: A.y, z: A.z } : A, 0, 1.3); s.game = { A, k: A.k, t: -3.3, score: 0, orbs: [], n: 0 }; D.on = 0; for (const t of A.tiles) t.on = 1; s.ev.push('gstart'); }
   }
-  if (s.g && s.g.kind == 'link') { const l = s.g, p = l.to; if (p.cp > s.cp) { s.skip = 1; s.cp = p.cp; s.ev.push('cp'); }   // качил се е напряко, времето не е рекорд
-    s.x = l.x + l.c; s.z = l.z + l.n; s.vx = s.vz = 0; s.g = p; s.zone = p.zone; s.open = 0; s.y = s.lastY = p.y; s.want = p.h; s.safe = null; }
+  if (s.g && s.g.kind == 'link') { const l = s.g, p = l.to; s.x = l.x + l.c; s.z = l.z + l.n; s.vx = s.vz = 0; s.g = p; s.zone = p.zone; s.open = 0; s.y = s.lastY = p.y; s.want = p.h; s.safe = null; }
   if (s.g && s.g.kind == 'up') { const p = s.from || P0(W, s); flight(s, p, p.dir == null ? p.h : p.dir); s.ev.push('back'); }
   if (s.g && s.g.prize && !s.prize && Math.abs(s.x - s.g.x) + Math.abs(s.z - s.g.z) < 9) { s.prize = 1; s.ev.push('prize'); }
   if (s.g && s.g.kind == 'top' && !s.won && Math.hypot(s.x - s.g.x, s.z - s.g.z) < 2.6) { s.won = .001; s.ev.push('win'); }

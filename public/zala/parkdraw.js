@@ -20,6 +20,9 @@ export function parkDraw(W) {
     put(q.x, q.z, 80, [M(ring(q.r, .06), flat(q.hue), 0, .04, 0), M(ring(q.r, .22), HALO, 0, .04, 0)]); }
   // Неонови пързалки
   for (const c of K.sl) { g.add(slideMesh(c)); const p = c.pos(0); put(p[0], p[2], 70, [M(ring(1.1, .07), WHITE, 0, p[1] + .1, 0), M(ring(1.1, .25), HALO, 0, p[1] + .1, 0)]); }
+  // Долу на всяка стълба от чекпойнт: табела, че качването е забранено
+  { const pic = flat('#ffffff', { map: sign([['Забранено', 200, 190, '#ff5a6e'], ['Не се качвай по стълбата!', 100, 375], ['Тук само се слиза', 84, 480]], '#ff2d55', 1024, 560), transparent: true, depthWrite: false }), back = flat('#1b1440');
+    for (const p of W.low) if (p.kind == 'link') { const b = new T.Group(); b.add(M(new T.BoxGeometry(3.9, 2.3, .1), RED), M(new T.BoxGeometry(3.7, 2.1, .14), back), M(new T.PlaneGeometry(3.6, 1.97), pic, 0, 0, .09)); b.position.set(-p.c * (p.w / 2 + .3), 2.7, -p.n * (p.w / 2 + .3)); b.rotation.y = Math.atan2(-p.c, -p.n); put(p.x, p.z, 80, b); } }
   // Подпори на планината
   const post = (x, z, h, c) => put(x, z, 110, [M(cyl(.2, .26, h, 10), glow(c, .4), 0, h / 2, 0), M(cyl(.3, .3, .3, 10), WHITE, 0, h * .5, 0)]);
   for (const p of W.low) if (p.lad && p.free && p.kind != 'link') for (const u of [-1, 1]) for (const v of [-1, 1]) post(p.x + u * (p.w / 2 - .3), p.z + v * (p.d / 2 - .3), p.y - .5, p.hue);
