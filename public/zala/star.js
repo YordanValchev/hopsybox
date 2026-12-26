@@ -1,8 +1,8 @@
-// Звездната пързалка: вие се много пъти надолу и накрая стига до звездата. Обща за Кулата и Неоновата зала
-export const DROP = 27, TURNS = 4.5;
-export function spiral(C, a0, curve, R = 12) {
-  const pt = [], K = Math.round(TURNS * 8), end = .84; let h = a0 + Math.PI / 2;
-  const p = t => { const a = a0 + t * TURNS * 2 * Math.PI, q = Math.max(0, (t - end) / (1 - end)), r = (R + Math.sin(t * 21) * 1.7 * Math.min(1, t * 6)) * (1 - q) + 2.1 * q; return [C[0] + Math.cos(a) * r, C[1] + .15 + DROP * Math.pow(1 - t, 1.06), C[2] + Math.sin(a) * r]; };
+// Звездната пързалка: вие се два пъти надолу и накрая стига до звездата. Обща за Кулата и Неоновата зала
+export const DROP = 15, TURNS = 2.25;
+export function spiral(C, a0, curve, R = 10) {
+  const pt = [], K = Math.round(TURNS * 8), end = .74; let h = a0 + Math.PI / 2;
+  const p = t => { const a = a0 + t * TURNS * 2 * Math.PI, q = Math.max(0, (t - end) / (1 - end)), r = (R + Math.sin(t * 10) * .8 * Math.min(1, t * 6)) * (1 - q) + 2.1 * q; return [C[0] + Math.cos(a) * r, C[1] + .15 + DROP * Math.pow(1 - t, 1.06), C[2] + Math.sin(a) * r]; };
   for (let i = 0; i <= K; i++) pt.push(p(i / K));
   const s = pt[0], c = curve(pt, 0);
   return { C, c, h, x: s[0] - Math.cos(h) * 2.4, y: s[1], z: s[2] - Math.sin(h) * 2.4 };

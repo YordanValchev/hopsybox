@@ -109,8 +109,8 @@ export function build(seed = 1, lv = null) {
       vanishz() { for (let i = 0; i < n + 4; i++) { const p = van(g * .72, 2.9, Math.sin(i * .9) * 2.2, .1); if (i == 5) gem(p); } },
       doors() { D3 = doors(40, [-12, 0, 12]); },
       glass() { glasses(6 + (lv.i > 14 ? 4 : 0)); },
-      slide() { ride([[2.6, 0, 0], [6, -.3, 0], [14, -2, -4], [23, -5, 4], [33, -7.5, 4], [43, -10, -4], [51, -12, 0], [56, -12.2, 0]], 0); },
-      spiral() { const t = [[3.4, 0, 0], [7.4, -.4, 0]]; for (let i = 0; i <= 13; i++) t.push([15.4 + Math.sin(i * PI / 4) * 8.5, -1.4 - i * .92, 8 - Math.cos(i * PI / 4) * 8.5]); t.push([18.4, -14.8, 7], [35.4, -16.2, 0], [43.4, -16.8, 0], [49.4, -17, 0]); ride(t, 1); },
+      slide() { ride([[2.6, 0, 0], [6, -.3, 0], [13, -2.6, -2.5], [22, -6, 2], [29, -7.8, 0], [34, -8, 0]], 0); },
+      spiral() { const t = [[3.4, 0, 0], [7.4, -.4, 0]]; for (let i = 0; i <= 8; i++) t.push([15.4 + Math.sin(i * PI / 4) * 8.5, -1.4 - i * .92, 8 - Math.cos(i * PI / 4) * 8.5]); t.push([22, -9.8, 0], [28, -10.3, 0], [33, -10.4, 0]); ride(t, 1); },
       beam() { beam(10); add(.4, 0, 3.6, 3.6); gem(beam(12, 0, { haz: [{ k: 'swing', u: 1, s: 1.5 * k, ph: 0 }] }), 4); add(.4, 0, 3.6, 3.6); },
       balls() { for (let i = 0; i < n; i++) { const p = ball(g * .9, 2.8, Math.sin(i * 1.3) * 1.2, .15); if (i == 2) gem(p); } },
       ballmove() { for (let i = 0; i < 4; i++) { const p = ball(1.8, 2.7, 0, .1, { mv: { a: i % 2 ? 'y' : 'v', amp: i % 2 ? .8 : 1.5, s: k, ph: i } }); if (i == 2) gem(p); } },
@@ -119,7 +119,7 @@ export function build(seed = 1, lv = null) {
     };
     // Пързалка от последния чекпойнт: точките са [напред, нагоре, надясно]
     const ride = (pt, tube) => { const p = last(), X = p.x, Y = p.y, Z = p.z, c = Math.cos(h), s = Math.sin(h), q = pt.map(([f, u, v]) => [X + c * f - s * v, Y + u, Z + s * f + c * v]), e = pt[pt.length - 1]; p.sl = slides.length; slides.push(curve(q, tube)); const m = slides[p.sl].pos(slides[p.sl].len * .5); gems.push({ i: gems.length, x: m[0], y: m[1] + 1, z: m[2] }); at(X + c * (e[0] - 2), Y + e[1] - 1, Z + s * (e[0] - 2), h); cp(0, 0, null, 9); };
-    at(-78, 17 + lv.plan.reduce((a, s) => a + (s == 'slide' ? 13 : s == 'spiral' ? 18 : 0), 0), -2, 0); zone = SEC[lv.plan[0]][0]; cp(0, 0, 0, 8).sign = `${lv.i + 1}. ${lv.name}`;
+    at(-78, 17 + lv.plan.reduce((a, s) => a + (s == 'slide' ? 9 : s == 'spiral' ? 12 : 0), 0), -2, 0); zone = SEC[lv.plan[0]][0]; cp(0, 0, 0, 8).sign = `${lv.i + 1}. ${lv.name}`;
     let row = 0; lv.plan.concat('end').forEach((s, j) => {
       if (SEC[s]) zone = SEC[s][0];
       const all = [P, gems, spins, slides, cps], save = () => [all.map(a => a.length), x, y, z, h], from = save();
@@ -187,9 +187,9 @@ export function build(seed = 1, lv = null) {
   // 6. Пързалките: стъпваш в началото и летиш до следващия чекпойнт
   zone = 5; s0.zone = 5; s0.sl = 0;
   const X = s0.x, Y = s0.y, Z = s0.z;
-  slides.push(curve([[X, Y, Z + 2.6], [X, Y - .3, Z + 6], [X - 3, Y - 2, Z + 14], [X - 16, Y - 5, Z + 19], [X - 28, Y - 7.5, Z + 11], [X - 42, Y - 10, Z + 13], [X - 50, Y - 12.5, Z + 25], [X - 40, Y - 15, Z + 32], [X - 29, Y - 17, Z + 25], [X - 38, Y - 19, Z + 15], [X - 54, Y - 20.6, Z + 17], [X - 64, Y - 21.4, Z + 20], [X - 70, Y - 21.6, Z + 20]], 0));
+  slides.push(curve([[X, Y, Z + 2.6], [X, Y - .3, Z + 6], [X - 4, Y - 2, Z + 14], [X - 16, Y - 6, Z + 20], [X - 32, Y - 11.5, Z + 17], [X - 48, Y - 17, Z + 19], [X - 60, Y - 20.6, Z + 20], [X - 65, Y - 21.4, Z + 20], [X - 70, Y - 21.6, Z + 20]], 0));
   at(X - 68, Y - 22.6, Z + 20, PI); const s1 = cp(0, 0, PI, 9); s1.sl = 1;
-  { const a = s1.x - 3.4, b = s1.y, c = s1.z, pt = [[a, b, c], [a - 4, b - .4, c]]; for (let i = 0; i <= 13; i++) { const q = -PI / 2 + i * PI / 4, R = 8.5; pt.push([a - 12 - Math.sin(q + PI / 2) * R, b - 1.4 - i * .92, c - 8 + Math.cos(q + PI / 2) * R]); } const l = pt[pt.length - 1]; pt.length -= 0; pt.push([l[0] - 9, l[1] - 1.4, l[2] + 7], [a - 32, l[1] - 2.8, c + 8], [a - 40, l[1] - 3.4, c + 9], [a - 46, l[1] - 3.6, c + 9]); slides.push(curve(pt, 1)); const e = pt[pt.length - 1]; at(e[0] + 2.5, e[1] - 1, e[2], PI); }
+  { const a = s1.x - 3.4, b = s1.y, c = s1.z, pt = [[a, b, c], [a - 4, b - .4, c]]; for (let i = 0; i <= 8; i++) { const q = -PI / 2 + i * PI / 4, R = 8.5; pt.push([a - 12 - Math.sin(q + PI / 2) * R, b - 1.4 - i * .92, c - 8 + Math.cos(q + PI / 2) * R]); } const l = pt[pt.length - 1]; pt.length -= 0; pt.push([l[0] - 8, l[1] - 1.2, l[2] + 2], [a - 32, l[1] - 2.8, c + 8], [a - 40, l[1] - 3.4, c + 9], [a - 46, l[1] - 3.6, c + 9]); slides.push(curve(pt, 1)); const e = pt[pt.length - 1]; at(e[0] + 2.5, e[1] - 1, e[2], PI); }
   for (const [s, t] of [[0, .3], [0, .62], [1, .3], [1, .75]]) { const q = slides[s].pos(t * slides[s].len); gems.push({ i: gems.length, x: q[0], y: q[1] + 1, z: q[2] }); }
   cp(0, 0, PI / 2, 9); add(1.5, 0, 3.4, 3.4); add(1.5, 0, 3.4, 3.4);
   // 7. Греди и топки
@@ -237,7 +237,7 @@ for (let i = 0; i < 6; i++) { at(q[0] - 21.5 + i, .5 + i * .5, q[1], 0); low(0, 
   }
   const PK = park({ P, low, at, haz: 1, pad, arenas, spin, curve, LOW });
   { const l = P[cps[cps.length - 1]]; pad(l, 0, 0, { act: 'star', to: fin.p, hue: '#ffcf1f', name: 'Към звездата' }); }
-  const dives = pads; for (const p of lv ? [P[cps[0]], P[cps.slice(cps.length >> 1).find(i => P[i].sl == null)]] : [...Array(LOW).keys()].map(k => P[cps.find(i => P[i].zone == k)])) { const a = (p.dir == null ? p.h : p.dir), c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, v = -p.d / 2 + 1.25; const d = { p, x: p.x + c * u - n * v, y: p.y, z: p.z + n * u + c * v }, R = 5.6, N = Math.max(1, Math.round((p.y - 3) / 6)), ox = Math.max(-84, Math.min(118, d.x + n * R - c * 4)), oz = Math.max(-66, Math.min(88, d.z - c * R - n * 4)), b0 = Math.atan2(d.z - n * 4 - oz, d.x - c * 4 - ox), pt = [[d.x, d.y, d.z], [d.x - c * 2, d.y - .05, d.z - n * 2]];
+  const dives = pads; for (const p of lv ? [P[cps[0]], P[cps.slice(cps.length >> 1).find(i => P[i].sl == null)]] : [...Array(LOW).keys()].map(k => P[cps.find(i => P[i].zone == k)])) { const a = (p.dir == null ? p.h : p.dir), c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 1.25, v = -p.d / 2 + 1.25; const d = { p, x: p.x + c * u - n * v, y: p.y, z: p.z + n * u + c * v }, R = 5.6, N = Math.max(6, Math.round((p.y - 3) / 18 * 8)) / 8, ox = Math.max(-84, Math.min(118, d.x + n * R - c * 4)), oz = Math.max(-66, Math.min(88, d.z - c * R - n * 4)), b0 = Math.atan2(d.z - n * 4 - oz, d.x - c * 4 - ox), pt = [[d.x, d.y, d.z], [d.x - c * 2, d.y - .05, d.z - n * 2]];
     // Истинска пързалка от синия кръг чак до пода
     for (let i = 1; i <= N * 8; i++) { const w = b0 + i * Math.PI / 4, k = i / (N * 8), r = R + .8; pt.push([ox + Math.cos(w) * r, .5 + (d.y - .5) * Math.pow(1 - k, 1.05), oz + Math.sin(w) * r]); }
     d.sl = curve(pt, 0); d.sl.from = 2.1; dives.push(d); }
