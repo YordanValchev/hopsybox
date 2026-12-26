@@ -9,7 +9,7 @@ const KEY = 'park-1', app = document.getElementById('app'), PLACES = {
 const page = zala => `<div id="stage">
 <canvas id="cv" aria-label="Героят на светеща площадка"></canvas>
 <h1 id="ttl">Паркур парк</h1>
-<div id="hud" class="p">${zala ? `<span><svg width="17" height="20" viewBox="0 0 17 20" aria-label="Чекпойнт"><path d="M2 1v18" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><path fill="#4dffb0" d="M4 2h12l-3 4 3 4H4z"/></svg> <b id="hs"></b></span><span id="hg"></span>` : '<span id="hs"></span>'}<span id="ht"></span><button id="pz" aria-label="Пауза"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
+<div id="hud" class="p">${zala ? `<span><svg width="17" height="20" viewBox="0 0 17 20" aria-label="Чекпойнт"><path d="M2 1v18" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><path fill="#4dffb0" d="M4 2h12l-3 4 3 4H4z"/></svg> <b id="hs"></b></span><span id="hg"></span>` : '<span id="hs"></span>'}<span id="ht"></span>${zala ? `<button id="pod" aria-label="Към пода"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v11M6 9l5 5 5-5M3 20h16"/></svg><i>Към пода</i></button>` : ''}<button id="pz" aria-label="Пауза"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
 <div id="prog" class="p"><i></i><b></b></div>
 <div id="fl" class="p"></div>
 <p id="tip" class="p" role="status"></p>

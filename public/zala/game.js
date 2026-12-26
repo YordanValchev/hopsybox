@@ -1,6 +1,6 @@
 // Неонова зала: управление, екрани и кадър. Героят и дрехите са общи с Кулата
 import * as T from '../varh/three.js';
-import { build, start, step, npc, local, inside, ZONES, GIFT, LOW, LEVELS, GROUPS, GAMES, TILE } from './hall.js';
+import { build, start, step, npc, local, inside, ZONES, GIFT, LOW, LEVELS, GROUPS, GAMES, TILE, toFloor } from './hall.js';
 import { hall, course, at, HUE, HALO, ring, flat } from './draw.js';
 import { PARTS, TABS as ALLTABS, LOCK, REW, makeHero, makePet } from '../varh/hero.js';
 
@@ -125,7 +125,7 @@ const view = v => { document.body.dataset.v = v; scrollTo(0, 0); for (const i of
 const tip = (t, s = 2.8, c = '') => { $('tip').textContent = t; $('tip').style.color = c; $('tip').style.opacity = 1; tipT = s; };
 // o: докъде е стигнала, t: нивото; без ниво е цялата зала
 function play(o, t = null) {
-  wake(); lv = t; scene(); S = start(W, o ? Math.min(o.c, W.cps.length - 1) : 0); if (o) { S.time = o.t; S.falls = o.f; for (const g of o.g) S.got.add(g); } else if (lv) rec(lv).at = null; else Z.at = null;
+  wake(); lv = t; scene(); S = start(W, o ? Math.min(o.c, W.cps.length - 1) : 0); if (o) { S.time = o.t; S.falls = o.f; S.skip = o.k; for (const g of o.g) S.got.add(g); } else if (lv) rec(lv).at = null; else Z.at = null;
   for (let i = 0; i <= S.cp; i++) world.userData.flag(i);
   inp.cam = 0; pit = 0; trail = []; release(); $('end').hidden = true; view('play'); snap = 1; zn = -1;
   const touch = matchMedia('(pointer:coarse)').matches; if (!touch) document.body.dataset.k = 1; else delete document.body.dataset.k;
@@ -135,12 +135,12 @@ const secTip = () => { zn = S.zone; tip(W.P[W.cps[S.cp]].tip || '', 3.2); };
 let zn = -1, present = ''; function card(h, p, a, fa, b, fb) { release(); $('es').hidden = true; $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e1').onclick = fa; $('e2').textContent = b; $('e2').onclick = fb; $('end').hidden = false; }
 const resume = () => { wake(); $('end').hidden = true; last = 0; };
 const pause = () => card('Пауза', S.zone == LOW ? ZONES[LOW][0] : lv ? `Ниво ${lv.i + 1}: ${lv.name}` : `Зона ${S.zone + 1}: ${ZONES[S.zone][0]}`, 'Продължи', resume, 'Отначало', () => play(null, lv));
-$('pz').onclick = pause; $('e3').onclick = () => menu();
+$('pz').onclick = pause; $('pod').onclick = () => { if (playing()) toFloor(S); $('pod').blur(); }; $('e3').onclick = () => menu();
 on(document, 'visibilitychange', () => { if (document.hidden && playing() && !S.won) pause(); });
 function wonL() {
-  const r = rec(lv), t = lv, next = LEVELS[t.i + 1], n = S.falls ? S.falls <= 5 ? 2 : 1 : 3, first = !r.s, best = first || S.time < r.b; if (best) r.b = S.time; r.s = Math.max(r.s || 0, n); r.g = Math.max(r.g || 0, S.got.size); r.at = null;
+  const r = rec(lv), t = lv, next = LEVELS[t.i + 1], n = S.skip ? 1 : S.falls ? S.falls <= 5 ? 2 : 1 : 3, first = !r.s, best = !S.skip && (!r.b || S.time < r.b); if (best) r.b = S.time; r.s = Math.max(r.s || 0, n); r.g = Math.max(r.g || 0, S.got.size); r.at = null;
   if (first) award(t.i); save(); if (first) dress();
-  const goal = n == 3 ? 'Без нито едно падане!' : n == 2 ? 'Мини без падане за 3 звезди.' : 'Мини с най-много 5 падания за 2 звезди.';
+  const goal = S.skip ? 'Качи се напряко по стълба. Мини цялото трасе за още звезди и рекорд!' : n == 3 ? 'Без нито едно падане!' : n == 2 ? 'Мини без падане за 3 звезди.' : 'Мини с най-много 5 падания за 2 звезди.';
   card(next ? `Ниво ${t.i + 1} е минато!` : 'Мина всички нива!', `Време ${clock(S.time)}${S.falls ? ', ' + word(S.falls, 'падане', 'падания') : ''}. Кристали: ${S.got.size} от ${W.gems.length}. ${goal}${first ? ` Награда: ${prName(t.i)}!` : best ? ' Нов рекорд!' : ''}`, next ? 'Следващо ниво' : 'Пак!', () => play(null, next || t), next ? 'Мини го пак' : 'Виж наградите', () => next ? play(null, t) : rewards());
   $('es').innerHTML = starRow(n); $('es').hidden = false;
 }
@@ -149,7 +149,7 @@ function award(i) { const [a, k] = PRIZE[i]; if (a == 'p') gift(k, 1); else if (
 const rewards = () => { tab = 'Награди'; menu(); opts(); view('hero'); };
 function won() {
   if (lv) return wonL();
-  const rec = !Z.best || S.time < Z.best; if (rec) Z.best = S.time; Z.wins++; Z.at = null; save();
+  const rec = !S.skip && (!Z.best || S.time < Z.best); if (rec) Z.best = S.time; Z.wins++; Z.at = null; save();
   const n = gift(6, 1); if (n) dress();
   card('Мина цялата зала!', `${n ? `Подарък: ${n}! ` : ''}Време ${clock(S.time)}${S.falls ? ', ' + word(S.falls, 'падане', 'падания') : ', без нито едно падане'}. Кристали: ${S.got.size} от ${W.gems.length}.${rec ? ' Нов рекорд!' : ''}`, 'Пак!', () => play(), 'Облечи героя', () => { menu(); opts(); view('hero'); });
 }
@@ -210,7 +210,7 @@ function gameTip() {
 function events() {
   for (const e of S.ev) {
     (SND[e] || (() => { }))();
-    if (e == 'cp') { world.userData.flag(S.cp); puff(S.x, S.y + 1, S.z, 30, 5.5); const now = { c: S.cp, t: S.time, f: S.falls, g: [...S.got] }; if (lv) { rec(lv).at = now; save(); secTip(); continue; } Z.at = now; save(); const z = W.P[W.cps[S.cp]].zone; if (z == zn) tip('Чекпойнт!', 1.3); else if (z > 0) { const n = gift(z - 1); if (n) { present = `Подарък: ${n}!`; puff(S.x, S.y + 2, S.z, 60, 8, 1.4); } } }
+    if (e == 'cp') { world.userData.flag(S.cp); puff(S.x, S.y + 1, S.z, 30, 5.5); const now = { c: S.cp, t: S.time, f: S.falls, g: [...S.got], k: S.skip }; if (lv) { rec(lv).at = now; save(); secTip(); continue; } Z.at = now; save(); const z = W.P[W.cps[S.cp]].zone; if (z == zn) tip('Чекпойнт!', 1.3); else if (z > 0) { const n = gift(z - 1); if (n) { present = `Подарък: ${n}!`; puff(S.x, S.y + 2, S.z, 60, 8, 1.4); } } }
     if (e == 'gem') { puff(...S.gem, 12, 3.5, .7, SPARK[1]); const A = lv ? rec(lv).at : Z.at; if (lv) rec(lv).g = Math.max(rec(lv).g || 0, S.got.size); else if (!Z.gems.includes([...S.got].pop())) Z.gems.push([...S.got].pop()); if (A) A.g = [...S.got]; save(); }
     if (e == 'prize') { const n = gift(LOW); puff(W.lend.x, S.y + 2, W.lend.z, 60, 8, 1.4); tip(n ? `Подарък: ${n}!` : 'Мина трасето!', 3.4); }
     if (e == 'dive' || e == 'back') SND.slide();
@@ -222,7 +222,6 @@ function events() {
     if (e == 'yuck') puff(...S.gem, 8, 3, .6, new T.Color('#ff2040'));
     if (e == 'pop') { snap = 1; trail = []; puff(S.x, .5, S.z, 24, 6, .8); }
     if (e == 'ladder') tip('Слизаш по стълбата.\nНапред: пак нагоре', 2.6);
-    if (e == 'lock') tip('До тук първо се стига по трасето!\nИзползвай „Нагоре“', 3);
     if (e == 'cp0') { snap = 1; trail = []; }
     if (e == 'spring' && S.ride && S.ride.k == 'swing') tip('Люлей се!\nСкочи, когато летиш напред', 3.4);
     if (e == 'spot') tip(`${S.spot.n}\n${S.spot.t}`, 3);
@@ -285,7 +284,7 @@ function tick(dt) {
     for (acc += dt; acc >= 1 / 120; acc -= 1 / 120) { step(S, inp, 1 / 120); inp.tap = false; }
     events(); gameTip(); if (tipT > 0 && (tipT -= dt) <= 0) $('tip').style.opacity = 0;
     if (S.won) { if (Math.random() < dt * 7) { const a = Math.random() * 6.283; puff(W.top.x + Math.cos(a) * 4, S.y + 3, W.top.z + Math.sin(a) * 4, 16, 6, 1.6); } if (S.won > 3) won(); }
-    const h = `${S.cp + 1}/${W.cps.length}`, g = S.zone == LOW ? 'b' + Z.candy : S.got.size, c = clock(S.time); if (h + g + c != hud) { hud = h + g + c; $('hs').textContent = h; $('hg').innerHTML = S.zone == LOW ? CANDY + (Z.candy || 0) : GEM + g; $('ht').textContent = c; const pr = S.cp / (W.cps.length - 1) * 100; $('prog').firstElementChild.style.height = pr + '%'; const b = $('prog').lastElementChild; b.style.bottom = pr + '%'; b.style.background = HUE[S.zone]; }
+    const h = `${S.cp + 1}/${W.cps.length}`, g = S.zone == LOW ? 'b' + Z.candy : S.got.size, c = clock(S.time); if (h + g + c != hud) { hud = h + g + c; $('hs').textContent = h; $('pod').hidden = S.zone == LOW; $('hg').innerHTML = S.zone == LOW ? CANDY + (Z.candy || 0) : GEM + g; $('ht').textContent = c; const pr = S.cp / (W.cps.length - 1) * 100; $('prog').firstElementChild.style.height = pr + '%'; const b = $('prog').lastElementChild; b.style.bottom = pr + '%'; b.style.background = HUE[S.zone]; }
   }
   draw(T0, dt);
 }

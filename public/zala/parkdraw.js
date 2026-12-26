@@ -22,7 +22,7 @@ export function parkDraw(W) {
   for (const c of K.sl) { g.add(slideMesh(c)); const p = c.pos(0); put(p[0], p[2], 70, [M(ring(1.1, .07), WHITE, 0, p[1] + .1, 0), M(ring(1.1, .25), HALO, 0, p[1] + .1, 0)]); }
   // Подпори на планината
   const post = (x, z, h, c) => put(x, z, 110, [M(cyl(.2, .26, h, 10), glow(c, .4), 0, h / 2, 0), M(cyl(.3, .3, .3, 10), WHITE, 0, h * .5, 0)]);
-  for (const p of W.low) if (p.lad && p.free) for (const u of [-1, 1]) for (const v of [-1, 1]) post(p.x + u * (p.w / 2 - .3), p.z + v * (p.d / 2 - .3), p.y - .5, p.hue);
+  for (const p of W.low) if (p.lad && p.free && p.kind != 'link') for (const u of [-1, 1]) for (const v of [-1, 1]) post(p.x + u * (p.w / 2 - .3), p.z + v * (p.d / 2 - .3), p.y - .5, p.hue);
   // Люлки
   const sw = K.swings.map(q => { const s = at(new T.Group(), 0, q.y, 0); s.add(...[-.55, .55].map(z => M(cyl(.04, .04, q.L, 6), WHITE, 0, -q.L / 2, z)), M(new T.RoundedBoxGeometry(.8, .16, 1.5, 2, .06), glow('#ff5fd2', .5), 0, -q.L - .08, 0)); const f = [s, M(cyl(.12, .12, 3, 10).rotateX(Math.PI / 2), glow('#ffe14a', .5), 0, q.y, 0)]; for (const z of [-1.5, 1.5]) for (const k of [-1, 1]) { const l = M(cyl(.11, .11, 7.7, 8), glow('#45c8ff', .5), k * 1.35, q.y / 2, z); l.rotation.z = k * .37; f.push(l); } put(q.x, q.z, 90, f); return [q, s]; });
   for (let m = 4; m <= 20; m += 4) put(K.swings[0].x + m, 3, 60, [M(boxes([[0, .03, 0, .16, .03, 18]]), WHITE), Object.assign(M(new T.PlaneGeometry(2.2, 1.1).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), flat('#ffffff', { map: sign([[m + ' м', 170, 128]], '#7fd0ff', 512), transparent: true, depthWrite: false }), .9, .06, 8))]);

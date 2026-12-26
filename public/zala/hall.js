@@ -241,25 +241,32 @@ for (let i = 0; i < 6; i++) { at(q[0] - 21.5 + i, .5 + i * .5, q[1], 0); low(0, 
   // Стълба до пода има от началото на нивото, а после само там, където под нея е свободно. Синият кръг е до горния ѝ край
   // Истинските неща долу: за местата, където стълба трябва да има, макар да е вътре в нечия зона
   const rails = [...PK.sl, PK.track].flatMap(q => [...Array(160).keys()].map(i => q.pos(i / 159 * q.len)));
-  const clear = (X, Z) => Z < 55 && !P.some(o => o.zone == LOW && o.kind != 'floor' && Math.hypot(o.x - X, o.z - Z) < 2.5 + Math.max(o.w, o.d) / 2) && !rails.some(q => Math.hypot(q[0] - X, q[2] - Z) < 4.5) && !PK.spots.some(q => Math.hypot(q.sx - X, q.sz - Z) < 3);
-  const ladder = (p, must, wish) => {
-    const a = p.dir == null ? p.h : p.dir, c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 2; if (p.sl != null || p.cp == cps.length - 1) return 0;
-    for (const k of [-1, 1]) {
-      const e = p.d / 2, on = v => [p.x + c * u - n * v * k, p.z + n * u + c * v * k], [X, Z] = on(e + .8);
-      if (!must && (X < -88 || X > 122 || Z < -70 || Z > 92 || !(wish ? clear(X, Z) : freeAt(X, Z, 2.5)) || PK.hatches.concat(dives.filter(q => q.p.kind == 'floor')).some(q => Math.hypot(q.x - X, q.z - Z) < 6) || taken.some(q => Math.hypot(q[0] - X, q[1] - Z) < 20) || high.some(o => o != p && o.y < p.y + 3 && Math.hypot(o.x - X, o.z - Z) < 2.4 + Math.max(o.w, o.d) / 2) || slides.some(s => [...Array(50).keys()].some(i => { const q = s.pos(i / 49 * s.len); return q[1] < p.y + 3 && Math.hypot(q[0] - X, q[2] - Z) < 4; })))) continue;
-      const h = Math.atan2(-c * k, n * k), m = on(e), z0 = zone; zone = LOW; at(m[0], p.y - .03, m[1], h); const l = low(0, 0, 4, 3, 0, { kind: 'link', lad: p.y - .03, cw: .9, th: .5, free: 1, to: p }), r = on(e - 1.25); zone = z0;
-      taken.push([X, Z]); dives.push({ p, x: r[0], y: p.y, z: r[1], ladder: l }); return 1;
+  const off = (o, X, Z) => { const a = Math.abs((X - o.x) * o.c + (Z - o.z) * o.n) - o.w / 2, b = Math.abs((Z - o.z) * o.c - (X - o.x) * o.n) - (o.round ? o.w : o.d) / 2; return Math.hypot(Math.max(a, 0), Math.max(b, 0)); };   // разстояние до ръба на площадка
+  const clear = (X, Z) => !PK.swings.some(q => Math.abs(q.z - Z) < 4 && Math.abs(q.x - X) < 8.5) && !P.some(o => o.zone == LOW && o.kind != 'floor' && off(o, X, Z) < 2.8) && !rails.some(q => Math.hypot(q[0] - X, q[2] - Z) < 4.5) && !PK.spots.some(q => Math.hypot(q.sx - X, q.sz - Z) < 3);
+  const curved = slides.flatMap(c => [...Array(50).keys()].map(i => c.pos(i / 49 * c.len)));
+  // Стълба до пода има при всеки чекпойнт. Избира се най-свободното място отстрани, по-близо до началото му.
+  // Ако точно отдолу е заето, до стълбата води къс мост
+  const ladder = p => {
+    const a = p.dir == null ? p.h : p.dir, c = Math.cos(a), n = Math.sin(a), E = p.d / 2, spots = PK.hatches.concat(dives.filter(q => q.p.kind == 'floor')); let best = null;
+    for (let M = 0; M <= 14 && !best; M += M ? 1 : 3) for (let u = -p.w / 2 + 2; u <= p.w / 2 - 1.9; u += .5) for (const k of [-1, 1, 0]) {
+      // отляво, отдясно или зад чекпойнта
+      const e = E + M, H = k ? Math.atan2(c * k, -n * k) : a + Math.PI, C = Math.cos(H), N = Math.sin(H), on = v => k ? [p.x + c * u + C * v, p.z + n * u + N * v] : [p.x - n * u + C * v, p.z + c * u + N * v], [X, Z] = on(e + .8), [fx, fz] = on(e + 5), r = on(e - 1.25);
+      if (p.cp == cps.length - 1 && Math.abs(u) < 1) continue;   // горе да не стъпиш право в кръга към звездата
+      if (X < -88 || X > 122 || Z < -70 || Z > 92 || !clear(X, Z) || spots.some(q => Math.hypot(q.x - X, q.z - Z) < 4.5) || taken.some(q => Math.hypot(q[0] - X, q[1] - Z) < 8)) continue;
+      if (dives.some(q => q.p == p && Math.hypot(q.x - r[0], q.z - r[1]) < 2.2) || high.some(o => o != p && o.y < p.y + 3 && off(o, X, Z) < 2.6 + (o.mv ? 3 : 0)) || curved.some(q => q[1] < p.y + 3 && Math.hypot(q[0] - X, q[2] - Z) < 4)) continue;
+      if (M && [...Array(M).keys()].some(i => { const [a, b] = on(E + i + .5); return high.some(o => o != p && Math.abs(o.y - p.y) < 5 && off(o, a, b) < 2 + (o.mv ? 3 : 0)) || curved.some(q => Math.abs(q[1] - p.y) < 5 && Math.hypot(q[0] - a, q[2] - b) < 4); })) continue;
+      const cost = (k ? (u + p.w / 2) * .3 : 2 + Math.abs(u) * .3) + (freeAt(X, Z, 1.5) ? 0 : 4) + (clear(fx, fz) ? 0 : 6);
+      if (!best || cost < best.cost) best = { cost, M, b: on(E), m: on(e), r, X, Z, h: H + Math.PI };
     }
+    if (!best) return 0;
+    const z0 = zone; let q = p; if (best.M) { zone = p.zone; at(best.b[0], p.y, best.b[1], best.h + Math.PI); q = add(0, 0, best.M, 3, 0, { main: 0, cp: p.cp }); high.push(q); }
+    zone = LOW; at(best.m[0], p.y - .03, best.m[1], best.h); const l = low(0, 0, 4, 3, 0, { kind: 'link', lad: p.y - .03, cw: .9, th: .5, free: 1, to: q }); zone = z0;
+    taken.push([best.X, best.Z]); dives.push({ p: q, x: best.r[0], y: p.y, z: best.r[1], ladder: l }); return 1;
   };
-  const half = cps.slice(cps.length >> 1).map(i => P[i]);
-  ladder(P[cps[0]], 1);
-  // До вратите и стъклата винаги има стълба, ако под тях има къде да стъпи
-  const by = [D3, glass[0]].filter(Boolean).map(q => cps.findIndex(i => i > q.i)), near = D3 && glass[0] ? [by[0], by[1], by[0] - 1] : by.length ? [by[0], by[0] - 1] : [];
-  const got = near.some(i => i > 0 && ladder(P[cps[i]], 0, 1));
-  if (lv) half.some(p => ladder(p)); else for (let k = 1; k < 7; k++) if (!(k == 4 && got)) cps.map(i => P[i]).filter(p => p.zone == k).some(p => ladder(p));
+  for (const i of cps) ladder(P[i]);
 
   for (const p of P) if (p.main == null) p.main = 1;
-  const W = { lv, P, gems, spins, slides, cps, glass, doors: D3, top, seed, dives, base, lend, low: P.filter(p => p.zone == LOW), high: P.filter(p => p.zone != LOW), arenas, park: PK, fin };
+  const W = { lv, P, gems, spins, slides, cps, glass, doors: D3, top, seed, dives, base, lend, low: P.filter(p => p.zone == LOW), high: P.filter(p => p.zone != LOW), arenas, park: PK, fin, clear };
   W.route = P.filter(p => p.main); W.route.forEach((p, i) => p.ri = i);
   // Пътят на другите играчи: през верните врати, после по верните стъкла
   const wp = [], L = (p, u, v = 0) => [p.x + p.c * u - p.n * v, p.y, p.z + p.n * u + p.c * v];
@@ -338,6 +345,14 @@ function play(s, dt) {
 const die = (s, fell) => { if (s.dead || s.won) return; s.dead = .6; if (s.zone != LOW) s.falls++; if (s.game) finish(s); s.g = null; s.climb = 0; if (!fell) s.vy = 8; s.vx = s.vz = 0; s.ev.push(fell ? 'fall' : 'die'); };
 
 // inp: mx (надясно), my (напред), jump (задържан), tap (натиснат току-що), cam (завъртане на камерата)
+// Бутонът „Към пода“: най-близкото свободно място точно отдолу
+export function toFloor(s) {
+  if (s.zone == LOW || s.dead || s.won) return 0; const F = s.W.park.floor, ok = (x, z) => x > -88 && x < 122 && z > -70 && s.W.clear(x, z) && !s.W.park.hatches.concat(s.W.dives.filter(q => q.p == F)).some(q => Math.hypot(q.x - x, q.z - z) < 3.5);
+  let x = s.x, z = s.z; find: for (let r = 0; r < 90; r += 3) for (let i = 0; i < 16; i++) { const a = i / 8 * Math.PI, X = s.x + Math.cos(a) * r, Z = s.z + Math.sin(a) * r; if (ok(X, Z)) { x = X; z = Z; break find; } }
+  s.from = P0(s.W, s); const [u, v] = local(F, x, z), y0 = Math.atan2(20 - z, 17 - x); let yaw = y0, bs = -1;
+  for (let i = 0; i < 16; i++) { const a = y0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, n = [2, 4, 6, 8, 10, -3, -6].filter(d => s.W.clear(x - Math.cos(a) * d, z - Math.sin(a) * d)).length; if (n > bs) { bs = n; yaw = a; } }   // камерата отзад да вижда
+  Object.assign(s, { x, z, y: 0, lastY: 0, vx: 0, vy: 0, vz: 0, g: F, zone: LOW, open: 1, slide: null, ride: null, climb: 0, fly: 0, dive: 0, hi: 0, hold: 0, calm: .6, warp: 1, yaw, want: yaw, face: yaw, safe: { p: F, u, v, yaw } }); s.ev.push('pop'); return 1;
+}
 const P0 = (W, s) => W.P[W.cps[s.cp]];
 export function step(s, inp, dt) {
   const W = s.W, P = s.zone == LOW ? W.low : W.high; s.t += dt;
@@ -384,7 +399,6 @@ export function step(s, inp, dt) {
   s.climb = 0;
   for (const p of P) if (p.lad && s.y < p.y - .02 && s.y > p.y - p.lad - .6) {
     const [u, v] = local(p, s.x, s.z), e = -p.w / 2; if (Math.abs(v) > p.cw + .5 || u < e - .95 || u > e + .5) continue;
-    if (p.to && p.to.cp > s.cp) { if (s.g && !(s.lock > s.t)) { s.lock = s.t + 5; s.ev.push('lock'); } continue; }   // дотам първо се стига по трасето
     const push = wx * p.c + wz * p.n, lat = wz * p.c - wx * p.n; if (s.g && push < 1) break;
     if (p.zap && !calm) for (const [zv, zy] of p.zap) if (Math.abs(v - zv) < .95 && s.y + .8 > p.y - p.lad + zy - .75 && s.y + .8 < p.y - p.lad + zy + .75) return die(s);
     s.climb = push > 1 ? 1 : push < -1 ? -1 : .01; s.g = null; s.vy = 0; s.coyote = 0; s.y += (push > 1 ? 5.4 : push < -1 ? -4 : 0) * dt; s.lastY = s.y;
@@ -446,7 +460,8 @@ export function step(s, inp, dt) {
     else if (!pd.act) { s.from = s.g; s.ride = { k: 'ladder', p: pd.ladder }; s.zone = LOW; s.g = null; s.ev.push('ladder'); }
     else { flight(s, A.spin ? { x: A.x - 5, y: A.y, z: A.z } : A, 0, 1.3); s.game = { A, k: A.k, t: -3.3, score: 0, orbs: [], n: 0 }; D.on = 0; for (const t of A.tiles) t.on = 1; s.ev.push('gstart'); }
   }
-  if (s.g && s.g.kind == 'link') { const l = s.g, p = l.to; s.x = l.x + l.c; s.z = l.z + l.n; s.vx = s.vz = 0; s.g = p; s.zone = p.zone; s.open = 0; s.y = s.lastY = p.y; s.want = p.h; s.safe = null; }
+  if (s.g && s.g.kind == 'link') { const l = s.g, p = l.to; if (p.cp > s.cp) { s.skip = 1; s.cp = p.cp; s.ev.push('cp'); }   // качил се е напряко, времето не е рекорд
+    s.x = l.x + l.c; s.z = l.z + l.n; s.vx = s.vz = 0; s.g = p; s.zone = p.zone; s.open = 0; s.y = s.lastY = p.y; s.want = p.h; s.safe = null; }
   if (s.g && s.g.kind == 'up') { const p = s.from || P0(W, s); flight(s, p, p.dir == null ? p.h : p.dir); s.ev.push('back'); }
   if (s.g && s.g.prize && !s.prize && Math.abs(s.x - s.g.x) + Math.abs(s.z - s.g.z) < 9) { s.prize = 1; s.ev.push('prize'); }
   if (s.g && s.g.kind == 'top' && !s.won && Math.hypot(s.x - s.g.x, s.z - s.g.z) < 2.6) { s.won = .001; s.ev.push('win'); }
