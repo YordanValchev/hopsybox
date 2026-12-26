@@ -239,17 +239,24 @@ for (let i = 0; i < 6; i++) { at(q[0] - 21.5 + i, .5 + i * .5, q[1], 0); low(0, 
   { const l = P[cps[cps.length - 1]]; pad(l, 0, 0, { act: 'star', to: fin.p, hue: '#ffcf1f', name: 'Към звездата' }); }
   const dives = pads, high = P.filter(p => p.zone != LOW), taken = [];
   // Стълба до пода има от началото на нивото, а после само там, където под нея е свободно. Синият кръг е до горния ѝ край
-  const ladder = (p, must) => {
+  // Истинските неща долу: за местата, където стълба трябва да има, макар да е вътре в нечия зона
+  const rails = [...PK.sl, PK.track].flatMap(q => [...Array(160).keys()].map(i => q.pos(i / 159 * q.len)));
+  const clear = (X, Z) => Z < 55 && !P.some(o => o.zone == LOW && o.kind != 'floor' && Math.hypot(o.x - X, o.z - Z) < 2.5 + Math.max(o.w, o.d) / 2) && !rails.some(q => Math.hypot(q[0] - X, q[2] - Z) < 4.5) && !PK.spots.some(q => Math.hypot(q.sx - X, q.sz - Z) < 3);
+  const ladder = (p, must, wish) => {
     const a = p.dir == null ? p.h : p.dir, c = Math.cos(a), n = Math.sin(a), u = -p.w / 2 + 2; if (p.sl != null || p.cp == cps.length - 1) return 0;
     for (const k of [-1, 1]) {
       const e = p.d / 2, on = v => [p.x + c * u - n * v * k, p.z + n * u + c * v * k], [X, Z] = on(e + .8);
-      if (!must && (X < -88 || X > 122 || Z < -70 || Z > 92 || !freeAt(X, Z, 2.5) || PK.hatches.concat(dives.filter(q => q.p.kind == 'floor')).some(q => Math.hypot(q.x - X, q.z - Z) < 6) || taken.some(q => Math.hypot(q[0] - X, q[1] - Z) < 20) || high.some(o => o != p && o.y < p.y + 3 && Math.hypot(o.x - X, o.z - Z) < 2.4 + Math.max(o.w, o.d) / 2) || slides.some(s => [...Array(50).keys()].some(i => { const q = s.pos(i / 49 * s.len); return q[1] < p.y + 3 && Math.hypot(q[0] - X, q[2] - Z) < 4; })))) continue;
+      if (!must && (X < -88 || X > 122 || Z < -70 || Z > 92 || !(wish ? clear(X, Z) : freeAt(X, Z, 2.5)) || PK.hatches.concat(dives.filter(q => q.p.kind == 'floor')).some(q => Math.hypot(q.x - X, q.z - Z) < 6) || taken.some(q => Math.hypot(q[0] - X, q[1] - Z) < 20) || high.some(o => o != p && o.y < p.y + 3 && Math.hypot(o.x - X, o.z - Z) < 2.4 + Math.max(o.w, o.d) / 2) || slides.some(s => [...Array(50).keys()].some(i => { const q = s.pos(i / 49 * s.len); return q[1] < p.y + 3 && Math.hypot(q[0] - X, q[2] - Z) < 4; })))) continue;
       const h = Math.atan2(-c * k, n * k), m = on(e), z0 = zone; zone = LOW; at(m[0], p.y - .03, m[1], h); const l = low(0, 0, 4, 3, 0, { kind: 'link', lad: p.y - .03, cw: .9, th: .5, free: 1, to: p }), r = on(e - 1.25); zone = z0;
       taken.push([X, Z]); dives.push({ p, x: r[0], y: p.y, z: r[1], ladder: l }); return 1;
     }
   };
   const half = cps.slice(cps.length >> 1).map(i => P[i]);
-  ladder(P[cps[0]], 1); if (lv) half.some(p => ladder(p)); else for (let k = 1; k < 7; k++) cps.map(i => P[i]).filter(p => p.zone == k).some(p => ladder(p));
+  ladder(P[cps[0]], 1);
+  // До вратите и стъклата винаги има стълба, ако под тях има къде да стъпи
+  const by = [D3, glass[0]].filter(Boolean).map(q => cps.findIndex(i => i > q.i)), near = D3 && glass[0] ? [by[0], by[1], by[0] - 1] : by.length ? [by[0], by[0] - 1] : [];
+  const got = near.some(i => i > 0 && ladder(P[cps[i]], 0, 1));
+  if (lv) half.some(p => ladder(p)); else for (let k = 1; k < 7; k++) if (!(k == 4 && got)) cps.map(i => P[i]).filter(p => p.zone == k).some(p => ladder(p));
 
   for (const p of P) if (p.main == null) p.main = 1;
   const W = { lv, P, gems, spins, slides, cps, glass, doors: D3, top, seed, dives, base, lend, low: P.filter(p => p.zone == LOW), high: P.filter(p => p.zone != LOW), arenas, park: PK, fin };
