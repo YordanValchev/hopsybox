@@ -9,7 +9,7 @@ export function run() {
 const off = new AbortController(), on = (o, t, f) => o.addEventListener(t, f, { signal: off.signal }); let dead = 0;
 const $ = i => document.getElementById(i), KEY = 'varh-1', KZ = 'zala-1', TABS = { ...ALLTABS }; delete TABS['Фон']; delete TABS['Животно']; TABS['Награди'] = []; HALO.opacity = .2;
 const D = { a: { who: 0, ey: 0, eyc: 1, mo: 0, chk: 0, skin: 0, hair: 1, hc: 1, str: 2, hat: 0, eyes: 0, low: 3, shirt: 0, pants: 1, pat: 2, shoe: 0, shc: 1, extra: 0, pet: 1, petc: 0, bg: 0 }, best: {}, at: {}, st: {}, snd: 1, seen: 0 };
-const Z = { best: 0, falls: null, gems: [], at: null, trail: 0, wins: 0, seen: 0, pets: [], pet: 0, low: 0, L: {}, tr: [], rings: [], ring: 0, gm: {}, candy: 0 };
+const Z = { best: 0, falls: null, gems: [], at: null, trail: 0, wins: 0, seen: 0, pets: [], pet: 0, low: 0, L: {}, tr: [], rings: [], ring: 0, gm: {} };
 const load = (k, o) => { try { return Object.assign(o, JSON.parse(localStorage.getItem(k)) || {}); } catch (e) { return o; } };
 { const a = { ...D.a }; load(KEY, D); D.a = { ...a, ...D.a }; load(KZ, Z); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); localStorage.setItem(KZ, JSON.stringify(Z)); } catch (e) { } };
@@ -172,7 +172,7 @@ function menu() {
 function prizes() {
   const cap = t => t[0].toUpperCase() + t.slice(1), row = (h, a, L, now, ok, why) => `<div><h2>${h}</h2><div class="ch">` + L.map(([n, t]) => { const y = ok(n); return `<button class="tx" data-z="${a}" data-i="${n}" id="z-${a}-${n}" aria-pressed="${now == n}" ${y ? '' : 'disabled'}>${cap(t)}${y ? '' : ': ' + why(n)}</button>`; }).join('') + '</div></div>';
   const gm = Object.keys(GAMES).filter(k => Z.gm[k]).map(k => `${GAMES[k][0]}: <b>${Z.gm[k]}</b>`).join('<br>');
-  return (gm ? `<div><h2>Рекорди от парка</h2><p>${gm}${Z.candy ? `<br>Събрани бонбони: <b>${Z.candy}</b>` : ''}</p></div>` : '') + row('Животно', 'pet', [[0, 'Без животно'], ...GIFT], Z.pet, n => !n || Z.pets.includes(n), n => { const k = GIFT.findIndex(g => g[0] == n), l = prFrom('p', k); return l ? 'ниво ' + l : 'краят на трасето в Сладкия парк'; })
+  return (gm ? `<div><h2>Рекорди от парка</h2><p>${gm}</p></div>` : '') + row('Животно', 'pet', [[0, 'Без животно'], ...GIFT], Z.pet, n => !n || Z.pets.includes(n), n => { const k = GIFT.findIndex(g => g[0] == n), l = prFrom('p', k); return l ? 'ниво ' + l : 'краят на трасето в Сладкия парк'; })
     + row('Светещ кръг', 'ring', RINGS.map((r, i) => [i, r[0]]), Z.ring, n => !n || Z.rings.includes(n), n => 'ниво ' + prFrom('r', n))
     + row('Следа, докато тичаш', 'trail', TR.map((r, i) => [i, r[0]]), Z.trail, n => n < 4 ? crystals() >= TR[n][1] : Z.tr.includes(n), n => n < 4 ? TR[n][1] + ' кристала' : 'ниво ' + prFrom('t', n));
 }
@@ -202,7 +202,7 @@ function size() { const r = $('stage').getBoundingClientRect(), w = Math.round(r
 const ro = new ResizeObserver(size); ro.observe($('stage'));
 const FIRE = ['#ffe14a', '#ff9d2e', '#ff5a2e'].map(c => new T.Color(c)), SPARK = ['#ffffff', '#7ff6ff'].map(c => new T.Color(c));
 // Какво пише на екрана по време на малка игра
-let gs = ''; const gText = (k, n) => k == 'rain' ? word(n, 'бонбон', 'бонбона') : k == 'swing' ? 'Скочи ' + word(n, 'метър', 'метра') : k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : word(n, 'кръг', 'кръга');
+let gs = ''; const gText = (k, n) => k == 'rain' ? word(n, 'бонбон', 'бонбона') : k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : word(n, 'кръг', 'кръга');
 function gameTip() {
   const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'orbs' ? `Светлинки: ${n}\n${Math.ceil(30 - G.t)} сек` : G.k == 'rain' ? `${gText(G.k, n)}\n${Math.max(0, Math.ceil(30 - G.t))} сек` : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
   if (x != gs) { gs = x; tip(x, 60, G.k == 'tiles' && G.t > 0 ? TILE[G.col || 0][1] : ''); }
@@ -217,14 +217,12 @@ function events() {
     if (e == 'gstart') { SND.spring(); gs = ''; }
     if (e == 'gorb') { SND.gem(); puff(...S.gem, 14, 4, .7, SPARK[1]); }
     if (e == 'gcall') SND.cp();
-    if (e == 'candy') { puff(...S.gem, 8, 3, .6); Z.candy = (Z.candy || 0) + 1; save(); }
     if (e == 'goal') { SND.win(); puff(...S.gem, 60, 8, 1.3); tip(`ГОЛ!\n${word(S.goals, 'гол', 'гола')}`, 2.4); }
     if (e == 'yuck') puff(...S.gem, 8, 3, .6, new T.Color('#ff2040'));
     if (e == 'pop') { snap = 1; trail = []; puff(S.x, .5, S.z, 24, 6, .8); }
     if (e == 'ladder') tip('Слизаш по стълбата', 2);
     if (e == 'lock') tip('Забранено е да се качваш по стълбите!\nИзползвай синия кръг „Нагоре“', 3);
     if (e == 'cp0') { snap = 1; trail = []; }
-    if (e == 'spring' && S.ride && S.ride.k == 'swing') tip('Люлей се!\nСкочи, когато летиш напред', 3.4);
     if (e == 'spot') tip(`${S.spot.n}\n${S.spot.t}`, 3);
     if (e == 'gend') { const { k, score } = S.res, o = Z.gm[k] || 0, b = score > o; if (b) Z.gm[k] = score; save(); tip(`${gText(k, score)}${b ? '\nНов рекорд!' : `\nРекорд: ${o}`}`, 5); if (b) { SND.win(); puff(S.x, S.y + 2, S.z, 50, 7, 1.3); } }
     if (e == 'bonk') tip('Не е тази врата!', 1.4);
@@ -242,9 +240,9 @@ function draw(t, dt) {
   if (S) {
     hx = S.x; hy = S.y; hz = S.z; const sp = Math.hypot(S.vx, S.vz), run = S.g ? Math.min(1, sp / 6) : 0;
     hero.visible = !(S.dead && S.dead < .12) && !(S.calm > 0 && Math.sin(t * 40) > .3); hero.position.set(hx, hy, hz); hero.rotation.order = 'YXZ'; hero.rotation.set(0, Math.PI / 2 - S.face, 0); if (S.dead) hero.rotation.z = (.6 - S.dead) * 9;
-    if (S.ride) { hero.rotation.x = S.ride.k == 'swing' ? -S.pitch * .8 : S.ride.k == 'train' ? -S.pitch : 0; }
+    if (S.ride) { hero.rotation.x = S.ride.k == 'train' ? -S.pitch : 0; }
     if (S.slide && !S.slide.air) { hero.rotation.x = -.95 - S.pitch; hero.rotation.z = -S.slide.lat * .25; }
-    hero.userData.move(dt, { run: run < .1 ? 0 : run, air: !S.g && !S.won && !S.climb && !(S.ride && S.ride.k != 'hatch'), climb: S.climb, vy: S.slide ? 0 : S.vy, cheer: S.won, t });
+    hero.userData.move(dt, { run: run < .1 ? 0 : run, air: !S.g && !S.won && !S.climb && !S.ride, climb: S.climb, vy: S.slide ? 0 : S.vy, cheer: S.won, t });
     if ((sp > 2 || S.slide) && !S.dead) { const put = (c, y, l, o) => { bits.setColorAt(bi, c); bits.instanceColor.needsUpdate = true; Object.assign(bp[bi], { x: hx, y: hy + y, z: hz, vx: 0, vy: 0, vz: 0, l, m: l, r: 0, g: 0 }, o); bi = (bi + 1) % NP; };
       if (D.a.extra == 4 || Z.trail == 2) RAIN.forEach((c, k) => put(c, .35 + k * .13, .4)); else if (Z.trail == 1 && Math.random() < .5) put(SPARK[Math.random() * 2 | 0], Math.random() * 1.2, .6, { vy: .6, r: Math.random() * 6 }); else if (Z.trail == 3) put(FIRE[Math.random() * 3 | 0], .15 + Math.random() * .4, .45, { vy: 1.6, vx: Math.random() - .5, vz: Math.random() - .5 }); else if (TC[Z.trail] && Math.random() < .8) { const L = TC[Z.trail]; put(L[Math.random() * L.length | 0], .1 + Math.random() * .9, .65, { vy: .5, r: Math.random() * 6 }); } }
     petMove(dt, t);
@@ -273,7 +271,6 @@ function draw(t, dt) {
   world.userData.tick(t, ti, S, cp3); drawBits(dt); gl.render(sc, cam);
 }
 const GEM = '<svg width="18" height="20" viewBox="0 0 18 20"><path fill="#5ff4ff" stroke="#fff" stroke-width="1.500" d="M9 1l7 9-7 9-7-9z"/></svg> ';
-const CANDY = '<svg width="26" height="18" viewBox="0 0 26 18"><g fill="#ff5fd2" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"><path d="M7 9 1 4v10zM19 9l6-5v10z"/><circle cx="13" cy="9" r="6.500"/></g></svg> ';
 let frame = ms => { if (dead) return; requestAnimationFrame(frame); const dt = last ? Math.min(.05, (ms - last) / 1000) : .016; last = ms; tick(dt); };
 function tick(dt) {
   T0 += dt;
@@ -285,7 +282,7 @@ function tick(dt) {
     for (acc += dt; acc >= 1 / 120; acc -= 1 / 120) { step(S, inp, 1 / 120); inp.tap = false; }
     events(); gameTip(); if (tipT > 0 && (tipT -= dt) <= 0) $('tip').style.opacity = 0;
     if (S.won) { if (Math.random() < dt * 7) { const a = Math.random() * 6.283; puff(W.top.x + Math.cos(a) * 4, S.y + 3, W.top.z + Math.sin(a) * 4, 16, 6, 1.6); } if (S.won > 3) won(); }
-    const h = `${S.cp + 1}/${W.cps.length}`, g = S.zone == LOW ? 'b' + Z.candy : S.got.size, c = clock(S.time); if (h + g + c != hud) { hud = h + g + c; $('hs').textContent = h; $('pod').hidden = S.zone == LOW; $('hg').innerHTML = S.zone == LOW ? CANDY + (Z.candy || 0) : GEM + g; $('ht').textContent = c; const pr = S.cp / (W.cps.length - 1) * 100; $('prog').firstElementChild.style.height = pr + '%'; const b = $('prog').lastElementChild; b.style.bottom = pr + '%'; b.style.background = HUE[S.zone]; }
+    const h = `${S.cp + 1}/${W.cps.length}`, g = S.got.size, c = clock(S.time); if (h + g + c + S.zone != hud) { hud = h + g + c + S.zone; $('hs').textContent = h; $('pod').hidden = S.zone == LOW; $('hg').innerHTML = GEM + g; $('ht').textContent = c; const pr = S.cp / (W.cps.length - 1) * 100; $('prog').firstElementChild.style.height = pr + '%'; const b = $('prog').lastElementChild; b.style.bottom = pr + '%'; b.style.background = HUE[S.zone]; }
   }
   draw(T0, dt);
 }

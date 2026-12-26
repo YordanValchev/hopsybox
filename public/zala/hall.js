@@ -12,7 +12,7 @@ export const LOW = 7;   // номерът на Долния парк, той н�
 export const GIFT = [[1, 'коте'], [2, 'кученце'], [3, 'зайче'], [4, 'пиленце'], [7, 'лисиче'], [8, 'панда'], [5, 'дракон'], [6, 'еднорог']];
 // Малките игри на пода: име, цвят, какво се прави
 export const GAMES = { orbs: ['Лов на светлинки', '#ffd23f', 'Събери колкото можеш за 30 секунди!'], rope: ['Лазерно въже', '#ff4040', 'Прескачай лазера! Той става все по-бърз'],
-  rain: ['Дъжд от бонбони', '#ff8ad8', 'Хващай бонбоните, пази се от лютите чушки!'], memo: ['Повтори светлините', '#8affc0', 'Гледай реда и после стъпи по същия начин!'], swing: ['Скок от люлката', '#7fd0ff', 'Натисни скок, когато летиш напред!'] };
+  rain: ['Дъжд от бонбони', '#ff8ad8', 'Хващай бонбоните, пази се от лютите чушки!'], memo: ['Повтори светлините', '#8affc0', 'Гледай реда и после стъпи по същия начин!'] };
 export const TILE = [['червено', '#ff3b4e'], ['синьо', '#2f7dff'], ['жълто', '#ffd21f'], ['зелено', '#2fdc6a'], ['лилаво', '#a45bff']];
 // Нивата. g: разстояние между платформите, w: ширина, k: бързина на препятствията, n: брой, plan: трасетата едно след друго
 export const GROUPS = ['Светещият вход', 'Часовниците', 'Висините', 'Стъклата и гредите', 'Неоновото небе'];
@@ -240,14 +240,14 @@ for (let i = 0; i < 6; i++) { at(q[0] - 21.5 + i, .5 + i * .5, q[1], 0); low(0, 
   const dives = pads, high = P.filter(p => p.zone != LOW), taken = [];
   // Стълба до пода има от началото на нивото, а после само там, където под нея е свободно. Синият кръг е до горния ѝ край
   // Истинските неща долу: за местата, където стълба трябва да има, макар да е вътре в нечия зона
-  const rails = [...PK.sl, PK.track].flatMap(q => [...Array(160).keys()].map(i => q.pos(i / 159 * q.len)));
+  const rails = [PK.track].flatMap(q => [...Array(160).keys()].map(i => q.pos(i / 159 * q.len)));
   const off = (o, X, Z) => { const a = Math.abs((X - o.x) * o.c + (Z - o.z) * o.n) - o.w / 2, b = Math.abs((Z - o.z) * o.c - (X - o.x) * o.n) - (o.round ? o.w : o.d) / 2; return Math.hypot(Math.max(a, 0), Math.max(b, 0)); };   // разстояние до ръба на площадка
-  const clear = (X, Z) => !PK.swings.some(q => Math.abs(q.z - Z) < 4 && Math.abs(q.x - X) < 8.5) && !P.some(o => o.zone == LOW && o.kind != 'floor' && off(o, X, Z) < 2.8) && !rails.some(q => Math.hypot(q[0] - X, q[2] - Z) < 4.5) && !PK.spots.some(q => Math.hypot(q.sx - X, q.sz - Z) < 3);
+  const clear = (X, Z) => !P.some(o => o.zone == LOW && o.kind != 'floor' && off(o, X, Z) < 2.8) && !rails.some(q => Math.hypot(q[0] - X, q[2] - Z) < 4.5) && !PK.spots.some(q => Math.hypot(q.sx - X, q.sz - Z) < 3);
   const curved = slides.flatMap(c => [...Array(50).keys()].map(i => c.pos(i / 49 * c.len)));
   // Стълба до пода има при всеки чекпойнт. Избира се най-свободното място отстрани, по-близо до началото му.
   // Ако точно отдолу е заето, до стълбата води къс мост
   const ladder = p => {
-    const a = p.dir == null ? p.h : p.dir, c = Math.cos(a), n = Math.sin(a), E = p.d / 2, spots = PK.hatches.concat(dives.filter(q => q.p.kind == 'floor')); let best = null;
+    const a = p.dir == null ? p.h : p.dir, c = Math.cos(a), n = Math.sin(a), E = p.d / 2, spots = dives.filter(q => q.p.kind == 'floor'); let best = null;
     for (let M = 0; M <= 14 && !best; M += M ? 1 : 3) for (let u = -p.w / 2 + 2; u <= p.w / 2 - 1.9; u += .5) for (const k of [-1, 1, 0]) {
       // отляво, отдясно или зад чекпойнта
       const e = E + M, H = k ? Math.atan2(c * k, -n * k) : a + Math.PI, C = Math.cos(H), N = Math.sin(H), on = v => k ? [p.x + c * u + C * v, p.z + n * u + N * v] : [p.x - n * u + C * v, p.z + c * u + N * v], [X, Z] = on(e + .8), [fx, fz] = on(e + 5), r = on(e - 1.25);
@@ -347,7 +347,7 @@ const die = (s, fell) => { if (s.dead || s.won) return; s.dead = .6; if (s.zone 
 // inp: mx (надясно), my (напред), jump (задържан), tap (натиснат току-що), cam (завъртане на камерата)
 // Бутонът „Към пода“: най-близкото свободно място точно отдолу
 export function toFloor(s) {
-  if (s.zone == LOW || s.dead || s.won) return 0; const F = s.W.park.floor, ok = (x, z) => x > -88 && x < 122 && z > -70 && s.W.clear(x, z) && !s.W.park.hatches.concat(s.W.dives.filter(q => q.p == F)).some(q => Math.hypot(q.x - x, q.z - z) < 3.5);
+  if (s.zone == LOW || s.dead || s.won) return 0; const F = s.W.park.floor, ok = (x, z) => x > -88 && x < 122 && z > -70 && s.W.clear(x, z) && !s.W.dives.filter(q => q.p == F).some(q => Math.hypot(q.x - x, q.z - z) < 3.5);
   let x = s.x, z = s.z; find: for (let r = 0; r < 90; r += 3) for (let i = 0; i < 16; i++) { const a = i / 8 * Math.PI, X = s.x + Math.cos(a) * r, Z = s.z + Math.sin(a) * r; if (ok(X, Z)) { x = X; z = Z; break find; } }
   s.from = P0(s.W, s); const [u, v] = local(F, x, z), y0 = Math.atan2(20 - z, 17 - x); let yaw = y0, bs = -1;
   for (let i = 0; i < 16; i++) { const a = y0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, n = [2, 4, 6, 8, 10, -3, -6].filter(d => s.W.clear(x - Math.cos(a) * d, z - Math.sin(a) * d)).length; if (n > bs) { bs = n; yaw = a; } }   // камерата отзад да вижда
