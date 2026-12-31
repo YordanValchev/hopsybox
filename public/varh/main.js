@@ -11,11 +11,13 @@ const page = zala => `<div id="stage">
 <h1 id="ttl">Паркур парк</h1>
 <div id="hud" class="p">${zala ? `<span><svg width="17" height="20" viewBox="0 0 17 20" aria-label="Чекпойнт"><path d="M2 1v18" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><path fill="#4dffb0" d="M4 2h12l-3 4 3 4H4z"/></svg> <b id="hs"></b></span><span id="hg"></span>` : '<span id="hs"></span>'}<span id="ht"></span>${zala ? `<button id="pod" aria-label="Към пода"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v11M6 9l5 5 5-5M3 20h16"/></svg><i>Към пода</i></button>` : ''}<button id="pz" aria-label="Пауза"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
 <div id="prog" class="p"><i></i><b></b></div>
+${zala ? '<button id="map" class="p" aria-label="Отвори картата"><canvas id="mini"></canvas></button>' : ''}
 <div id="fl" class="p"></div>
 <p id="tip" class="p" role="status"></p>
 <div id="joy" class="p"><i></i></div>
 <button id="jmp" class="p" aria-label="Скок"><svg viewBox="0 0 24 24" fill="none" stroke="#150d3b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
 <div id="end" class="p" hidden><div><div id="es" hidden></div><h2 id="eh"></h2><p id="ep"></p><button id="e1" class="big"></button><button id="e2" class="soft"></button><button id="e3" class="soft">Към началото</button></div></div>
+${zala ? '<div id="mapb" class="p" role="dialog" aria-labelledby="mh" hidden><div><h2 id="mh"></h2><canvas id="mbig" aria-hidden="true"></canvas><ul id="ml"></ul><button id="mx" class="big">Обратно в играта</button></div></div>' : ''}
 </div>
 <section id="home" class="sheet"><div>
 <div id="pl"></div>

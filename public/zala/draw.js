@@ -1,6 +1,6 @@
 // Неонова зала: рисуване на помещението и на всичко по трасето
 import * as T from '../varh/three.js';
-import { HALL, TILE, ZONES, propAt, ballAt, gateAt } from './hall.js';
+import { HALL, LOW, TILE, ZONES, propAt, ballAt, gateAt } from './hall.js';
 import { parkDraw } from './parkdraw.js';
 
 export const HUE = ['#ff9d2e', '#ff5fd2', '#ffe14a', '#4dff9d', '#45c8ff', '#b07bff', '#5affea', '#3f8bff'];
@@ -154,7 +154,8 @@ export function course(W) {
     pulse(t); pk.userData.tick(t, ti, S, eye);
     for (const [q, l] of lasers) { l.visible = Math.hypot(q.x - eye.x, q.z - eye.z) < 130; if (l.visible && Math.hypot(q.x - eye.x, q.z - eye.z) < 55) l.flick(); }
     for (const { p, o, m, rim, halo, ball, zap, hz, w, star, ar, ls, sign: v0 } of views) {
-      const d = Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z); o.visible = d < (p.w > 12 || p.kind == 'cp' ? 190 : 120) && (p.on || p.tt > 0 && p.tt < 1.3); if (!o.visible) continue;
+      const d = Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z); o.visible = d < (p.w > 12 || p.kind == 'cp' ? 190 : 120) && (p.on || p.tt > 0 && p.tt < 1.3); if (p.kind == 'link' && S && S.zone == LOW && !(S.ride && S.ride.k == 'ladder')) o.visible = false;   // щом слезеш, стълбите изчезват
+      if (!o.visible) continue;
       o.position.set(p.x, p.y, p.z); if (d < 45) for (const l of ls) l.flick();
       if (p.kind == 'vanish') { if (p.on) { const k = p.tt / .5; if (p.tt) { o.position.x += Math.sin(t * 70) * .05; m.emissiveIntensity = .3 + k; } else m.emissiveIntensity = .3; m.opacity = rim.opacity = 1; ar.visible = !p.tt; } else { const k = p.tt - .5; o.position.y -= 9 * k * k; m.opacity = rim.opacity = Math.max(0, 1 - k / .7); ar.visible = false; } }
       if (p.kind == 'key') m.emissiveIntensity = .3 + .9 * Math.max(0, 1 - (ti - (p.hit == null ? -9 : p.hit)) * 2);

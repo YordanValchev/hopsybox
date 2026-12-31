@@ -1,8 +1,8 @@
 // Неонова зала: управление, екрани и кадър. Героят и дрехите са общи с Кулата
 import * as T from '../varh/three.js';
-import { FOOD } from './park.js';
 import { build, start, step, npc, local, inside, ZONES, GIFT, LOW, LEVELS, GROUPS, GAMES, TILE, toFloor } from './hall.js';
 import { hall, course, at, HUE, HALO, ring, flat } from './draw.js';
+import { drawMap, mapInfo } from './map.js';
 import { PARTS, TABS as ALLTABS, LOCK, REW, makeHero, makePet } from '../varh/hero.js';
 
 // Пуска площадката и връща функция, която я спира
@@ -81,9 +81,11 @@ const mates = [0, 1].map(i => { const r = n => Math.random() * n | 0, o = makeHe
 
 // ---------- Управление ----------
 const inp = { mx: 0, my: 0, jump: false, tap: false, cam: 0 }, keys = {}; let pit = 0, joy = null, look = null, idle = 0;
-const playing = () => document.body.dataset.v == 'play' && $('end').hidden;
+const playing = () => document.body.dataset.v == 'play' && $('end').hidden && $('mapb').hidden;
 const KM = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'j' };
 on(window, 'keydown', e => {
+  if (e.code == 'Escape' && !$('mapb').hidden) return mapShow(0);
+  if (e.code == 'KeyM' && S && document.body.dataset.v == 'play' && $('end').hidden && !S.won) return mapShow($('mapb').hidden);
   if (e.code == 'Escape' && document.body.dataset.v == 'play' && !S.won) return $('end').hidden ? pause() : resume();
   const k = KM[e.code]; if (!k || !playing()) return; e.preventDefault(); document.body.dataset.k = 1; if (k == 'j' && !keys.j) inp.tap = true; keys[k] = 1;
 });
@@ -136,6 +138,8 @@ const secTip = () => { zn = S.zone; tip(W.P[W.cps[S.cp]].tip || '', 3.2); };
 let zn = -1, present = ''; function card(h, p, a, fa, b, fb) { release(); $('es').hidden = true; $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e1').onclick = fa; $('e2').textContent = b; $('e2').onclick = fb; $('end').hidden = false; }
 const resume = () => { wake(); $('end').hidden = true; last = 0; };
 const pause = () => card('Пауза', S.zone == LOW ? ZONES[LOW][0] : lv ? `Ниво ${lv.i + 1}: ${lv.name}` : `Зона ${S.zone + 1}: ${ZONES[S.zone][0]}`, 'Продължи', resume, 'Отначало', () => play(null, lv));
+function mapShow(v) { release(); if (v) { const [h, l] = mapInfo(S, Z.gm); $('mh').textContent = h; $('ml').innerHTML = l; } $('mapb').hidden = !v; if (v) { drawMap($('mbig'), S, T0, 1); $('mx').focus({ preventScroll: true }); } else last = 0; }
+$('map').onclick = () => { if (playing() && !S.won) mapShow(1); $('map').blur(); }; $('mx').onclick = () => mapShow(0); $('mapb').onclick = e => { if (e.target == $('mapb')) mapShow(0); };
 $('pz').onclick = pause; $('pod').onclick = () => { if (playing()) toFloor(S); $('pod').blur(); }; $('e3').onclick = () => menu();
 on(document, 'visibilitychange', () => { if (document.hidden && playing() && !S.won) pause(); });
 function wonL() {
@@ -198,14 +202,14 @@ $('rnd').onclick = () => { for (const k in PARTS) { do D.a[k] = Math.random() * 
 $('snd').checked = !!D.snd; $('snd').onchange = e => { D.snd = e.target.checked ? 1 : 0; save(); wake(); SND.cp(); };
 
 // ---------- Кадър ----------
-let last = 0, acc = 0, snap = 1, hop = 0, T0 = 0, hiK = 0, cw = 0, ch = 0, hud = ''; const cp3 = new T.Vector3(), lk3 = new T.Vector3(), v3 = new T.Vector3(), w3 = new T.Vector3();
+let mapT = 0, last = 0, acc = 0, snap = 1, hop = 0, T0 = 0, hiK = 0, cw = 0, ch = 0, hud = ''; const cp3 = new T.Vector3(), lk3 = new T.Vector3(), v3 = new T.Vector3(), w3 = new T.Vector3();
 function size() { const r = $('stage').getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height); if (!w || !h || w == cw && h == ch) return; cw = w; ch = h; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (last) gl.render(sc, cam); }
 const ro = new ResizeObserver(size); ro.observe($('stage'));
 const FIRE = ['#ffe14a', '#ff9d2e', '#ff5a2e'].map(c => new T.Color(c)), SPARK = ['#ffffff', '#7ff6ff'].map(c => new T.Color(c));
 // Какво пише на екрана по време на малка игра
-let gs = ''; const gText = (k, n) => k == 'rain' ? word(n, 'бонбон', 'бонбона') : k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : k == 'pizza' ? word(n, 'продукт', 'продукта') : k == 'tower' ? (n ? `На върха! Останаха ${word(n, 'секунда', 'секунди')}` : 'Времето свърши') : word(n, 'кръг', 'кръга');
+let gs = ''; const gText = (k, n) => k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : word(n, 'кръг', 'кръга');
 function gameTip() {
-  const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'lava' ? (G.ph == 2 ? 'Лава!' : `Качи се на зеленото!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'hide' ? (G.ph == 2 ? 'Не мърдай!' : `Скрий се!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'pizza' ? `Сложи ${FOOD[G.want || 0]}!\n${n} | ${Math.max(0, Math.ceil(40 - G.t))} сек` : G.k == 'tower' ? `Нагоре!\n${n} сек` : G.k == 'orbs' ? `Светлинки: ${n}\n${Math.ceil(30 - G.t)} сек` : G.k == 'rain' ? `${gText(G.k, n)}\n${Math.max(0, Math.ceil(30 - G.t))} сек` : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
+  const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'lava' ? (G.ph == 2 ? 'Лава!' : `Качи се на зеленото!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'hide' ? (G.ph == 2 ? 'Не мърдай!' : `Скрий се!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'orbs' ? `Светлинки: ${n}\n${Math.ceil(30 - G.t)} сек` : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
   if (x != gs) { gs = x; tip(x, 60, G.k == 'tiles' && G.t > 0 ? TILE[G.col || 0][1] : ''); }
 }
 function events() {
@@ -223,7 +227,6 @@ function events() {
     if (e == 'yuck') puff(...S.gem, 8, 3, .6, new T.Color('#ff2040'));
     if (e == 'pop') { snap = 1; trail = []; puff(S.x, .5, S.z, 24, 6, .8); }
     if (e == 'ladder') tip('Слизаш по стълбата', 2);
-    if (e == 'lock') tip('Забранено е да се качваш по стълбите!\nИзползвай синия кръг „Нагоре“', 3);
     if (e == 'cp0') { snap = 1; trail = []; }
     if (e == 'spot') tip(`${S.spot.n}\n${S.spot.t}`, 3);
     if (e == 'gend') { const { k, score } = S.res, o = Z.gm[k] || 0, b = score > o; if (b) Z.gm[k] = score; save(); tip(`${gText(k, score)}${b ? '\nНов рекорд!' : `\nРекорд: ${o}`}`, 5); if (b) { SND.win(); puff(S.x, S.y + 2, S.z, 50, 7, 1.3); } }
@@ -286,6 +289,7 @@ function tick(dt) {
     if (S.won) { if (Math.random() < dt * 7) { const a = Math.random() * 6.283; puff(W.top.x + Math.cos(a) * 4, S.y + 3, W.top.z + Math.sin(a) * 4, 16, 6, 1.6); } if (S.won > 3) won(); }
     const h = `${S.cp + 1}/${W.cps.length}`, g = S.got.size, c = clock(S.time); if (h + g + c + S.zone != hud) { hud = h + g + c + S.zone; $('hs').textContent = h; $('pod').hidden = S.zone == LOW; $('hg').innerHTML = GEM + g; $('ht').textContent = c; const pr = S.cp / (W.cps.length - 1) * 100; $('prog').firstElementChild.style.height = pr + '%'; const b = $('prog').lastElementChild; b.style.bottom = pr + '%'; b.style.background = HUE[S.zone]; }
   }
+  if (S && document.body.dataset.v == 'play' && (mapT -= dt) <= 0) { mapT = .08; const b = !$('mapb').hidden; drawMap($(b ? 'mbig' : 'mini'), S, T0, b); }
   draw(T0, dt);
 }
 { const z = Z.wins ? 7 : Z.at && Z.at.c < W0.cps.length ? W0.P[W0.cps[Z.at.c]].zone : 0; for (let k = 0; k < z; k++) gift(k, 1); }
