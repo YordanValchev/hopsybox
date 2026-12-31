@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Катери се!</title>
+<meta name="description" content="Голяма зала, в която се изкачваш по стените от пода до върха: 23 препятствия, чекпойнти и никакво време.">
+<meta name="theme-color" content="#1d2350">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/rubik.css">
+<style>
+:root{--ink:#1d2350;--sun:#ffd23f;--sund:#d99a00;--card:#fff;--soft:#e6eaff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{height:100%}
+body{margin:0;min-height:100%;background:#fff;color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0}
+:focus-visible{outline:4px solid #2f6df0;outline-offset:2px}
+.big{min-height:58px;padding:0 24px;border-radius:14px;background:var(--sun);font-weight:800;font-size:20px;box-shadow:0 5px 0 var(--sund)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sund)}
+.soft{min-height:50px;padding:0 18px;border-radius:14px;background:var(--soft);font-weight:600}
+#stage{position:relative;height:50svh;min-height:280px;overflow:hidden;background:#9fdcff}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body[data-v=play]{overflow:hidden}
+body[data-v=play] #stage{position:fixed;inset:0;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#ttl{position:absolute;left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;font-size:clamp(44px,12vw,80px);line-height:1;font-weight:900;letter-spacing:-.03em;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;pointer-events:none}
+body[data-v=play] #ttl,body[data-v=play] #home,body:not([data-v=play]) .p{display:none!important}
+#hud{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none;font-weight:700;font-size:18px;color:#fff}
+#hud span{background:#1d2350d9;border:2px solid #fff;border-radius:12px;padding:8px 13px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hud button{pointer-events:auto;margin-left:auto;width:48px;height:48px;border-radius:14px;background:#1d2350d9;border:2px solid #fff;display:grid;place-items:center}
+#prog{position:absolute;left:20px;top:calc(max(12px,env(safe-area-inset-top)) + 62px);width:14px;height:34dvh;border-radius:7px;background:#ffffffb0;border:2px solid var(--ink);pointer-events:none;overflow:hidden}
+#prog i{position:absolute;left:0;right:0;bottom:0;background:#ff4f8b}
+#tip{position:absolute;left:44px;right:44px;top:17%;text-align:center;font-size:26px;font-weight:800;line-height:1.15;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;white-space:pre-line;transition:opacity .3s}
+#joy{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;background:#1d235033;border:3px solid #ffffffd0;pointer-events:none}
+#joy i{position:absolute;left:31px;top:31px;width:56px;height:56px;border-radius:50%;background:#fff}
+#jmp{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:var(--sun);box-shadow:0 7px 0 var(--sund);display:grid;place-items:center;touch-action:none}
+#jmp.on{transform:translateY(5px);box-shadow:0 2px 0 var(--sund)}
+#jmp svg{width:52px;height:52px}
+body[data-k] #joy,body[data-k] #jmp{display:none}
+#end{position:absolute;inset:0;background:#1d235099;display:grid;place-items:center;padding:16px}
+#end>div{background:var(--card);border-radius:20px;padding:26px 22px;width:min(360px,100%);display:grid;gap:12px;text-align:center}
+#end h2{font-size:34px;line-height:1.05;font-weight:900}
+#home{padding:18px 16px max(28px,env(safe-area-inset-bottom))}
+#home>div{max-width:680px;margin:auto;display:grid;gap:12px}
+#info{font-size:18px;font-weight:600}
+#zs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#zs button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 7px;border-radius:14px;background:var(--soft);font-weight:600;font-size:16px;line-height:1.15;text-align:left}
+#zs b{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:900;font-size:18px}
+#zs .cur{background:var(--sun)}#zs [disabled]{opacity:.5;cursor:default}
+#foot{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+#foot a,#foot label{min-height:44px;display:flex;align-items:center;gap:10px;color:inherit;font-weight:500;text-underline-offset:4px;cursor:pointer}
+#snd{width:22px;height:22px;margin:0;accent-color:var(--ink)}
+@media(min-width:900px){body:not([data-v=play]){display:grid;grid-template-columns:1fr 460px;grid-template-rows:100%;position:fixed;inset:0;min-height:0}body:not([data-v=play]) #stage{height:100%}#home{padding:28px 24px;overflow-y:auto;overscroll-behavior:contain}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body data-v="home">
+<div id="stage">
+<canvas id="cv" aria-label="Зала с цветни стени и стъпала до тавана"></canvas>
+<h1 id="ttl">Катери се!</h1>
+<div id="hud" class="p"><span id="hz"></span><span id="hm"></span><button id="pz" aria-label="Пауза"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
+<div id="prog" class="p"><i></i></div>
+<p id="tip" class="p" role="status"></p>
+<div id="joy" class="p"><i></i></div>
+<button id="jmp" class="p" aria-label="Скок"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2350" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+<div id="end" class="p" hidden><div><h2 id="eh"></h2><p id="ep"></p><button id="e1" class="big"></button><button id="e2" class="soft"></button></div></div>
+</div>
+<section id="home"><div>
+<p id="info"></p>
+<button id="go" class="big">Качвай се!</button>
+<button id="re" class="soft" hidden>Започни отначало</button>
+<div id="zs"></div>
+<div id="foot"><label for="snd"><input type="checkbox" id="snd" checked>Звук</label><a href="/varh/">Смени героя в Паркур парк</a><a href="/">Всички игри</a></div>
+</div></section>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

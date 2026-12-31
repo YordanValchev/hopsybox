@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hopsy Box</title>
-<meta name="description" content="Кутия с игри на български: Rabbit Rush, Паркур парк, Пресечи пътя, Судоку, Шах за двама и Морски шах. Без реклами и без регистрация.">
+<meta name="description" content="Кутия с игри на български: Катери се!, Rabbit Rush, Паркур парк, Пресечи пътя, Судоку, Шах за двама и Морски шах. Без реклами и без регистрация.">
 <meta name="theme-color" content="#2f9e86">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -29,9 +29,9 @@ main{grid-area:2/2;position:relative;background:var(--in);padding:22px 12px 12px
 .game:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
 .game img{display:block;width:100%;height:100%;min-height:0;aspect-ratio:16/10;object-fit:cover}
 .game b{padding:13px 18px 15px;font-size:clamp(26px,7vw,34px);line-height:1;font-weight:800}
-.run{background:#2a2760;color:#fff}.neo{background:#1a1145;color:#fff}.pat{background:#1a4fb8;color:#fff}.sud{background:#fff}.che{background:#2f7d69;color:#fff}.sea{background:#07496e;color:#fff}
+.run{background:#2a2760;color:#fff}.neo{background:#1a1145;color:#fff}.pat{background:#1a4fb8;color:#fff}.sud{background:#fff}.che{background:#2f7d69;color:#fff}.sea{background:#07496e;color:#fff}.kat{background:#6a3fc4;color:#fff}
 .game:active{transform:scale(.98)}
-@media(min-width:700px){main{grid-template-columns:repeat(2,1fr)}.game img{aspect-ratio:16/9}}
+@media(min-width:700px){main{grid-template-columns:repeat(2,1fr)}.game img{aspect-ratio:16/9}.kat{grid-column:1/-1}.kat img{aspect-ratio:21/9;object-position:50% 45%}}
 .lid,.bun{display:none}
 
 /* Началото: кутията се разклаща, отваря се, заекът изскача и след него идват игрите */
@@ -60,17 +60,19 @@ addEventListener('DOMContentLoaded',()=>{const r=document.documentElement;if(!r.
 <header class="flap t"><h1>Hopsy Box</h1></header>
 <div class="flap l"></div><div class="flap r"></div>
 <main>
-<a class="game run" href="/zaek/" style="--n:0"><img src="/covers/zaek.jpg?v=2" alt="" width="800" height="500">
+<a class="game kat" href="/kateri/" style="--n:0"><img src="/covers/kateri.jpg" alt="" width="800" height="500">
+<b>Катери се!</b></a>
+<a class="game run" href="/zaek/" style="--n:1"><img src="/covers/zaek.jpg?v=2" alt="" width="800" height="500">
 <b>Rabbit Rush</b></a>
-<a class="game neo" href="/varh/" style="--n:1"><img src="/covers/park.jpg" alt="" width="800" height="500">
+<a class="game neo" href="/varh/" style="--n:2"><img src="/covers/park.jpg" alt="" width="800" height="500">
 <b>Паркур парк</b></a>
-<a class="game pat" href="/pat/" style="--n:2"><img src="/covers/pat.jpg" alt="" width="800" height="500">
+<a class="game pat" href="/pat/" style="--n:3"><img src="/covers/pat.jpg" alt="" width="800" height="500">
 <b>Пресечи пътя</b></a>
-<a class="game sud" href="/sudoku/" style="--n:3"><img src="/covers/sudoku.jpg" alt="" width="800" height="500">
+<a class="game sud" href="/sudoku/" style="--n:4"><img src="/covers/sudoku.jpg" alt="" width="800" height="500">
 <b>Судоку</b></a>
-<a class="game che" href="/shah/" style="--n:4"><img src="/covers/shah.jpg?v=2" alt="" width="800" height="500">
+<a class="game che" href="/shah/" style="--n:5"><img src="/covers/shah.jpg?v=2" alt="" width="800" height="500">
 <b>Шах за двама</b></a>
-<a class="game sea" href="/morski/" style="--n:5"><img src="/covers/morski.jpg?v=2" alt="" width="800" height="500">
+<a class="game sea" href="/morski/" style="--n:6"><img src="/covers/morski.jpg?v=2" alt="" width="800" height="500">
 <b>Морски шах</b></a>
 <div class="lid ll"></div><div class="lid lr"></div>
 </main>
