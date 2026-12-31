@@ -94,8 +94,11 @@ export function parkPlay(s, dt, finish) {
     else if (G.ph == 1 && G.t > G.end) { G.ph = 2; G.end = G.t + 1.4; s.ev.push('alarm'); }
     else if (G.ph == 2) {
       const d = Math.hypot(s.x - A.x, s.z - A.z), a = Math.atan2(s.z - A.z, s.x - A.x), hid = d > 6 && d < 12.5 && s.y < 1 && K.hide.some(q => q.on && Math.abs(Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a))) < .34);
-      if (!hid) { K.hide.forEach(q => q.on = 1); return finish(s, 0); }
+      if (!hid) { G.ph = 3; G.end = G.t + 2.1; G.shot = 0; s.down = 2.3; return; }   // видя те: обръща се, стреля и падаш
       if (G.t > G.end) { G.score++; G.ph = 0; s.gem = [s.x, s.y + 1.5, s.z]; s.ev.push('gorb'); }
+    } else if (G.ph == 3) {
+      if (!G.shot && G.end - G.t < 1.6) { G.shot = G.t; s.hit = 1; s.gem = [s.x, s.y + 1, s.z]; s.ev.push('zap'); }
+      if (G.t > G.end) { K.hide.forEach(q => q.on = 1); return finish(s, 0); }
     }
   } else {
     // Първо показва реда, после чака същия ред от играча

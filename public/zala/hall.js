@@ -358,6 +358,7 @@ export function toFloor(s) {
 const P0 = (W, s) => W.P[W.cps[s.cp]];
 export function step(s, inp, dt) {
   const W = s.W, P = s.zone == LOW ? W.low : W.high; s.t += dt;
+  if (s.down > 0) { s.down -= dt; inp = { ...inp, mx: 0, my: 0, jump: false, tap: false }; if (s.down <= 0) s.hit = 0; }   // уцелен от робота: лежи и не може да мърда
   if (s.hold && !s.dead && (Math.abs(inp.mx) + Math.abs(inp.my) > .15 || inp.jump || inp.tap)) { s.hold = 0; s.calm = 1; if (s.g && s.g.kind == 'vanish') s.g.tt = .001; }
   s.calm = Math.max(0, s.calm - dt); const calm = s.hold || s.calm > 0;
   for (const p of W.P) {
