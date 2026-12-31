@@ -227,6 +227,7 @@ function events() {
     if (e == 'yuck') puff(...S.gem, 8, 3, .6, new T.Color('#ff2040'));
     if (e == 'pop') { snap = 1; trail = []; puff(S.x, .5, S.z, 24, 6, .8); }
     if (e == 'ladder') tip('Слизаш по стълбата', 2);
+    if (e == 'lock') tip('Първо мини трасето\nс лазерите!', 2.6);
     if (e == 'cp0') { snap = 1; trail = []; }
     if (e == 'spot') tip(`${S.spot.n}\n${S.spot.t}`, 3);
     if (e == 'gend') { const { k, score } = S.res, o = Z.gm[k] || 0, b = score > o; if (b) Z.gm[k] = score; save(); tip(`${gText(k, score)}${b ? '\nНов рекорд!' : `\nРекорд: ${o}`}`, 5); if (b) { SND.win(); puff(S.x, S.y + 2, S.z, 50, 7, 1.3); } }

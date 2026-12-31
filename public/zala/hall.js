@@ -221,6 +221,7 @@ export function build(seed = 1, lv = null) {
   const l5 = low(1.4, 0, 22, 6, 0, { ...sq, haz: [{ k: 'swing', u: -6, s: 1.5, ph: 0 }, { k: 'prop', u: 1, s: 1.7, ph: 0 }, { k: 'swing', u: 7.5, s: 1.8, ph: 1 }] });
   for (let i = 0; i < 4; i++) low(1.6, i ? .1 : .3, 2.8, 2.8, Math.sin(i * 1.6) * 1.3, { kind: 'ball', round: 1 });
   const lend = low(1.5, -.6, 14, 13, 0, { kind: 'base', ...sq, prize: 1 }); lad(lend, 0);
+  [base, l1, l2, l3, l4, l5].forEach((p, i) => p.tk = i);   // редът, в който се минава трасето до подаръка
   gem(l1, 0, -3); gem(l1, 7, 3); gem(l2); gem(l3, 0, 0, 1.4); gem(l4, 0, 4.2); gem(l5, -2.5, 0); for (const v of [-2.5, 0, 2.5]) gem(lend, 1.5, v);
   // Синият кръг стои в задния ъгъл на първия чекпойнт на всяка зона
   const lowP = P.slice(L0), arenas = {}, pads = [], pad = (p, u, v, o) => pads.push({ p, x: p.x + p.c * u - p.n * v, y: p.y, z: p.z + p.n * u + p.c * v, ...o });
@@ -302,7 +303,7 @@ const dA = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), turn = (a, b,
 const place = (p, t) => { const m = p.mv, q = Math.sin(t * m.s + m.ph) * m.amp, x = p.x, y = p.y, z = p.z; p.x = p.x0 + (m.a == 'u' ? p.c * q : m.a == 'v' ? -p.n * q : 0); p.z = p.z0 + (m.a == 'u' ? p.n * q : m.a == 'v' ? p.c * q : 0); p.y = p.y0 + (m.a == 'y' ? q : 0); if (m.a == 'o' || m.a == 'w') { const a = t * m.s + m.ph; if (m.a == 'o') { p.x = m.cx + Math.cos(a) * m.r; p.z = m.cz + Math.sin(a) * m.r; p.y = p.y0 + Math.sin(a * 3) * m.amp; } else { p.x = m.cx + Math.cos(a) * m.r; p.y = m.cy + Math.sin(a) * m.r; } } p.dx = p.x - x; p.dy = p.y - y; p.dz = p.z - z; };
 
 export function start(W, cp = 0) {
-  const s = { W, t: 0, time: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: null, coyote: 0, buf: 0, cp, yaw: 0, face: 0, ev: [], dead: 0, won: 0, falls: 0, lastY: 0, hold: 1, calm: 0, climb: 0, slide: null, safe: null, from: null, dive: 0, prize: 0, game: null, got: new Set(), zone: 0, hi: 0 };
+  const s = { W, t: 0, time: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: null, coyote: 0, buf: 0, cp, yaw: 0, face: 0, ev: [], dead: 0, won: 0, falls: 0, lastY: 0, hold: 1, calm: 0, climb: 0, slide: null, safe: null, from: null, dive: 0, prize: 0, tk: 0, run: -1, game: null, got: new Set(), zone: 0, hi: 0 };
   for (const p of W.P) if (p.mv) place(p, 0); spawn(s); return s;
 }
 // Връща героя там, откъдето е паднал: на последната платформа, преди капана. В началото и при „Продължи“ е на чекпойнта

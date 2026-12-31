@@ -50,6 +50,12 @@ export function parkStep(s, inp, dt) {
   // Стените в криеницата са плътни
   for (const q of K.hide) if (q.on && s.y < 2.4) { const c = Math.cos(q.a), n = Math.sin(q.a), dx = s.x - q.x, dz = s.z - q.z, u = dx * c + dz * n, v = dz * c - dx * n; if (Math.abs(u) < .75 && Math.abs(v) < 2.1) { const m = (u < 0 ? -.75 : .75) - u; s.x += c * m; s.z += n * m; } }
   for (const p of K.lava) if (s.y < 1.1 && s.g != p) { const dx = s.x - p.x, dz = s.z - p.z, r = p.w / 2 + .3; if (Math.abs(dx) < r && Math.abs(dz) < r) { if (Math.abs(dx) > Math.abs(dz)) s.x = p.x + Math.sign(dx) * r; else s.z = p.z + Math.sign(dz || 1) * r; } }
+  // Подаръкът: пуска само този, който е минал трасето поред. s.run е докъде си стигнал, без да стъпваш на пода, а s.tk е най-доброто.
+  // Паднеш ли, можеш да продължиш от предишната голяма площадка
+  if (s.g) { const p = s.g; if (p.kind == 'floor') s.run = -1; else if (p.tk != null) { if (!p.tk) s.run = 0; else if (p.tk == s.run + 1 || p.tk < s.tk) s.run = p.tk; s.tk = Math.max(s.tk, s.run); } }
+  s.gift = s.prize || s.run >= 5 ? 1 : 0;
+  if (!s.gift) { const p = W.lend, [u, v] = local(p, s.x, s.z), a = p.w / 2 + .5, b = p.d / 2 + .5; if (Math.abs(u) < a && Math.abs(v) < b && s.y < p.y + 7) {
+    const U = a - Math.abs(u) < b - Math.abs(v), m = U ? (u < 0 ? -a : a) - u : 0, n = U ? 0 : (v < 0 ? -b : b) - v; s.x += p.c * m - p.n * n; s.z += p.n * m + p.c * n; if (s.g == p) s.g = null; if (!(s.lock > s.t)) { s.lock = s.t + 3; s.ev.push('lock'); } } }
   // Къде сме
   const sp = K.spots.find(q => Math.hypot(q.x - s.x, q.z - s.z) < q.r); if (sp && sp != s.spot && !s.game) { s.spot = sp; s.ev.push('spot'); }
   if (!s.g && s.vy > 0) return;
