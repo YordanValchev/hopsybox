@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Катери се!</title>
-<meta name="description" content="Голяма зала, в която се изкачваш по стените от пода до върха: 23 препятствия, чекпойнти и никакво време.">
+<title>Climb Up!</title>
+<meta name="description" content="Голяма зала, в която се изкачваш по стените от пода до върха: 12 нива или цялата зала наведнъж, без никакво време.">
 <meta name="theme-color" content="#1d2350">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -29,6 +29,7 @@ body[data-v=play] #ttl,body[data-v=play] #home,body:not([data-v=play]) .p{displa
 #hud{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none;font-weight:700;font-size:18px;color:#fff}
 #hud span{background:#1d2350d9;border:2px solid #fff;border-radius:12px;padding:8px 13px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
 #hud button{pointer-events:auto;margin-left:auto;width:48px;height:48px;border-radius:14px;background:#1d2350d9;border:2px solid #fff;display:grid;place-items:center}
+#hud #eye{width:auto;padding:0 13px;font:inherit;font-size:16px;color:#fff;white-space:nowrap}#eye+#pz{margin-left:0}
 #prog{position:absolute;left:20px;top:calc(max(12px,env(safe-area-inset-top)) + 62px);width:14px;height:34dvh;border-radius:7px;background:#ffffffb0;border:2px solid var(--ink);pointer-events:none;overflow:hidden}
 #prog i{position:absolute;left:0;right:0;bottom:0;background:#ff4f8b}
 #tip{position:absolute;left:44px;right:44px;top:17%;text-align:center;font-size:26px;font-weight:800;line-height:1.15;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;white-space:pre-line;transition:opacity .3s}
@@ -43,11 +44,16 @@ body[data-k] #joy,body[data-k] #jmp{display:none}
 #end h2{font-size:34px;line-height:1.05;font-weight:900}
 #home{padding:18px 16px max(28px,env(safe-area-inset-bottom))}
 #home>div{max-width:680px;margin:auto;display:grid;gap:12px}
-#info{font-size:18px;font-weight:600}
-#zs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-#zs button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 7px;border-radius:14px;background:var(--soft);font-weight:600;font-size:16px;line-height:1.15;text-align:left}
-#zs b{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:900;font-size:18px}
-#zs .cur{background:var(--sun)}#zs [disabled]{opacity:.5;cursor:default}
+#home h2{font-size:22px;font-weight:800;margin-top:6px}
+#zs{display:grid;gap:9px}
+.lv{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:11px 12px;border-radius:16px;background:var(--soft)}
+.lv.all{background:#dccffa}.lv.no{opacity:.6}
+.num{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:900;font-size:20px}
+.all .num{color:var(--sun);font-size:26px}
+.lv strong{display:block;font-size:19px;line-height:1.15;font-weight:800}.lv small{display:block;font-size:15px;line-height:1.3}
+.lv .big{min-height:50px;padding:0 16px;font-size:17px}.lv .re{grid-column:1/-1;min-height:46px;background:#ffffff90}
+.st{display:inline-flex;gap:3px;margin-top:4px}.st svg{width:24px;height:24px;display:block}#es .st svg{width:54px;height:54px}
+[disabled]{cursor:default}
 #foot{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
 #foot a,#foot label{min-height:44px;display:flex;align-items:center;gap:10px;color:inherit;font-weight:500;text-underline-offset:4px;cursor:pointer}
 #snd{width:22px;height:22px;margin:0;accent-color:var(--ink)}
@@ -58,8 +64,8 @@ body[data-k] #joy,body[data-k] #jmp{display:none}
 <body data-v="home">
 <div id="stage">
 <canvas id="cv" aria-label="Зала с цветни стени и стъпала до тавана"></canvas>
-<h1 id="ttl">Катери се!</h1>
-<div id="hud" class="p"><span id="hz"></span><span id="hm"></span><button id="pz" aria-label="Пауза"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
+<h1 id="ttl">Climb Up!</h1>
+<div id="hud" class="p"><span id="hz"></span><span id="hm"></span><button id="eye"></button><button id="pz" aria-label="Пауза"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
 <div id="prog" class="p"><i></i></div>
 <p id="tip" class="p" role="status"></p>
 <div id="joy" class="p"><i></i></div>
@@ -67,9 +73,8 @@ body[data-k] #joy,body[data-k] #jmp{display:none}
 <div id="end" class="p" hidden><div><h2 id="eh"></h2><p id="ep"></p><button id="e1" class="big"></button><button id="e2" class="soft"></button></div></div>
 </div>
 <section id="home"><div>
-<p id="info"></p>
-<button id="go" class="big">Качвай се!</button>
-<button id="re" class="soft" hidden>Започни отначало</button>
+<div class="lv all"><b class="num">★</b><div><strong>Цялата зала</strong><small id="info"></small></div><button id="go" class="big">Качвай се!</button><button id="re" class="soft re" hidden>Започни отначало</button></div>
+<h2>Нива</h2>
 <div id="zs"></div>
 <div id="foot"><label for="snd"><input type="checkbox" id="snd" checked>Звук</label><a href="/varh/">Смени героя в Паркур парк</a><a href="/">Всички игри</a></div>
 </div></section>
