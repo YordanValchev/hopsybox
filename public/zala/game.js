@@ -31,6 +31,7 @@ const SND = {
   cp: () => [523, 659, 784].forEach((f, i) => tone(f, f, .18, .13, 'triangle', i * .09)),
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, .3, .15, 'triangle', i * .14)),
   gem: () => [880, 1320].forEach((f, i) => tone(f, f * 1.02, .14, .1, 'sine', i * .07)), bonk: () => tone(180, 80, .18, .18, 'square'), break: () => [1900, 1500, 2300, 1200].forEach((f, i) => tone(f, f * .6, .16, .07, 'triangle', i * .04)), slide: () => tone(700, 160, .9, .1, 'sine'), candy: () => tone(990, 1480, .12, .08, 'sine'), kick: () => tone(190, 90, .12, .16), yuck: () => tone(240, 120, .3, .12, 'sawtooth'), hatch: () => tone(500, 110, .5, .13, 'sine'), pop: () => tone(180, 900, .3, .14), cannon: () => tone(300, 900, .3, .13), train: () => [392, 494, 587].forEach((f, i) => tone(f, f, .16, .1, 'square', i * .11)), cp0: () => tone(587, 392, .3, .1),
+  crack: () => { [900, 620, 1300, 480].forEach((f, i) => tone(f, f * .4, .16, .13, 'square', i * .04)); }, burn: () => { tone(300, 50, .9, .16, 'sawtooth', .1); tone(90, 40, 1, .14, 'square', .15); },
   zap: () => { tone(1900, 140, .35, .16, 'sawtooth'); tone(200, 60, .4, .16, 'square', .22); },
   note: () => { const f = 261.63 * 2 ** ([0, 2, 4, 5, 7, 9, 11][S.note % 7] / 12 + (S.note / 7 | 0)); tone(f, f, .5, .16); },
   fall: () => tone(620, 90, .5, .11, 'sine'),
@@ -208,9 +209,9 @@ function size() { const r = $('stage').getBoundingClientRect(), w = Math.round(r
 const ro = new ResizeObserver(size); ro.observe($('stage'));
 const FIRE = ['#ffe14a', '#ff9d2e', '#ff5a2e'].map(c => new T.Color(c)), SPARK = ['#ffffff', '#7ff6ff'].map(c => new T.Color(c));
 // Какво пише на екрана по време на малка игра
-let gs = ''; const gText = (k, n) => k == 'orbs' ? `Светлинки: ${n}` : k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : word(n, 'кръг', 'кръга');
+let gs = ''; const gText = (k, n) => k == 'rope' ? 'Издържа ' + word(n, 'секунда', 'секунди') : word(n, 'кръг', 'кръга');
 function gameTip() {
-  const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'lava' ? (G.ph == 2 ? 'Лава!' : `Качи се на зеленото!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'hide' ? (G.ph == 3 ? 'Роботът те видя!' : G.ph == 2 ? 'Не мърдай!' : `Скрий се!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'orbs' ? `Светлинки: ${n}\n${Math.ceil(30 - G.t)} сек` : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
+  const G = S.game; if (!G || S.dead) return; const n = Math.floor(G.score), x = G.t < 0 ? GAMES[G.k][2] + (G.t > -3 ? '\n' + Math.ceil(-G.t) : '') : G.k == 'lava' ? (G.ph == 3 ? 'Падна в лавата!' : G.ph == 2 ? 'Лава!' : `Качи се на зеленото!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'hide' ? (G.ph == 3 ? 'Роботът те видя!' : G.ph == 2 ? 'Не мърдай!' : `Скрий се!\n${Math.max(1, Math.ceil(G.end - G.t)) || ''}`) : G.k == 'memo' ? (G.mode ? 'Сега ти!' : 'Гледай…') + `\nКръг ${n + 1}` : G.k == 'rope' ? word(n, 'секунда', 'секунди') : `Тичай на ${TILE[G.col || 0][0]}!\nКръг ${n + 1}`;
   if (x != gs) { gs = x; tip(x, 60, G.k == 'tiles' && G.t > 0 ? TILE[G.col || 0][1] : ''); }
 }
 function events() {
@@ -225,6 +226,7 @@ function events() {
     if (e == 'gcall') SND.cp();
     if (e == 'goal') { SND.win(); puff(...S.gem, 60, 8, 1.3); tip(`ГОЛ!\n${word(S.goals, 'гол', 'гола')}`, 2.4); }
     if (e == 'zap') { puff(...S.gem, 26, 4.5, .8, new T.Color('#ff2040')); $('fl').animate?.([{ opacity: .4 }, { opacity: 0 }], 220); }
+    if (e == 'burn') { puff(S.x, .6, S.z, 40, 6, 1.1, FIRE[1]); puff(S.x, .6, S.z, 20, 8, 1.2, FIRE[0]); }
     if (e == 'alarm') SND.yuck();
     if (e == 'yuck') puff(...S.gem, 8, 3, .6, new T.Color('#ff2040'));
     if (e == 'pop') { snap = 1; trail = []; puff(S.x, .5, S.z, 24, 6, .8); }
@@ -250,6 +252,7 @@ function draw(t, dt) {
     hero.visible = !(S.dead && S.dead < .12) && !(S.calm > 0 && Math.sin(t * 40) > .3); hero.position.set(hx, hy, hz); hero.rotation.order = 'YXZ'; hero.rotation.set(0, Math.PI / 2 - S.face, 0); if (S.dead) hero.rotation.z = (.6 - S.dead) * 9;
     // Уцелен от робота: пада по гръб и после става
     lie += ((S.hit && S.down > .35 ? 1 : 0) - lie) * Math.min(1, dt * (S.hit ? 11 : 7)); if (lie > .01) { hero.rotation.x = -1.5 * lie; hero.position.y += .22 * lie; }
+    if (S.sink) { hero.position.y -= S.sink; hero.rotation.z = Math.sin(t * 16) * .12; }
     if (S.ride) { hero.rotation.x = S.ride.k == 'train' ? -S.pitch : 0; }
     if (S.slide && !S.slide.air) { hero.rotation.x = -.95 - S.pitch; hero.rotation.z = -S.slide.lat * .25; }
     hero.userData.move(dt, { run: run < .1 ? 0 : run, air: !S.g && !S.won && !S.climb && !S.ride, climb: S.climb, vy: S.slide ? 0 : S.vy, cheer: S.won, t });

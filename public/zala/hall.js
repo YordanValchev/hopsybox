@@ -11,7 +11,7 @@ export const LOW = 7;   // номерът на Долния парк, той н�
 // Подаръци: животно в края на всяка зона, а последното е от края на Долния парк [номер, име]
 export const GIFT = [[1, 'коте'], [2, 'кученце'], [3, 'зайче'], [4, 'пиленце'], [7, 'лисиче'], [8, 'панда'], [5, 'дракон'], [6, 'еднорог']];
 // Малките игри на пода: име, цвят, какво се прави
-export const GAMES = { orbs: ['Лов на светлинки', '#ffd23f', 'Събери колкото можеш за 30 секунди!'], rope: ['Лазерно въже', '#ff4040', 'Прескачай лазера! Той става все по-бърз'],
+export const GAMES = { rope: ['Лазерно въже', '#ff4040', 'Прескачай лазера! Той става все по-бърз'],
   memo: ['Повтори светлините', '#8affc0', 'Гледай реда и после стъпи по същия начин!'],
   lava: ['Бягай от лавата', '#ff7a2f', 'Качи се на зеления блок, преди да дойде лавата!'], hide: ['Криеница', '#b9a2ff', 'Скрий се зад стена, преди роботът да погледне!'] };
 export const TILE = [['червено', '#ff3b4e'], ['синьо', '#2f7dff'], ['жълто', '#ffd21f'], ['зелено', '#2fdc6a'], ['лилаво', '#a45bff']];
@@ -226,7 +226,7 @@ export function build(seed = 1, lv = null) {
   // Синият кръг стои в задния ъгъл на първия чекпойнт на всяка зона
   const lowP = P.slice(L0), arenas = {}, pads = [], pad = (p, u, v, o) => pads.push({ p, x: p.x + p.c * u - p.n * v, y: p.y, z: p.z + p.n * u + p.c * v, ...o });
   {
-    const spots = { orbs: [-44, -56], rope: [14, -56] };
+    const spots = { rope: [14, -56] };
     for (const k in spots) {
       const q = spots[k]; zone = LOW; at(q[0] - 15.5, 3, q[1], 0);
       const deck = low(0, 0, 8, 9, 0, { kind: 'base', free: 1, th: 1, title: GAMES[k][0], hue: GAMES[k][1] }), A = arenas[k] = { k, deck, x: q[0] + 4.5, y: 3, z: q[1], tiles: [] };
@@ -329,14 +329,10 @@ export function finish(s, ok) { const { A } = s.game; s.res = { k: A.k, score: M
 function play(s, dt) {
   const G = s.game, A = G.A; G.t += dt; if (G.t < 0 || s.dead) return;
   if (A.ground) return parkPlay(s, dt, finish);
-  if (G.k == 'orbs') {
-    while (G.orbs.length < 3) { let x, z; do { x = A.x + (Math.random() - .5) * 19; z = A.z + (Math.random() - .5) * 19; } while (Math.hypot(x - s.x, z - s.z) < 5 || G.orbs.some(o => Math.hypot(o.x - x, o.z - z) < 4)); G.orbs.push({ x, y: A.y + 1, z, gold: ++G.n % 5 == 0 }); }
-    G.orbs = G.orbs.filter(o => { if (Math.hypot(o.x - s.x, o.z - s.z) > 1.35 || s.y > A.y + 2.2) return 1; G.score += o.gold ? 3 : 1; s.gem = [o.x, o.y, o.z]; s.ev.push('gorb'); });
-    if (G.t > 30) finish(s, 1);
-  } else if (G.k == 'rope') {
+  if (G.k == 'rope') {
     const q = A.spin; if (q.off) { q.off = 0; q.ang = Math.atan2(s.z - q.z, s.x - q.x) + .8; }
     { const dx = s.x - q.x, dz = s.z - q.z, r = Math.hypot(dx, dz) || .01; if (r < 1.7) { s.x = q.x + dx / r * 1.7; s.z = q.z + dz / r * 1.7; } }   // в средата има стълб
-    q.ang += Math.min(3.6, 1.3 + G.t * .045) * dt; G.score = G.t;
+    q.ang += Math.min(4.6, 1.9 + G.t * .075) * dt; G.score = G.t;
   } else {
     // показва цвят, другите плочки падат, после всичко се разбърква
     if (!G.ph) { G.ph = 1; G.end = G.t + Math.max(1.7, 4.2 - G.score * .25); do G.col = any(TILE.length); while (G.col == G.old); G.old = G.col; s.ev.push('gcall'); }

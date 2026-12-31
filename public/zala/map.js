@@ -7,7 +7,7 @@ export const RATIO = MW / MH;
 const ICON = { 'Повтори светлините': '💡', 'Лазерната писта': '⚡', 'Шоколадовото влакче': '🚂', 'Бягай от лавата': '🌋', 'Криеница': '🤖' };
 const places = W => W.places = W.places || [
   ...W.park.spots.map(q => ({ i: ICON[q.n] || '⭐', n: q.n, x: q.x, z: q.z, hue: q.hue })),
-  { i: '✨', n: GAMES.orbs[0], x: W.arenas.orbs.x, z: W.arenas.orbs.z, hue: GAMES.orbs[1] }, { i: '🪢', n: GAMES.rope[0], x: W.arenas.rope.x, z: W.arenas.rope.z, hue: GAMES.rope[1] },
+  { i: '🪢', n: GAMES.rope[0], x: W.arenas.rope.x, z: W.arenas.rope.z, hue: GAMES.rope[1] },
   { i: '🎁', n: 'Трасе с подарък', x: W.lend.x, z: W.lend.z, hue: '#3f8bff', from: W.base }];
 const down = s => s.zone == LOW;
 // Най-близкото място до героя

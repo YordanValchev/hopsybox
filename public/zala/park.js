@@ -49,7 +49,7 @@ export function parkStep(s, inp, dt) {
   if (s.g) for (const p of W.low) if (p != s.g && p.on && p.y > s.y + .01 && p.y <= s.y + .55 && p.kind != 'spring') { const [u, v] = local(p, s.x, s.z); if (p.round ? Math.hypot(u, v) < p.w / 2 : Math.abs(u) < p.w / 2 && Math.abs(v) < p.d / 2) { s.g = p; s.y = s.lastY = p.y; break; } }
   // Стените в криеницата са плътни
   for (const q of K.hide) if (q.on && s.y < 2.4) { const c = Math.cos(q.a), n = Math.sin(q.a), dx = s.x - q.x, dz = s.z - q.z, u = dx * c + dz * n, v = dz * c - dx * n; if (Math.abs(u) < .75 && Math.abs(v) < 2.1) { const m = (u < 0 ? -.75 : .75) - u; s.x += c * m; s.z += n * m; } }
-  for (const p of K.lava) if (s.y < 1.1 && s.g != p) { const dx = s.x - p.x, dz = s.z - p.z, r = p.w / 2 + .3; if (Math.abs(dx) < r && Math.abs(dz) < r) { if (Math.abs(dx) > Math.abs(dz)) s.x = p.x + Math.sign(dx) * r; else s.z = p.z + Math.sign(dz || 1) * r; } }
+  for (const p of K.lava) if (p.on && s.y < 1.1 && s.g != p) { const dx = s.x - p.x, dz = s.z - p.z, r = p.w / 2 + .3; if (Math.abs(dx) < r && Math.abs(dz) < r) { if (Math.abs(dx) > Math.abs(dz)) s.x = p.x + Math.sign(dx) * r; else s.z = p.z + Math.sign(dz || 1) * r; } }
   // Подаръкът: пуска само този, който е минал трасето поред. s.run е докъде си стигнал, без да стъпваш на пода, а s.tk е най-доброто.
   // Паднеш ли, можеш да продължиш от предишната голяма площадка
   if (s.g) { const p = s.g; if (p.kind == 'floor') s.run = -1; else if (p.tk != null) { if (!p.tk) s.run = 0; else if (p.tk == s.run + 1 || p.tk < s.tk) s.run = p.tk; s.tk = Math.max(s.tk, s.run); } }
@@ -77,17 +77,24 @@ export function parkRide(s, inp, dt) {
     if (r.s >= c.len - .5) { s.ride = null; s.x = K.station.x + 1; s.z = K.station.z - 2.4; s.y = .6; s.lastY = 0; s.warp = 1.5; s.ev.push('cp0'); }
   }
 }
+// Загуби: връща се пред зеления кръг, с лице към играта
+function back(s, A, finish) { finish(s, 0); const q = s.W.dives.find(d => d.to == A), z = q.z - 3.2, a = Math.atan2(A.z - z, A.x - q.x); Object.assign(s, { x: q.x, z, y: 0, lastY: 0, vx: 0, vy: 0, vz: 0, g: s.W.park.floor, down: 0, hit: 0, sink: 0, dive: 0, yaw: a, want: a, face: a }); s.ev.push('cp0'); }
 // Игрите, които започват от зелен кръг направо на пода
 export function parkPlay(s, dt, finish) {
-  const G = s.game, A = G.A, K = s.W.park; if (Math.hypot(s.x - A.x, s.z - A.z) > 17) { if (G.k == 'hide') K.hide.forEach(q => q.on = 1); return finish(s, 0); }
+  const G = s.game, A = G.A, K = s.W.park; if (Math.hypot(s.x - A.x, s.z - A.z) > 17) { K.hide.forEach(q => q.on = 1); K.lava.forEach(p => { p.on = 1; p.br = 0; }); return finish(s, 0); }
   if (G.k == 'lava') {
-    // Кръг: светват сигурните блокове, после лавата залива всичко друго
-    if (!G.ph) { const n = G.score < 3 ? 3 : G.score < 7 ? 2 : 1; let a; do a = K.lava.map((_, i) => i).sort(() => Math.random() - .5).slice(0, n); while (G.ok && n == 1 && a[0] == G.ok[0]); G.ok = a; G.ph = 1; G.at = G.t; G.end = G.t + Math.max(2.3, 5 - G.score * .22); s.note = 4; s.ev.push('note'); }
-    else if (G.ph == 1 && G.t > G.end) { G.ph = 2; G.end = G.t + 1.5; s.ev.push('alarm'); }
-    else if (G.ph == 2) {
-      const safe = G.ok.some(i => { const p = K.lava[i]; return s.y > .7 && Math.abs(s.x - p.x) < p.w / 2 + .35 && Math.abs(s.z - p.z) < p.d / 2 + .35; }); if (!safe) return finish(s, 0);
-      if (G.t > G.end) { G.score++; G.ph = 0; s.gem = [s.x, s.y + 1.5, s.z]; s.ev.push('gorb'); }
-    }
+    // Кръг: светват сигурните блокове. Грешен блок се чупи под краката, а накрая лавата залива всичко друго
+    const on = K.lava.findIndex(p => p.on && s.g == p), burn = () => { G.ph = 3; G.at = G.t; s.down = 1.9; s.ev.push('burn'); };
+    if (!G.ph) { K.lava.forEach(p => { p.on = 1; p.br = 0; }); const n = G.score < 3 ? 3 : G.score < 7 ? 2 : 1; let a; do a = K.lava.map((_, i) => i).sort(() => Math.random() - .5).slice(0, n); while (G.ok && n == 1 && a[0] == G.ok[0]); G.ok = a; G.was = on; G.ph = 1; G.at = G.t; G.end = G.t + Math.max(2.3, 5 - G.score * .22); s.note = 4; s.ev.push('note'); }
+    else if (G.ph < 3) {
+      if (on != G.was) G.was = -1;   // блокът, на който те е заварил новият кръг, не се чупи веднага
+      if (on >= 0 && !G.ok.includes(on) && on != G.was) { const p = K.lava[on]; p.on = 0; p.br = s.t || .01; s.g = null; s.vy = -1; s.x += (p.x - s.x) * .4; s.z += (p.z - s.z) * .4; s.vx = s.vz = 0; s.gem = [p.x, p.y, p.z]; s.ev.push('crack'); return burn(); }
+      if (G.ph == 1 && G.t > G.end) { G.ph = 2; G.end = G.t + 1.5; s.ev.push('alarm'); }
+      else if (G.ph == 2) {
+        const safe = G.ok.some(i => { const p = K.lava[i]; return s.y > .7 && Math.abs(s.x - p.x) < p.w / 2 + .35 && Math.abs(s.z - p.z) < p.d / 2 + .35; }); if (!safe) return burn();
+        if (G.t > G.end) { G.score++; G.ph = 0; s.gem = [s.x, s.y + 1.5, s.z]; s.ev.push('gorb'); }
+      }
+    } else { s.sink = Math.max(0, G.t - G.at - .3) * 1.5; if (G.t - G.at > 1.8) { K.lava.forEach(p => { p.on = 1; p.br = 0; }); back(s, A, finish); } }
   } else if (G.k == 'hide') {
     // Кръг: част от стените потъват, роботът брои и после поглежда навсякъде
     if (!G.ph) { const n = G.score < 3 ? 3 : G.score < 7 ? 2 : 1, a = K.hide.map((_, i) => i).sort(() => Math.random() - .5); let up = a.slice(0, n); if (n == 1 && K.hide[up[0]].on && G.score) up = [a[1]]; K.hide.forEach((q, i) => q.on = up.includes(i) ? 1 : 0); G.ph = 1; G.at = G.t; G.end = G.t + Math.max(2.6, 5 - G.score * .2); s.note = 2; s.ev.push('note'); }
@@ -99,8 +106,7 @@ export function parkPlay(s, dt, finish) {
     } else if (G.ph == 3) {
       if (!G.shot && G.end - G.t < 1.6) { G.shot = G.t; s.hit = 1; s.gem = [s.x, s.y + 1, s.z]; s.ev.push('zap'); }
       if (G.t > G.end) {   // връща се пред зеления кръг, с лице към играта
-        K.hide.forEach(q => q.on = 1); finish(s, 0); const q = s.W.dives.find(d => d.to == A), z = q.z - 3.2, a = Math.atan2(A.z - z, A.x - q.x);
-        Object.assign(s, { x: q.x, z, y: 0, lastY: 0, vx: 0, vy: 0, vz: 0, g: K.floor, down: 0, hit: 0, dive: 0, yaw: a, want: a, face: a }); s.ev.push('cp0'); return;
+        K.hide.forEach(q => q.on = 1); back(s, A, finish); return;
       }
     }
   } else {
