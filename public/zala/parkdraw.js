@@ -21,7 +21,7 @@ export function parkDraw(W) {
   const mm = K.memo.map((p, i) => { const m = glow(MEMO[i], .15), o = put(p.x, p.z, 80, [M(cyl(2.1, 2.1, .3, 40), m, 0, .15, 0), M(ring(2.1, .08), WHITE, 0, .28, 0)]); return m; });
   // Игрите до дясната стена: картина на стената и кръг на пода
   for (const q of K.spots) if (q.pic) {
-    const k = document.createElement('canvas'); k.width = 768; k.height = 480; const x = new T.CanvasTexture(k); x.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { k.getContext('2d').drawImage(im, 0, 0, 768, 480); x.needsUpdate = true; }; im.src = `/covers/steni/${q.pic}.jpg`;
+    const k = document.createElement('canvas'); k.width = 768; k.height = 480; const x = new T.CanvasTexture(k); x.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { k.getContext('2d').drawImage(im, 0, 0, 768, 480); x.needsUpdate = true; }; im.src = `/covers/steni/${q.pic}.jpg?v=2`;
     const pic = M(new T.PlaneGeometry(16, 10), flat('#ffffff', { map: x }), 0, 9.2, 0); pic.rotation.y = Math.PI; const fr = M(new T.BoxGeometry(16.8, 10.8, .3), glow(q.hue, .7), 0, 9.2, .2); const o = put(q.x, WALL - .7, 130, [fr, pic]); o.far = 1;
     put(q.x, q.z, 90, [M(ring(q.r, .06), flat(q.hue), 0, .04, 0), M(ring(q.r, .22), HALO, 0, .04, 0)]);
   }

@@ -98,7 +98,10 @@ export function parkPlay(s, dt, finish) {
       if (G.t > G.end) { G.score++; G.ph = 0; s.gem = [s.x, s.y + 1.5, s.z]; s.ev.push('gorb'); }
     } else if (G.ph == 3) {
       if (!G.shot && G.end - G.t < 1.6) { G.shot = G.t; s.hit = 1; s.gem = [s.x, s.y + 1, s.z]; s.ev.push('zap'); }
-      if (G.t > G.end) { K.hide.forEach(q => q.on = 1); return finish(s, 0); }
+      if (G.t > G.end) {   // връща се пред зеления кръг, с лице към играта
+        K.hide.forEach(q => q.on = 1); finish(s, 0); const q = s.W.dives.find(d => d.to == A), z = q.z - 3.2, a = Math.atan2(A.z - z, A.x - q.x);
+        Object.assign(s, { x: q.x, z, y: 0, lastY: 0, vx: 0, vy: 0, vz: 0, g: K.floor, down: 0, hit: 0, dive: 0, yaw: a, want: a, face: a }); s.ev.push('cp0'); return;
+      }
     }
   } else {
     // Първо показва реда, после чака същия ред от играча
