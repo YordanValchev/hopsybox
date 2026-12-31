@@ -6,13 +6,13 @@ const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], COR = [[-H, -H], [H, -H], [H, H]
 const mod = (a, b) => (a % b + b) % b, ease = x => x * x * (3 - 2 * x);
 
 // Залата минава през всички препятствия два пъти: втория път всичко е по-бързо. f е колко бързо се движат нещата
-const ALL = 'blocks ledges ladders rocks lava belt gun beams press slide roll walls discs wind zip hole vanish rope hammer movers ice door'.split(' ');
+const ALL = 'blocks ledges ladders rocks lava belt gun beams press slide roll walls discs zip hole vanish rope hammer movers ice door'.split(' ');
 export const HALL = { id: 'hall', name: 'Цялата зала', plan: [...ALL, ...ALL.map(a => a + '+'), 'spiral'], f: 1 };
-export const LEVELS = [['Първи стъпки', 'blocks ledges ladders blocks+ ledges+', .9], ['Горещата стена', 'lava blocks beams lava+ ladders', .9], ['Фабриката', 'belt press gun roll belt+ ladders', .9], ['Планината', 'rocks ladders ledges rope rocks+', 1], ['Въртележката', 'discs hammer walls roll discs+ spiral', 1], ['Бурята', 'wind ladders movers zip vanish wind+', 1],
-  ['Тайната врата', 'door slide ladders hole lava door+', 1], ['Ледената кула', 'ice ladders vanish rope ice+ ledges', 1.05], ['Бързи крака', 'belt vanish rocks hole walls belt+ lava', 1.1], ['Нинджа', 'walls beams slide discs ladders walls+', 1.1], ['Голямата машина', 'press hammer gun roll belt walls wind press+', 1.1], ['Шампион', 'lava movers hole hammer walls rope vanish+ spiral', 1.15]].map(([name, p, f], i) => ({ id: 'k' + (i + 1), i, name, plan: p.split(' '), f }));
+export const LEVELS = [['Първи стъпки', 'blocks ledges ladders blocks+ ledges+', .9], ['Горещата стена', 'lava blocks beams lava+ ladders', .9], ['Фабриката', 'belt press gun roll belt+ ladders', .9], ['Планината', 'rocks ladders ledges rope rocks+', 1], ['Въртележката', 'discs hammer walls roll discs+ spiral', 1], ['Въздушен път', 'movers ladders vanish zip rope movers+', 1],
+  ['Тайната врата', 'door slide ladders hole lava door+', 1], ['Ледената кула', 'ice ladders vanish rope ice+ ledges', 1.05], ['Бързи крака', 'belt vanish rocks hole walls belt+ lava', 1.1], ['Нинджа', 'walls beams slide discs ladders walls+', 1.1], ['Голямата машина', 'press hammer gun roll belt walls hole press+', 1.1], ['Шампион', 'lava movers hole hammer walls rope vanish+ spiral', 1.15]].map(([name, p, f], i) => ({ id: 'k' + (i + 1), i, name, plan: p.split(' '), f }));
 
 export function build(lv = HALL) {
-  const W = { P: [], cps: [], zones: [], solids: [], rocks: [], presses: [], fans: [], hammers: [], walls: [], ropes: [], zips: [], guns: [], clings: [], doors: [], bars: [] };
+  const W = { P: [], cps: [], zones: [], solids: [], rocks: [], presses: [], hammers: [], walls: [], ropes: [], zips: [], guns: [], clings: [], doors: [], bars: [] };
   let k = 0, y = 0, zone = -1, f = 1;
   // Рамка на страната: u е по стената, v е навътре към средата на залата. Стената е отляво
   const at = (u, v, q = k) => { const [a, b] = DIR[q % 4], [x, z] = COR[q % 4]; return [x + a * u - b * v, z + b * u + a * v]; };
@@ -41,7 +41,6 @@ export function build(lv = HALL) {
     add(6.4, 1.7, 5, 3.2, .3, { kind: 'road', stay: 6.6 }); const b = y, u0 = 5.2, u1 = 7.9; W.solids.push(box(u0 - .25, 1.7, b + 2.5, .5, 3.4, { y1: b + 9, slab: 1 }), box(u1 + .25, 1.7, b - .4, .5, 3.4, { y1: b + 7, slab: 1 }));
     W.clings.push({ k, u0, u1, y0: b + .3, y1: b + 9, y2: b + 6.9 }); add(9.9, 1.7, 3.6, 3.2, 7.02); add(13.6, 1.1, 1.8, 2, .8); add(16.3, 1.1, 1.6, 2, .8); cp2(.7); });
   Z('discs', 'Кръгли стъпала, които се въртят', 'Скочи, преди да те завърти', () => { [5.9, 9.4, 12.9, 16.2].forEach((u, i) => i % 2 ? add(u, 2, 3.2, 1.1, .85, { kind: 'plank', spin: (i > 2 ? -1 : 1) * f }) : add(u, 2, 2.6, 2.6, .85, { kind: 'disc', round: 1, spin: (i ? -1.7 : 1.7) * f })); cp2(.85); });
-  Z('wind', 'Вятър, който те бута', 'Изчакай вятърът да спре', () => { add(11, 1.7, 13.4, 1.8, .6, { kind: 'road' }); [7, 11, 15].forEach((u, i) => W.fans.push(box(u, 0, y, 3.4, 9, { ph: i * .3, T: 3.6 / f }))); cp2(.6); });
   Z('zip', 'Въжена линия', 'Скочи от трамплина и се хвани за въжето', () => { add(6, 1.8, 2.6, 2.6, .4, { kind: 'spring', round: 1, pow: 17.5 }); const p = add(9.8, 2, 3.4, 3.6, 5, { kind: 'zip' }); const a = [p.x, y + 2.3, p.z], q = at(2, 2, k + 2), b = [q[0], y - 1.2 + 2.3, q[1]]; W.zips.push({ a, b, p, zone }); y -= 1.2; k += 2; cp(0); k -= 2; }, 2);
   Z('hole', 'Стена с дупка', 'Застани срещу дупката', () => { add(11, 1.8, 13.6, 3.4, .5, { kind: 'road' }); for (let i = 0; i < 2; i++) W.walls.push({ k, i, y, u0: 4.6, u1: 17.6, sp: 2.6 * f, zone, f: box(0, 0, 0, 0, 0) }); cp2(.6); });
   Z('vanish', 'Стъпала, които изчезват', 'Не спирай!', () => { for (let i = 0; i < 6; i++) add(5.2 + i * 2.35, 1.4, 1.75, 1.75, .85, { kind: 'vanish', tt: 0, life: .8 / f }); cp2(.85); });
@@ -74,7 +73,6 @@ export const uv = (k, u, v) => { const [a, b] = DIR[k % 4], [x, z] = COR[k % 4];
 export const toUV = (k, x, z) => { const [a, b] = DIR[k % 4], [X, Z] = COR[k % 4], dx = x - X, dz = z - Z; return [dx * a + dz * b, dz * a - dx * b]; };
 // Движенията следват часовника, затова са еднакви всеки път
 export const pressAt = (q, t) => { const f = mod(t / q.T + q.ph, 1); return f < .52 ? 3 : f < .57 ? 3 * (1 - (f - .52) / .05) : f < .72 ? 0 : 3 * ease((f - .72) / .28); };
-export const fanAt = (q, t) => mod(t / q.T + q.ph, 1) < .5 ? 1 : 0;
 export const rockAt = (q, t) => { const L = q.u1 - q.u0, d = mod(t * q.sp / L + q.ph, 1), u = q.u1 - d * L, [x, z] = uv(q.k, u, q.v); return { x, z, y: q.y0 + (q.y1 - q.y0) * (u - q.u0) / L + q.r, d }; };
 export const wallAt = (q, t) => { const L = q.u1 - q.u0, f = t * q.sp / L + q.i / 2, cyc = Math.floor(f); return { u: q.u1 - (f - cyc) * L, hole: [1, 0, 2, 0, 1, 2, 1, 2, 0][mod(cyc * 2 + q.i * 3, 9)] }; };
 export const ropeAt = (q, t) => { const a = q.A * Math.sin(t * q.w), s = Math.sin(a) * q.L; return { x: q.x + q.c * s, y: q.y - Math.cos(a) * q.L, z: q.z + q.n * s, a, v: q.A * q.w * Math.cos(t * q.w) * q.L }; };
@@ -121,12 +119,11 @@ export function step(s, inp, dt) {
     s.climb = push > .8 || inp.jump ? 1 : push < -1 ? -1 : .01; s.g = null; s.vy = 0; s.y += (s.climb == 1 ? 5 : s.climb < 0 ? -4 : 0) * dt; s.vx = s.vz = 0; const [X, Z] = uv(p.k, u + (p.u - u) * Math.min(1, dt * 9), .45); s.x = X; s.z = Z; s.want = Math.atan2(-p.c, p.n); s.face = turn(s.face, s.want, 14 * dt);
     if (push < -1 && s.y < p.y - p.lad + .1) s.climb = 0; if (s.y >= p.y - .03) { s.y = p.y; s.g = p; s.climb = 0; const [q, w] = uv(p.k, p.u, 1); s.x = q; s.z = w; s.want = p.want; } return;
   }
-  if ((s.buf > 0 || inp.jump) && s.coy > 0 && !s.won) { s.vy = JUMP; s.g = null; s.coy = 0; s.buf = 0; s.ev.push('jump'); }
+  if ((s.buf > 0 || inp.jump) && s.coy > 0 && !s.won) { s.vy = JUMP; s.j0 = s.y; s.g = null; s.coy = 0; s.buf = 0; s.ev.push('jump'); }
 
-  // Вятър
-  for (const f of W.fans) if (fanAt(f, t) && s.y > f.y - .5 && s.y < f.y + 3) { const [u, v] = loc(f, s.x, s.z); if (Math.abs(u) < 1.7 && v < 6) { s.x -= f.n * 4.4 * dt; s.z += f.c * 4.4 * dt; } }
 
-  s.x += s.vx * dt; s.z += s.vz * dt; const prev = s.y; if (!s.g) { s.vy = Math.max(s.vy - G * dt, -26); s.y += s.vy * dt; }
+  s.x += s.vx * dt; s.z += s.vz * dt; const prev = s.y; if (!s.g) { if (s.j0 != null && (inp.jump || s.vy <= 0 || s.lock)) { if (s.vy <= 0 || s.lock) s.j0 = null; } else if (s.j0 != null && s.y - s.j0 > .8) s.vy -= G * 1.7 * dt;   // пуснеш ли скока рано, той е по-къс
+    s.vy = Math.max(s.vy - G * dt, -26); s.y += s.vy * dt; }
   const L = H - R; s.x = Math.max(-L, Math.min(L, s.x)); s.z = Math.max(-L, Math.min(L, s.z));
 
   // Отскачане между две стени
@@ -148,8 +145,8 @@ export function step(s, inp, dt) {
   }
   for (const q of W.bars) { const [u, v] = loc(q, s.x, s.z); if (Math.abs(u) < .32 && Math.abs(v) < q.d / 2 && s.y < q.y + q.h && s.y > q.y - .5) return die(s); }
 
-  // Ниските стъпала се качват с ходене, без скок
-  if (s.g && Math.hypot(wx, wz) > 1) { const l = Math.hypot(wx, wz), X = s.x + wx / l * .22, Z = s.z + wz / l * .22; for (const p of W.P) if (p != s.g && p.on && p.kind != 'lava' && p.kind != 'spring' && p.y > s.y + .01 && p.y < s.y + .97 && inside(p, X, Z, .2)) { s.pop = p.y - s.y + (s.pop || 0); s.x = X; s.z = Z; s.y = p.y; s.g = p; if (p.cp > s.cp) { s.cp = p.cp; s.ev.push('cp'); } if (p.kind == 'vanish' && !p.tt) p.tt = .001; if (p.kind == 'top' && !s.won) { s.won = .001; s.ev.push('win'); } break; } }
+  // Ниските стъпала, които се допират, се качват с ходене. През празнина се скача
+  if (s.g && Math.hypot(wx, wz) > 1) { const l = Math.hypot(wx, wz), ux = wx / l, uz = wz / l, X = s.x + ux * .16, Z = s.z + uz * .16; if (inside(s.g, s.x, s.z, .03)) for (const p of W.P) if (p != s.g && p.on && p.kind != 'lava' && p.kind != 'spring' && p.y > s.y + .01 && p.y < s.y + .97 && inside(p, s.x + ux * .38, s.z + uz * .38, 0) && inside(p, X, Z)) { s.pop = p.y - s.y + (s.pop || 0); s.x = X; s.z = Z; s.y = p.y; s.g = p; if (p.cp > s.cp) { s.cp = p.cp; s.ev.push('cp'); } if (p.kind == 'vanish' && !p.tt) p.tt = .001; if (p.kind == 'top' && !s.won) { s.won = .001; s.ev.push('win'); } break; } }
   // Къде стъпва
   let g = null; for (const p of W.P) if (p.on && (!g || p.y >= g.y) && s.vy <= 0 && (s.g == p || prev >= p.y - Math.max(0, p.dy) - .35 && s.y <= p.y) && inside(p, s.x, s.z)) g = p;
   if (g) {

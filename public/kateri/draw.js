@@ -1,6 +1,6 @@
 // Рисуване на залата: стени в цветовете на дъгата, стъпала и препятствия
 import * as T from '../varh/three.js';
-import { H, SIDE, uv, pressAt, fanAt, rockAt, wallAt, ropeAt } from './rules.js';
+import { H, SIDE, uv, pressAt, rockAt, wallAt, ropeAt } from './rules.js';
 
 // Всяко препятствие си има един цвят и по-светлия му брат, за да е подредено
 const SET = [['#ff6b5e', '#ff9a86'], ['#ffb02e', '#ffcf6b'], ['#2fc489', '#74dfb2'], ['#3f97f7', '#86c1ff'], ['#8b67ee', '#b59cff'], ['#f763a6', '#ffa0cb']];
@@ -33,7 +33,7 @@ export function hallDraw(W) {
   const tick = [], put = (p, ...m) => { const q = new T.Group(); q.add(...m); at(q, p.x, p.y, p.z); q.rotation.y = -Math.atan2(p.n, p.c); g.add(q); live.push([q, p]); return q; };
   const flags = [];
   for (const p of W.P) {
-    if (p.kind == 'floor') continue; const c = SET[p.zone % 6][p.ri % 2 || 0], th = p.th, slab = (m, w = p.w, d = p.d) => M(box(w, th, d), m, 0, -th / 2, 0), rim = (w = p.w, d = p.d) => M(box(w + .06, .1, d + .06, .04), WHITE, 0, -.07, 0);
+    if (p.kind == 'floor') continue; const c = SET[p.zone % 6][p.ri % 2 || 0], th = p.th, dep = p.D || p.d, slab = (m, w = p.w, d = dep) => M(box(w, th, d), m, 0, -th / 2, 0), rim = (w = p.w, d = dep) => M(box(w + .06, .1, d + .06, .04), WHITE, 0, -.07, 0);
     if (p.kind == 'cp') {
       const m = glow('#8c93bd', .15), q = put(p, slab(lam('#2f3a86')), rim(), M(cyl(1.25, 1.25, .06, 40), m, 0, .02, 0), M(cyl(.06, .06, 2.6, 8), WHITE, -1.7, 1.3, -1.6)); const fl = M(box(1, .6, .06, .03), m, -1.15, 2.25, -1.6); q.add(fl); flags[p.cp] = m; if (p.ground) q.children[0].visible = q.children[1].visible = false;
     } else if (p.kind == 'lava') { const m = glow('#ff3b1f', .55), q = put(p, slab(m), M(box(p.w * .62, .04, p.d * .2), flat('#ffd23f'), 0, .01, .25), M(box(p.w * .4, .04, p.d * .16), flat('#ffd23f'), .1, .01, -.4)); tick.push(t => m.emissiveIntensity = .5 + .25 * Math.sin(t * 4 + p.i)); }
@@ -52,13 +52,11 @@ export function hallDraw(W) {
     if (p.lad) { const L = p.lad, [x, z] = uv(p.k, p.u, .12), q = new T.Group(), n = Math.floor(L / .5); for (const s of [-.55, .55]) q.add(M(box(.14, L + .1, .14, .05), STEEL, s, -L / 2, 0)); for (let i = 1; i <= n; i++) q.add(M(box(1.1, .1, .12, .04), WHITE, 0, -i * L / (n + .5), .02)); at(q, x, p.y - .1, z); q.rotation.y = -(p.k % 4) * Math.PI / 2; g.add(q); live.push([q, { x, y: p.y, z }]); }
   }
   const fr = q => -Math.atan2(q.n, q.c), add = (q, y, ...m) => { const o = new T.Group(); o.add(...m); at(o, q.x, y, q.z); o.rotation.y = fr(q); g.add(o); live.push([o, { x: q.x, y, z: q.z, keep: 1 }]); return o; };
-  // Лазери, камъни, преси, вентилатори, чукове
+  // Лазери, камъни, преси, чукове
   for (const b of W.bars) add(b, b.y, M(box(.2, .2, b.d, .09), RED, 0, .32, 0), ...[-1, 1].map(s => M(box(.4, .55, .25), STEEL, 0, .27, s * b.d / 2)));
   const stone = lam('#ffffff', { map: pic(256, 128, x => { x.fillStyle = '#8f96b5'; x.fillRect(0, 0, 256, 128); for (let i = 0; i < 26; i++) { x.fillStyle = i % 2 ? '#7a81a2' : '#a9b0cc'; x.beginPath(); x.ellipse(i * 71 % 256, 14 + i * 37 % 100, 9 + i % 4 * 4, 7 + i % 3 * 3, i, 0, 7); x.fill(); } }) });
   for (const q of W.rocks) { const m = M(new T.SphereGeometry(q.r, 24, 18), stone), h = new T.Group(); h.add(m); h.rotation.y = fr(q.f); g.add(h); live.push([h, { ...uvo(q.k, 11, q.v), y: q.y0, keep: 1 }]); tick.push(t => { const o = rockAt(q, t); h.position.set(o.x, o.y, o.z); m.rotation.z = t * q.sp / q.r; h.scale.setScalar(Math.min(1, o.d * 12, (1 - o.d) * 12)); }); }
   for (const q of W.presses) { const o = add(q, q.y, new T.Group()), h = o.children[0], w = M(box(1.9, .04, 3, .02), lam('#ff3047', { transparent: true, opacity: .45 }), 0, .02, 0); h.add(M(box(q.w, 1.3, q.d, .12), RED, 0, .65, 0), M(box(q.w + .05, .18, q.d + .05), WHITE, 0, .12, 0), M(box(.6, 6, .6), STEEL, 0, 4.2, 0)); o.add(w); tick.push(t => { const v = pressAt(q, t), f = ((t / q.T + q.ph) % 1 + 1) % 1; h.position.y = v; h.position.x = f > .38 && f < .52 ? Math.sin(t * 70) * .05 : 0; w.visible = f > .3 && f < .75; }); }
-  for (const q of W.fans) { const o = new T.Group(), b = new T.Group(); for (let i = 0; i < 4; i++) { const m = M(box(.42, 1, .08, .04), RED, 0, .55, 0), a = new T.Group(); a.add(m); a.rotation.z = i * Math.PI / 2; b.add(a); } o.add(M(new T.CircleGeometry(1.35, 36), WHITE, 0, 0, .06), M(new T.TorusGeometry(1.35, .16, 10, 40), STEEL, 0, 0, .1), at(b, 0, 0, .2), M(new T.SphereGeometry(.24, 14, 10), STEEL, 0, 0, .25)); const [x, z] = [q.x, q.z]; at(o, x, q.y + 1.6, z); o.rotation.y = fr(q); g.add(o); live.push([o, { x, y: q.y, z, keep: 1 }]);
-    const air = [...Array(9)].map((_, i) => { const m = M(box(.06, .06, 1, .02), flat('#ffffff', { transparent: true, opacity: .7 })); o.add(m); return m; }); let sp = 0, an = 0, lt = 0; tick.push(t => { const on = fanAt(q, t), d = Math.min(.1, Math.max(0, t - lt)); lt = t; sp += ((on ? 22 : 1.5) - sp) * Math.min(1, d * 6); an += sp * d; b.rotation.z = an; air.forEach((m, i) => { const f = (t * 1.6 + i / 9) % 1; m.visible = !!on; m.position.set(Math.sin(i * 2.4) * 1.3, Math.cos(i * 1.7) * 1.1, .4 + f * 4.4); m.material.opacity = .75 * (1 - f); }); }); }
   for (const q of W.hammers) { const o = add({ ...q, c: 1, n: 0 }, q.y, M(cyl(.35, .42, 2.7, 20), STEEL, 0, 1.35, 0), M(new T.SphereGeometry(.42, 16, 12), RED, 0, 2.75, 0)), a = new T.Group(); a.add(M(box(q.len * 2 + .2, .16, .16, .06), WOOD, 0, 2.4, 0)); for (const s of [-1, 1]) a.add(M(box(.14, 1.8, .14, .05), WOOD, s * q.len, 1.5, 0), M(box(.7, .66, 1.2, .12), RED, s * q.len, .42, 0), M(box(.74, .14, 1.24, .05), WHITE, s * q.len, .42, 0)); o.add(a); tick.push(t => a.rotation.y = -t * q.w); }
   // Стени с дупка
   for (const q of W.walls) { const bl = [0, 1, 2].map(i => { const o = new T.Group(); o.add(M(box(.5, 2.5, 1.1, .08), lam(hue(i * 2 + q.i)), 0, 1.25, 0), M(box(.54, .14, 1.12, .05), WHITE, 0, 2.45, 0)); o.rotation.y = fr(q.f); g.add(o); return o; }); live.push([{ set visible(v) { q.see = v; } }, { ...uvo(q.k, 11, 2), y: q.y, keep: 1 }]); tick.push(t => { const w = wallAt(q, t), e = Math.min(1, (q.u1 - w.u) * 2, (w.u - q.u0) * 2); bl.forEach((o, i) => { const [x, z] = uv(q.k, w.u, .75 + i * 1.12); o.position.set(x, q.y, z); o.visible = i != w.hole && q.see !== false; o.scale.y = Math.max(.02, e); }); }); }
@@ -79,7 +77,7 @@ export function hallDraw(W) {
   g.traverse(o => { if (o.isMesh && !(o.material.transparent && o.material.opacity < 1) && !o.material.isMeshBasicMaterial && !o.isInstancedMesh && !side.includes(o.parent)) { o.castShadow = true; o.receiveShadow = true; } });
   g.userData.tick = (t, S, eye) => {
     for (const [o, p] of live) { const dy = p.y - eye.y; o.visible = dy > -34 && dy < 46; if (!o.visible || p.keep || !p.w) continue; o.position.set(p.x, p.y, p.z); if (p.spin) o.rotation.y = -(p.a || 0);
-      if (p.kind == 'slide') { o.scale.z = Math.max(.02, p.d / p.D); if (p.warn) o.position.y += Math.sin(t * 60) * .03; }
+      if (p.kind == 'slide') { o.visible = p.e > .03; o.scale.z = Math.max(.02, p.d / p.D); if (p.warn) o.position.y += Math.sin(t * 60) * .03; }
       if (o.van) { const k = p.tt || 0; o.visible = p.on === 1; o.van.opacity = p.on && k ? 1 - k * .8 : 1; if (k) o.position.y += Math.sin(t * 60) * .04; } }
     for (const f of tick) f(t, S);
   };

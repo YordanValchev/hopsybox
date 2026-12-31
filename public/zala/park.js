@@ -87,7 +87,7 @@ export function parkPlay(s, dt, finish) {
     const on = K.lava.findIndex(p => p.on && s.g == p), burn = () => { G.ph = 3; G.at = G.t; s.down = 1.9; s.ev.push('burn'); };
     if (!G.ph) { K.lava.forEach(p => { p.on = 1; p.br = 0; }); const n = G.score < 3 ? 3 : G.score < 7 ? 2 : 1; let a; do a = K.lava.map((_, i) => i).sort(() => Math.random() - .5).slice(0, n); while (G.ok && n == 1 && a[0] == G.ok[0]); G.ok = a; G.was = on; G.ph = 1; G.at = G.t; G.end = G.t + Math.max(2.3, 5 - G.score * .22); s.note = 4; s.ev.push('note'); }
     else if (G.ph < 3) {
-      if (on != G.was) G.was = -1;   // блокът, на който те е заварил новият кръг, не се чупи веднага
+      if (on != G.was && s.g) G.was = -1;   // блокът, на който те е заварил новият кръг, не се чупи веднага
       if (on >= 0 && !G.ok.includes(on) && on != G.was) { const p = K.lava[on]; p.on = 0; p.br = s.t || .01; s.g = null; s.vy = -1; s.x += (p.x - s.x) * .4; s.z += (p.z - s.z) * .4; s.vx = s.vz = 0; s.gem = [p.x, p.y, p.z]; s.ev.push('crack'); return burn(); }
       if (G.ph == 1 && G.t > G.end) { G.ph = 2; G.end = G.t + 1.5; s.ev.push('alarm'); }
       else if (G.ph == 2) {
